@@ -3,32 +3,54 @@ import { Icon } from "@/components/ui/Icon";
 import { PAGES, type PageKey } from "@/app/pages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { usePageText } from "./usePage";
+import { Avatar } from "./Avatar";
 
-export function Sidebar({ menu, roleName }: { menu: PageKey[]; roleName: string }) {
+// Navy gradient sidebar: logo, menu with icon tiles (gold tile on the current page), the person at the foot.
+export function Sidebar({ menu, userName, roleName }: { menu: PageKey[]; userName: string; roleName: string }) {
   const { t } = useLanguage();
   const text = usePageText();
   return (
-    <aside className="flex min-h-0 flex-1 flex-col bg-navy text-white">
-      <div className="flex items-center gap-2.5 border-b border-white/10 px-4 pb-3.5 pt-4">
-        <img src="/brand/logo-mark-light.svg" alt="" className="h-auto w-[34px]" />
+    <aside className="relative flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden bg-gradient-to-b from-navy-800 via-navy to-navy-900 px-3 py-4 text-white">
+      <span aria-hidden className="pointer-events-none absolute -bottom-16 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgba(212,152,54,.16),transparent)] [inset-inline-end:-60px]" />
+      <div className="flex items-center gap-3 px-1.5 pb-3.5 pt-1">
+        <span className="grid h-11 w-11 flex-none place-items-center rounded-ctl border border-white/10 bg-white/[.07]">
+          <img src="/brand/logo-mark-light.svg" alt="" className="h-auto w-7" />
+        </span>
         <div className="min-w-0">
-          <b className="block text-[15px] leading-tight">{t("appName")}</b>
-          <small className="block text-[11.5px] text-navy-200">{t("company")}</small>
+          <b className="block text-[15px] leading-snug">{t("appName")}</b>
+          <small className="block text-xs text-navy-200">{t("company")}</small>
         </div>
       </div>
-      <nav className="flex flex-1 flex-col gap-0.5 overflow-auto px-2 py-2.5">
+      <div className="px-2.5 pb-1 pt-1.5 text-[11.5px] font-semibold text-navy-200">{t("menu")}</div>
+      <nav className="flex flex-1 flex-col gap-[3px] overflow-auto">
         {menu.map((k) => (
           <NavLink key={k} to={`/${k}`}
             className={({ isActive }) =>
-              `transition-soft flex items-center gap-2.5 rounded-sm border-s-[3px] px-2.5 py-2 text-[14.5px] ${
-                isActive ? "border-gold bg-navy-700 text-white" : "border-transparent text-[#dfe7f0] hover:bg-navy-700"
+              `transition-soft group flex items-center gap-[11px] rounded-ctl p-[7px_8px] text-[14.5px] ${
+                isActive ? "bg-gold/[.14] font-semibold text-white" : "text-[#d7e1ec] hover:bg-white/[.06] hover:text-white"
               }`}>
-            <Icon name={PAGES[k].icon} />
-            {text(k).title}
+            {({ isActive }) => (
+              <>
+                <span className={`grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] ${isActive ? "bg-gold text-navy" : "bg-white/[.05]"}`}>
+                  <Icon name={PAGES[k].icon} />
+                </span>
+                {text(k).title}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
-      <div className="border-t border-white/10 px-4 py-3 text-xs text-navy-200">{roleName}</div>
+      <div className="relative z-[1] mt-1.5 flex items-center gap-2.5 rounded-tile border border-white/[.08] bg-white/[.06] p-2.5">
+        <Avatar text={userName} />
+        <span className="min-w-0 flex-1 leading-tight">
+          <b className="block truncate text-[13.5px]">{userName}</b>
+          <small className="text-xs text-navy-200">{roleName}</small>
+        </span>
+        <button title={t("signOutLater")} aria-label={t("signOut")}
+          className="transition-soft grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] bg-white/[.07] text-[#d7e1ec] hover:bg-white/[.14] hover:text-white">
+          <Icon name="signOut" className="h-[17px] w-[17px]" />
+        </button>
+      </div>
     </aside>
   );
 }

@@ -10,3 +10,12 @@ export function iraqDate(lang: Lang, d = new Date()): string {
     return d.toDateString();
   }
 }
+
+/** The hour in Iraq (0-23), for "Good morning / Good evening". */
+export function iraqHour(d = new Date()): number {
+  try {
+    return Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Baghdad" }).format(d));
+  } catch {
+    return d.getHours();
+  }
+}

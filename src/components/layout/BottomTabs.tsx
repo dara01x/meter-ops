@@ -2,15 +2,23 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PAGES, type PageKey } from "@/app/pages";
+import { HUES } from "@/app/hues";
 import { splitTabs } from "@/app/roles";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { usePageText } from "./usePage";
 
-const tabClass = (on: boolean) =>
-  `flex flex-col items-center gap-0.5 border-t-[3px] px-0.5 pb-2.5 pt-2 text-[11.5px] ${
-    on ? "border-gold font-semibold text-navy" : "border-transparent text-muted"
-  }`;
+function Tab({ icon, label, on }: { icon: Parameters<typeof Icon>[0]["name"]; label: string; on: boolean }) {
+  return (
+    <span className={`flex flex-col items-center gap-[3px] px-0.5 py-1.5 text-[11px] ${on ? "font-semibold text-navy" : "text-muted"}`}>
+      <span className={`grid h-[30px] w-11 place-items-center rounded-full ${on ? "bg-navy text-gold" : ""}`}>
+        <Icon name={icon} className="h-[21px] w-[21px]" />
+      </span>
+      {label}
+    </span>
+  );
+}
 
+// Phone: a floating rounded tab bar (up to 4 tabs; otherwise 3 + "More", which opens a rounded sheet).
 export function BottomTabs({ menu }: { menu: PageKey[] }) {
   const { t } = useLanguage();
   const text = usePageText();
@@ -22,34 +30,32 @@ export function BottomTabs({ menu }: { menu: PageKey[] }) {
 
   return (
     <>
-      <nav className="grid flex-none border-t border-line bg-paper" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className="fixed inset-x-2.5 z-10 grid rounded-[22px] border border-line bg-paper/95 p-1.5 shadow-float backdrop-blur"
+        style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, bottom: "max(12px, env(safe-area-inset-bottom))" }}>
         {tabs.map((k) => (
-          <NavLink key={k} to={`/${k}`} className={({ isActive }) => tabClass(isActive)}>
-            <Icon name={PAGES[k].icon} className="h-[22px] w-[22px]" />
-            {text(k).title}
-          </NavLink>
+          <NavLink key={k} to={`/${k}`}>{({ isActive }) => <Tab icon={PAGES[k].icon} label={text(k).title} on={isActive} />}</NavLink>
         ))}
         {more.length > 0 && (
-          <button className={tabClass(moreActive)} onClick={() => setOpen(true)} aria-expanded={open}>
-            <Icon name="more" className="h-[22px] w-[22px]" />
-            {t("more")}
-          </button>
+          <button onClick={() => setOpen(true)} aria-expanded={open}><Tab icon="more" label={t("more")} on={moreActive} /></button>
         )}
       </nav>
       {open && (
         <div className="fixed inset-0 z-20">
-          <div className="absolute inset-0 bg-navy-900/35" onClick={() => setOpen(false)} />
-          <div className="absolute inset-x-0 bottom-0 border-t border-line bg-paper px-2.5 pt-2.5 shadow-[0_-6px_24px_rgba(3,20,42,.18)]"
-            style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
-            {more.map((k) => (
-              <NavLink key={k} to={`/${k}`} onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-sm px-2.5 py-3 text-[15px] hover:bg-paper-2">
-                <span className="text-navy-500"><Icon name={PAGES[k].icon} className="h-5 w-5" /></span>
-                {text(k).title}
-              </NavLink>
-            ))}
-            <button title={t("signOutLater")} className="flex w-full items-center gap-3 rounded-sm px-2.5 py-3 text-[15px] hover:bg-paper-2">
-              <span className="text-navy-500"><Icon name="signOut" className="h-5 w-5" /></span>
+          <div className="absolute inset-0 bg-navy-900/40" onClick={() => setOpen(false)} />
+          <div className="absolute inset-x-0 bottom-0 rounded-t-[26px] bg-paper px-3.5 pt-2.5 shadow-[0_-10px_30px_rgba(3,20,42,.2)]"
+            style={{ paddingBottom: "max(18px, env(safe-area-inset-bottom))" }}>
+            <div className="mx-auto mb-3 mt-1 h-1 w-10 rounded bg-line" />
+            {more.map((k) => {
+              const h = HUES[PAGES[k].hue];
+              return (
+                <NavLink key={k} to={`/${k}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-tile px-2 py-[9px] text-[15px] hover:bg-paper-2">
+                  <span className="grid h-[38px] w-[38px] place-items-center rounded-ctl" style={{ background: h.tint, color: h.color }}><Icon name={PAGES[k].icon} className="h-[19px] w-[19px]" /></span>
+                  {text(k).title}
+                </NavLink>
+              );
+            })}
+            <button title={t("signOutLater")} className="flex w-full items-center gap-3 rounded-tile px-2 py-[9px] text-[15px] hover:bg-paper-2">
+              <span className="grid h-[38px] w-[38px] place-items-center rounded-ctl" style={{ background: HUES.coral.tint, color: HUES.coral.color }}><Icon name="signOut" className="h-[19px] w-[19px]" /></span>
               {t("signOut")}
             </button>
           </div>

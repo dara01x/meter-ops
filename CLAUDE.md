@@ -107,7 +107,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: Phase 1 is live at https://meter-ops-alpha.vercel.app (Vercel project created by Dara). Dara asked for a modern look and the Rudaw font: **artifact v4** shown (https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf); after approval, apply it to the app. Then phase 2 (sign-in).
+- 2026-12-01: **Phase 1 done**: live at https://meter-ops-alpha.vercel.app with the approved modern design (v4) and Rudaw. Next: **phase 2 (sign-in)** artifact.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -124,7 +124,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
 - 2026-12-01: One Supabase project only (no test project; free plan limit). Migrations auto-applied from GitHub to it, so migration files are pushed only after Dara approves; changes stay additive until phase 17.
 - 2026-12-01: Phases are small slices (one feature, screen to database), each shown as an artifact (screens + workflow + data box, Arabic first, link with comments) and approved by Dara before building; contract order.
-- 2026-12-01: Design made modern like Gulsher and Arabic font changed to **Rudaw** (Dara: "looks old and not modern… i dont like the arabic font"); waiting for approval of artifact v4 before changing the app.
+- 2026-12-01: Design made modern like Gulsher and Arabic font changed to **Rudaw** (Dara: "looks old and not modern… i dont like the arabic font"); approved ("i love it") and applied to the app the same day.
 - 2026-12-01: English letters and numbers in **Poppins** (Dara), Arabic stays IBM Plex Sans Arabic.
 - 2026-12-01: The design follows the client's website (navy and gold, their logo, IBM Plex Sans Arabic), asked for by Dara; the mini form keeps its plain look.
 
@@ -146,7 +146,9 @@ Keep it plain and short. Never add prices, passwords, keys, the team code or per
 ## The app shell (phase 1, built 2026-12-01)
 - `src/main.tsx` → `LanguageProvider` (`src/i18n/`) → `SessionProvider` (`src/app/session.tsx`) → `App.tsx` routes: `/` goes to the role's first page, `/:page` shows a page. A page not in the role's menu sends the person to their first page (the real lock with the database is phase 3).
 - **Pages and roles are data**: `src/app/pages.ts` (every page, its icon, the phase that builds it, its name and one line in Arabic and English) and `src/app/roles.ts` (the 7 roles and their menus, `splitTabs` for the phone). Add a page there first.
-- **Layout** (`src/components/layout/`): computer (md and up) = navy `Sidebar` + `TopBar` (title alone; language, divider, user, sign-out icon); phone = navy `PhoneHeader` + `BottomTabs` (up to 4 tabs, otherwise 3 + "More" sheet). Not-yet-built pages show `PlaceholderPage` with "Built in phase N".
+- **Layout** (`src/components/layout/`, modern design v4 approved 2026-12-01): computer (md and up) = navy gradient `Sidebar` (logo tile, menu with icon tiles, gold tile on the current page, the person + sign-out at the foot) + `TopBar` (page title with a small trail, language chip); phone = rounded navy `PhoneHeader` (greeting by Iraq time on the role's first page, else the page title) + floating `BottomTabs` (up to 4 tabs, otherwise 3 + a rounded "More" sheet). Home: navy welcome band + `PageCard`s (colour wash, icon tile, phase pill, arrow). Not-yet-built pages show `PlaceholderPage`.
+- **Colours per page**: `src/app/hues.ts` (each page has a calm hue: colour + tint; `mixHex` for borders). Theme values live there and in `tailwind.config.ts`, never typed in screens.
+- **Fonts**: Poppins (Google) for English and numbers; **Rudaw** (`public/fonts/rudaw/`, `@font-face` in `src/index.css` with `unicode-range` = Arabic script only) for Arabic.
 - **Words**: `src/i18n/strings.ts` (Arabic and English; a test checks both have the same keys). The language is saved on the device (`mo-lang`); `<html dir lang>` follows it.
 - **Phase 1 only**: no sign-in yet, so `PreviewBar` lets you pick a role (`mo-preview-role`). **Phase 2 removes it** and takes the role from the signed-in person's `profiles` row.
 - Brand in `tailwind.config.ts` (navy, gold, paper, line, ink, muted, ok/warn/bad; Poppins + IBM Plex Sans Arabic). Logo files are served from `/brand/`.
