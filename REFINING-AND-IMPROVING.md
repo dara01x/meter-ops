@@ -1,0 +1,90 @@
+# REFINING AND IMPROVING — what Dara corrected, and how to do it right next time
+
+**Read this file after `MEMORY.md`, before you answer or build anything.**
+It holds the times Dara did not like something and said how to do it better. Treat every entry as a rule from Dara. Before you
+send an answer, a screen, a document or a file, run the *Check before you answer* list below.
+
+## When to add an entry (do it in the same step, before you reply)
+Add one whenever Dara:
+- says he does not like something, or that it is too big, too complex, wrong, ugly, unclear or not what he meant;
+- tells you to do it differently or gives a better way;
+- corrects a name, a wording, a layout, a file, a flow or a decision.
+Write it from his own words (quote the short phrase), say what you had done, and turn it into a rule plus a way to check it.
+Do not wait to be asked. If the same kind of correction happens twice, the first entry was too weak: make it stricter.
+
+## Entry format
+`### YYYY-MM-DD · short title`
+- **What I did:** …
+- **What Dara said:** "…" (his words)
+- **Rule for next time:** one clear sentence.
+- **How to check:** a question you can answer yes or no before you send it.
+
+Never write passwords, keys, the team code, prices or personal contact details here. If an entry stops being true, fix or delete it.
+If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one-line pointer here.
+
+---
+
+## Check before you answer (built from the entries below; keep it short, add to it)
+1. Is the answer **short**, only the main points, in plain words? Could Dara read it in under a minute?
+2. If I ask something: is it **one question at a time**, with 4 numbered options and a marked recommendation?
+3. Does it look **like a real, finished thing** (a real contract, a real app) and not like an AI draft or an "agent artifact"?
+4. Is every name **clear**: says exactly what it is, no underscores in file names, no vague labels?
+5. Did I do **only what was asked**, in the order asked, and wait where Dara said to wait?
+6. Did I **test it** (and clean up my test data) before saying it works?
+7. Did I **update** `CLAUDE.md`, `MEMORY.md`, `PLAN.md` and this file?
+
+## Entries (newest first)
+
+### 2026-12-01 · Rename files the way Dara names them
+- **What I did:** gave the planning file the name "STEPS".
+- **What Dara said:** "I think that this file should be named plan instead of steps. It will be better."
+- **Rule for next time:** name a file by what it *is for* (the whole plan and architecture), not by one part of its content.
+- **How to check:** does the name describe the whole file, and would a new agent guess what is inside from the name alone?
+
+### 2026-11-30 · Choose the simpler path when Dara proposes one
+- **What I did:** recommended a more careful sign-up (office approval) and a manual account setup.
+- **What Dara said:** "how about i just let the team sign up", then "this link will only go to people that are working on the project".
+- **Rule for next time:** when Dara proposes a simpler flow, say honestly the one real risk, offer the lightest safe version (here: a team code), and do that. Do not push the heavier option.
+- **How to check:** is my recommendation the *simplest* option that is still safe for this project?
+
+### 2026-11-30 · File names for the client
+- **What I did:** named the contract PDF with underscores ("Software_Development_Agreement.pdf").
+- **What Dara said:** "rename the pdf to something more suitable and no _".
+- **Rule for next time:** files that go to the client get a plain, descriptive name in normal words with spaces ("Smart Meter System Development Agreement.pdf"), never underscores or technical words.
+- **How to check:** would the client understand the file name at a glance, and does it contain `_`?
+
+### 2026-11-30 · Names must be clear
+- **What I did:** suggested names for the Supabase organization without saying what each was for.
+- **What Dara said:** "i need a clearer name".
+- **Rule for next time:** when naming something, give 3-4 options that say what it is and who it belongs to, and mark one as the recommendation.
+- **How to check:** does each name tell what it is and whose it is?
+
+### 2026-11-30 · Legal documents must look official, not AI-made
+- **What I did:** first showed the contract in a plain app-like layout.
+- **What Dara said:** "this looks ai generated make it like a real contract like an official one" and "make it a pdf style so it is easy to read".
+- **Rule for next time:** anything the client signs or receives looks like a real official document: serif type, numbered articles and clauses, ruled tables, signature block, A4 pages. No cards, no colours, no app styling.
+- **How to check:** would a lawyer's office print this without changing it?
+
+### 2026-11-30 · Review things one point at a time
+- **What I did:** showed many things at once.
+- **What Dara said:** "we have to discuss each number one by one… if edits are complete i will say next and move to the next one".
+- **Rule for next time:** when reviewing a list (contract articles, features), show **one item**, ask for edits, and **wait for "next"**. Never jump ahead. If Dara says "go back", go back.
+- **How to check:** am I showing exactly one item and waiting?
+
+### 2026-11-30 · Make client-facing things look like a real product
+- **What I did:** built a clickable demo and workflow page that looked like an agent artifact and was too complex for the client.
+- **What Dara said:** "too complex for the client… I want more visuals and workflows understand", "this is still looks like agent artifact. I want it to look like a real app UX UI".
+- **Rule for next time:** for the client show a realistic product (real navigation, real screens, real data), simple and visual; hide process and jargon.
+- **How to check:** could this be a screenshot of a real shipped app, and could the client follow it without help?
+
+### 2026-11-30 · Keep answers short and simple
+- **What I did:** gave long, detailed answers with many points.
+- **What Dara said:** "your responses have been large and complex. I want you to only list the important points and in simple terms", "list only the main point", "keep your answers short and only list the main points".
+- **Rule for next time:** answer with the main points only, in simple words, as a short list. Details only when Dara asks.
+- **How to check:** can the whole answer be read in under a minute, and is every line a main point?
+
+### 2026-11-30 · Questions in multiple choice
+- **What I did:** asked open questions.
+- **What Dara said:** "I want the style of question to be multiple choice… list four choices with the other choice and what you recommend."
+- **Rule for next time:** when a decision is needed, ask it as 4 numbered options plus my recommendation (marked), and let Dara answer with the numbers. If Dara declines the question tool and just talks, treat his message as the answer; do not ask again.
+- **How to check:** are there 4 numbered options and one marked recommendation?

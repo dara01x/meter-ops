@@ -2,7 +2,7 @@
 
 **Purpose:** any agent opening this repository should be able to read this file and know *what we are building, how it is
 structured, what is done, what is next, and which instructions Dara gave.* It is updated **every time** we add an
-instruction, a build, a table, a screen or any new part, in the same step. Order of reading: `CLAUDE.md`, `MEMORY.md`, `PLAN.md`.
+instruction, a build, a table, a screen or any new part, in the same step. Order of reading: `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, `REFINING-AND-IMPROVING.md`.
 
 Status words: **planned** (idea, not agreed) · **agreed** (Dara agreed, not built) · **building** · **done** (works on the live link) · **changed** (was done, now different: say how).
 Everything below marked *planned* is a proposal until Dara agrees; when he does, change it to *agreed* and write the date.
@@ -114,4 +114,5 @@ Dates are from the contract. Tick a step only when it works on the live link.
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · Added `REFINING-AND-IMPROVING.md` (Dara's corrections and how to do better), seeded with this project's corrections so far.
 - 2026-12-01 · Added `PLAN.md` (this file, first called STEPS, renamed the same day), `MEMORY.md`, `CLAUDE.md`, brand files, skills. No app code yet.
