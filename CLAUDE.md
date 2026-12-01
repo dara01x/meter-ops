@@ -121,7 +121,7 @@ Each phase ends with something working on the live link. **Before each phase Dar
 
 ## Instructions from Dara
 *(Dara gives these before a phase. Copy them here word for word, with the date, then follow them. Newest first.)*
-- (none yet)
+- 2026-12-01 · **Phases are small slices, each approved by an artifact before building** (full words in `PLAN.md` section 7). Never build a phase before Dara approves its artifact.
 
 ## Decisions log
 *(One line each: date, what was decided, why.)*

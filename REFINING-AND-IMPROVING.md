@@ -35,6 +35,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-01 · Cut the work into many small phases, each approved before it is built
+- **What I did:** proposed 4 big phases (foundation, planning and field, review and control room, tickets and stock), each holding a lot of building.
+- **What Dara said:** "I don't want you to type phase one, and in phase one, it includes all the building and all the infrastructure of the system. And then in phase two, you just design. I don't want that. In that, the result would be really bad." He wants "a lot of phases if you need… a medium kind of step" each, and "before you build it, I want an artifact of the workflow or the design… so I can check it first, approve it, or do any edits I want, then you will build it."
+- **Rule for next time:** plan the project as many small slices (one working feature each, medium size). For each slice: 1) ask any needed questions, 2) publish an artifact of its workflow/design, 3) wait for Dara's approval or edits, 4) build it, test it, 5) update the plan files. Never build a slice before its artifact is approved, and never put all the building in one phase and the design in another.
+- **How to check:** is this phase small enough to review in one artifact? Did Dara approve its artifact? Is design and building of this slice in the same phase?
+
 ### 2026-12-01 · Rename files the way Dara names them
 - **What I did:** gave the planning file the name "STEPS".
 - **What Dara said:** "I think that this file should be named plan instead of steps. It will be better."

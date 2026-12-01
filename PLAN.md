@@ -110,9 +110,11 @@ Dates are from the contract. Tick a step only when it works on the live link.
 
 ## 7. Instructions from Dara
 *(Word for word, with the date, newest first. They stay in force until Dara withdraws them. Follow them before starting the phase they belong to.)*
-- (none yet)
+- 2026-12-01 · **How to cut the phases (Dara):** "I don't want you to, for example, type phase one, and in phase one, it includes all the building and all the infrastructure of the system. And then in phase two, you just design. I don't want that. In that, the result would be really bad. What I want you to do actually is make it a lot of phases if you need, or a lot of structure. In each one, we do a medium kind of step. So let's say, for example, phase one, we built the login page or the workflow of the login page, or how does it work? ... before you build it, I want an artifact of the workflow or the design of how would that phase be. So I can check it first, approve it, or do any edits I want, then you will build it. And all of this will be in the files that we talked about earlier and in this chat. Please ask any question to first clarify first, and then we start."
+  *Meaning:* many small phases, each one a medium-sized working slice (design + build of one thing, e.g. the sign-in); **for every phase: first an artifact of its workflow/design, Dara checks and approves or edits it, only then build.** Not big phases with all the building first and design later. Dara's questions to clarify were asked first (see build log).
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · Dara asked for many small phases, each with an artifact (workflow/design) approved before building. Clarifying questions asked; PLAN section 6 will be rewritten as small slices once he answers.
 - 2026-12-01 · Added `REFINING-AND-IMPROVING.md` (Dara's corrections and how to do better), seeded with this project's corrections so far.
 - 2026-12-01 · Added `PLAN.md` (this file, first called STEPS, renamed the same day), `MEMORY.md`, `CLAUDE.md`, brand files, skills. No app code yet.
