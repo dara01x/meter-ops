@@ -1,6 +1,6 @@
 # Meter Ops — Claude Context
 
-**Start every session by reading this file, then `MEMORY.md` (what went wrong and what we learned), then `STEPS.md` (the architecture, the build plan, what is done).**
+**Start every session by reading this file, then `MEMORY.md` (what went wrong and what we learned), then `PLAN.md` (the architecture, the build plan, what is done).**
 
 Smart Meter Operations System for **Nawafith Alemaar** (electrical distribution company, Baqubah, Diyala, Iraq).
 One system for the life of a smart meter: **plan → install in the field → office review → register in HEXING → confirm
@@ -139,7 +139,7 @@ This file works only if it stays true. At the end of every step, before you answ
 1. **Where we are now**: replace it with the real state (done, next, blocked, waiting on the client).
 2. **Instructions from Dara**: record new ones word for word with the date. They stay until Dara withdraws them.
 3. **Decisions log**: add one line for every decision, with the reason.
-4. **`STEPS.md`**: tick the steps you finished, update *Current position*, record every new instruction from Dara word for word, add a line to the *Build log*, and when you build or change a table, screen or folder, update the architecture, folder structure or data model sections so they match the code.
+4. **`PLAN.md`**: tick the steps you finished, update *Current position*, record every new instruction from Dara word for word, add a line to the *Build log*, and when you build or change a table, screen or folder, update the architecture, folder structure or data model sections so they match the code.
 5. **`MEMORY.md`**: add every important change, mistake, fix or lesson (anything that surprised you, broke, was corrected by Dara, or took more than one try). This is how the next agent acts better: do not skip it.
 6. When a part of the system exists, document it here under its own heading (what it is, its tables/routes, its rules, its tests), the way `gulsher-hr`'s file does.
 7. Fix anything in this file that is no longer true. Never leave a wrong line in place.

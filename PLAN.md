@@ -1,8 +1,8 @@
-# STEPS — the build plan and the architecture we are moving towards
+# PLAN — the build plan and the architecture we are moving towards
 
 **Purpose:** any agent opening this repository should be able to read this file and know *what we are building, how it is
 structured, what is done, what is next, and which instructions Dara gave.* It is updated **every time** we add an
-instruction, a build, a table, a screen or any new part, in the same step. Order of reading: `CLAUDE.md`, `MEMORY.md`, `STEPS.md`.
+instruction, a build, a table, a screen or any new part, in the same step. Order of reading: `CLAUDE.md`, `MEMORY.md`, `PLAN.md`.
 
 Status words: **planned** (idea, not agreed) · **agreed** (Dara agreed, not built) · **building** · **done** (works on the live link) · **changed** (was done, now different: say how).
 Everything below marked *planned* is a proposal until Dara agrees; when he does, change it to *agreed* and write the date.
@@ -12,7 +12,7 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 ## 1. Current position
 *(Replace at the end of every step.)*
 - **Phase:** 0, not started. Waiting for Dara's instructions for Phase 0.
-- **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `STEPS.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
+- **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
 - **Next:** project skeleton (Vite + React + TypeScript + Tailwind), Supabase link, Vercel deploy, Arabic/English, base layout, sign-in.
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
@@ -32,7 +32,7 @@ Computer (planner, office, control room,  ├─►  Vite + React + TypeScript a
 ## 3. Folder structure (planned)
 ```
 meter-ops/
-  CLAUDE.md  MEMORY.md  STEPS.md      the three agent files
+  CLAUDE.md  MEMORY.md  PLAN.md      the three agent files
   docs/                               brand.md, design notes, client documents (no secrets, no prices)
   public/brand/                       the client's logo files
   public/                             PWA manifest, icons
@@ -114,4 +114,4 @@ Dates are from the contract. Tick a step only when it works on the live link.
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
-- 2026-12-01 · Added `STEPS.md` (this file), `MEMORY.md`, `CLAUDE.md`, brand files, skills. No app code yet.
+- 2026-12-01 · Added `PLAN.md` (this file, first called STEPS, renamed the same day), `MEMORY.md`, `CLAUDE.md`, brand files, skills. No app code yet.
