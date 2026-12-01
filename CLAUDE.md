@@ -1,5 +1,7 @@
 # Meter Ops — Claude Context
 
+**Start every session by reading this file and then `MEMORY.md`.**
+
 Smart Meter Operations System for **Nawafith Alemaar** (electrical distribution company, Baqubah, Diyala, Iraq).
 One system for the life of a smart meter: **plan → install in the field → office review → register in HEXING → confirm
 communication → repair tickets**. Built by Dara (developer) for the client's planners, field supervisors, office staff,
@@ -130,21 +132,14 @@ Each phase ends with something working on the live link. **Before each phase Dar
 - 2026-12-01: The design follows the client's website (navy and gold, their logo, IBM Plex Sans Arabic), asked for by Dara; the mini form keeps its plain look.
 
 ## Lessons learned
-*(Add every surprise, trap or fix here so the next agent does not repeat it.)*
-- Supabase new projects open new tables to the public API by default. We turned that off and grant on purpose; RLS stays on.
-- A `before insert` trigger that raises an exception on `auth.users` shows the app only "Database error saving new user": treat any sign-up error that is not "already registered" as a wrong team code.
-- Direct `delete` from `storage.objects` is blocked. To remove test photos: add a temporary delete policy, delete through the Storage API as a signed-in user, then drop the policy.
-- The sandbox's Node `fetch` needs `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt` to reach Supabase; only hosts on the environment's allow list work.
-- Test accounts and test records must be deleted after a test (users, installations, photos); check the counts are zero.
-- Playwright: after a failed submit an old error message is still on screen; wait for the *next* page's element, not for the error.
-- The Supabase connector can only see organizations Dara authorized; after creating a new organization re-authorize the connector.
+Moved to **`MEMORY.md`** (changes, mistakes, fixes and lessons). Read it after this file, at the start of every session, and add to it yourself.
 
 ## How to keep this file alive
 This file works only if it stays true. At the end of every step, before you answer:
 1. **Where we are now**: replace it with the real state (done, next, blocked, waiting on the client).
 2. **Instructions from Dara**: record new ones word for word with the date. They stay until Dara withdraws them.
 3. **Decisions log**: add one line for every decision, with the reason.
-4. **Lessons learned**: add anything that surprised you, broke, or took more than one try.
+4. **`MEMORY.md`**: add every important change, mistake, fix or lesson (anything that surprised you, broke, was corrected by Dara, or took more than one try). This is how the next agent acts better: do not skip it.
 5. When a part of the system exists, document it here under its own heading (what it is, its tables/routes, its rules, its tests), the way `gulsher-hr`'s file does.
 6. Fix anything in this file that is no longer true. Never leave a wrong line in place.
 Keep it plain and short. Never add prices, passwords, keys, the team code or personal contact details.

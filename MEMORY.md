@@ -1,0 +1,39 @@
+# MEMORY — what the agent has learned on this project
+
+**Read this file at the start of every session, after `CLAUDE.md`. Update it yourself, in the same step, whenever one of these happens:**
+- **Change:** something important changed (database schema, deploy, accounts or hosts, a contract term, a rule from Dara).
+- **Mistake:** you or the app got something wrong, or Dara corrected you.
+- **Fix:** something took more than one try, or the cause was not obvious.
+- **Lesson:** a trap, a surprise, a tool quirk that the next agent would hit again.
+
+How to write an entry (newest at the top of each section, plain and short, 2-4 lines):
+`- YYYY-MM-DD · what happened · why · what to do next time`
+Rules: never write passwords, keys, the team code, prices or personal contact details. If an old entry is no longer true, fix or
+delete it (a wrong memory is worse than none). Do not repeat what `CLAUDE.md` already says; point to it. If an entry becomes a
+permanent rule of the project, move it into `CLAUDE.md` and leave a one-line pointer here.
+
+---
+
+## Changes (important things that changed)
+- 2026-12-01 · The design now follows the client's website (navy `#051e39`, gold `#d49836`, IBM Plex Sans Arabic, flat and sharp corners). Details in `docs/brand.md`. The mini form keeps its plain look.
+- 2026-12-01 · New repository `meter-ops` for the full app. The mini form stays in `smart-meter-ops` (live) until the supervisors move over.
+- 2026-12-01 · The sandbox's network allow list now includes the Supabase project host and the client's website host. Any other host (including the website's spelling with two l's, `nawafithallemar.com`, used in its own links) is blocked until Dara approves adding it.
+- 2026-11-30 · Contract final form: first version ready 1 January 2027; one month free defect fixing; payment in the way the client prefers; **no termination/liability article on purpose** (Dara removed it); the client hands over data and explains how they operate; the pilot is not a milestone. Do not add them back unasked.
+- 2026-11-30 · Mini form went live with sign-up locked by a team code (stored in the database, not in code). Supabase "Confirm email" is off.
+
+## Mistakes and fixes
+- 2026-11-30 · Test accounts, records and photos are easy to leave behind. Always delete them after a test and check the counts are zero (`installations`, `storage.objects`, `auth.users`, `pg_policies like 'tmp%'`).
+- 2026-11-30 · A test passed too early because an old error message was still on screen. Wait for the element of the *next* screen, not for "an error exists".
+- 2026-11-30 · A first test of the "approve" button looked like a failure; it was only a slow answer through the sandbox proxy. Wait for the changed element (e.g. the chip text) instead of a fixed pause, and check the database before blaming the code.
+- 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
+
+## Lessons (traps and tool quirks)
+- **Supabase tables:** new projects open new tables to the public API by default. We turned that off and grant on purpose; Row Level Security stays on. Run the security advisor after every change; it must report nothing.
+- **Supabase functions:** a helper used inside policies lives in the `private` schema (`alter function ... set schema private`; policies follow it). `security definer` needs `set search_path = ''`.
+- **Sign-up errors:** a `before insert` trigger on `auth.users` that raises shows the app only "Database error saving new user". Treat any sign-up error that is not "already registered" as a wrong team code. Users made with "Add user" in the dashboard carry no code and are refused.
+- **Storage:** direct `delete from storage.objects` is blocked. To remove files: add a temporary delete policy, delete through the Storage API as a signed-in user (office role to be able to list other folders), then drop the policy.
+- **Node in the sandbox:** `fetch` to Supabase needs `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`. Browser tests (Playwright) work without them.
+- **Supabase connector:** it only sees organizations Dara authorized. After a new organization is created, Dara must re-authorize the connector.
+- **Supabase SQL tool:** with several statements in one call only the last result is shown; run the checks you need to read one by one.
+- **Photos:** shrink in the browser first (about 1280 px, JPEG ~0.72, 60-90 KB each). The free plan has 1 GB of storage: about 40 days at 40 meters a day.
+- **The client's website** serves its logo SVGs from `/assets/img/` and its colours as CSS variables in `/assets/css/site.css`; it is a static page, so a changed brand can be re-read from there.
