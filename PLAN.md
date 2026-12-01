@@ -104,7 +104,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 ### Block A · Foundation (milestone 7 Dec)
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
-| 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | artifact shown | https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf (v1, 2026-12-01; copy in `docs/artifacts/phase-01-shell.html`). Choices: navy sidebar, bottom tab bar on phone, name «نظام العدادات الذكية» / Smart Meter Operations, Arabic first remembered per device |
+| 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | artifact shown | https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf (v2, 2026-12-01; copy in `docs/artifacts/phase-01-shell.html`; edits: English font Poppins). Choices: navy sidebar, bottom tab bar on phone, name «نظام العدادات الذكية» / Smart Meter Operations, Arabic first remembered per device |
 | 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | planned | |
 | 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | planned | |
 | 4 | Admin: users | List users, change role and team, switch someone off | planned | |
@@ -162,6 +162,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · Phase 1 artifact v2: English font changed to Poppins (Dara's comment); Arabic stays IBM Plex Sans Arabic. `docs/brand.md` updated.
 - 2026-12-01 · Phase 1 artifact published (shell, menus per role as a proposal, computer and phone, Arabic/English). Dara's rule recorded: few questions, artifact first.
 - 2026-12-01 · Dara connected the Supabase GitHub link; checked: the four migrations match, nothing re-ran, no errors.
 - 2026-12-01 · Dara's decisions: build on the one existing database (no test project, free-plan limit); connect GitHub to Supabase for auto-applying migrations. Added `supabase/config.jsonc` (CLI) and the rules in `CLAUDE.md`.

@@ -35,8 +35,8 @@ Gold hover: `#e2a744`. Focus ring: `0 0 0 3px rgba(212,152,54,.45)`.
 amber `#b26a00` (not the brand gold), problem red `#b3261e`, information blue `#16456f` (Navy 500). Never use gold for "OK" or "error".
 
 ## Type
-- **IBM Plex Sans Arabic** (Arabic) and **IBM Plex Sans** (English and numbers), weights 400, 500, 600, 700; both from Google Fonts.
-- Font stack: `"IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", Tahoma, Arial, sans-serif`.
+- **Arabic: IBM Plex Sans Arabic** (the website's Arabic font). **English and numbers: Poppins** (Dara's choice, 2026-12-01; the website uses IBM Plex Sans). Weights 400, 500, 600, 700; both from Google Fonts.
+- Font stack: `"Poppins", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif` (Poppins has no Arabic letters, so Arabic falls through to IBM Plex Sans Arabic).
 
 ## Style
 Flat, serious, engineering feel: **sharp corners (2 to 3 px radius, never pill buttons)**, thin borders, almost no shadows.

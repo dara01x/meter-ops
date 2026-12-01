@@ -58,7 +58,7 @@ inspections), iOS/Android store apps.
 ## Design (the client's own look)
 The app uses **the company's brand from its website**, not our own style. Full details, hex codes and the logo files: `docs/brand.md`
 and `public/brand/`. In short: **navy `#051e39` + gold `#d49836`** on white and light grey, logo with the gold brackets and the
-lightning bolt, **IBM Plex Sans Arabic / IBM Plex Sans**, **flat and sharp** (2-3 px corners, thin borders, almost no shadows),
+lightning bolt, **IBM Plex Sans Arabic for Arabic and Poppins for English and numbers**, **flat and sharp** (2-3 px corners, thin borders, almost no shadows),
 Arabic first and right to left. Put the colours in one Tailwind theme (`tailwind.config`) and use them by name; never type hex codes in screens.
 Dark navy for the sidebar/header and the sign-in panel (logo `logo-mark-light.svg`), light page for working screens.
 
@@ -124,6 +124,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
 - 2026-12-01: One Supabase project only (no test project; free plan limit). Migrations auto-applied from GitHub to it, so migration files are pushed only after Dara approves; changes stay additive until phase 17.
 - 2026-12-01: Phases are small slices (one feature, screen to database), each shown as an artifact (screens + workflow + data box, Arabic first, link with comments) and approved by Dara before building; contract order.
+- 2026-12-01: English letters and numbers in **Poppins** (Dara), Arabic stays IBM Plex Sans Arabic.
 - 2026-12-01: The design follows the client's website (navy and gold, their logo, IBM Plex Sans Arabic), asked for by Dara; the mini form keeps its plain look.
 
 ## Lessons learned

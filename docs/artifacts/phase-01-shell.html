@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: a review sheet for phase 1 — controls on top, the app shown inside a computer or phone frame, then the workflow and the data box. */
 :root{
@@ -12,7 +12,8 @@
   --navy-900:#03142a; --navy:#051e39; --navy-700:#0a2b4c; --navy-500:#16456f; --navy-200:#93a8bd;
   --gold:#d49836; --gold-700:#a9741f; --gold-100:#f6ead4;
   --paper:#ffffff; --paper-2:#f4f6f9; --paper-3:#e9edf2; --line:#dbe2ea; --ink:#0b1c2e; --muted:#57697c;
-  --font:"IBM Plex Sans Arabic","IBM Plex Sans","Segoe UI",Tahoma,Arial,sans-serif;
+  /* English letters and digits in Poppins; Arabic letters fall through to IBM Plex Sans Arabic (Poppins has none) */
+  --font:"Poppins","IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
   --r:3px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b131d;--panel:#121c28;--fg:#e8edf3;--soft:#9fb0c2;--rule:#26364a;--chip:#1b2838;color-scheme:dark}}
