@@ -13,7 +13,7 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 *(Replace at the end of every step.)*
 - **Phase:** 1 (skeleton and shell), artifact not shown yet. The plan is now 30 small phases (section 6).
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** ask the questions for phase 1, publish its artifact, wait for Dara's approval, then build.
+- **Next:** Dara connects GitHub to Supabase (dashboard: project `smart-meter-ops` → Integrations → GitHub → repo `meter-ops`, branch `main`, directory `supabase`); then ask the questions for phase 1, publish its artifact, wait for Dara's approval, then build.
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -160,6 +160,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · Dara's decisions: build on the one existing database (no test project, free-plan limit); connect GitHub to Supabase for auto-applying migrations. Added `supabase/config.jsonc` (CLI) and the rules in `CLAUDE.md`.
 - 2026-12-01 · Pre-start check by Dara's request: database (3 tables, RLS on, policies, functions closed, no test leftovers, advisor clean except an Auth setting), repo (clean, no secrets) and Vercel (not creatable yet). Added the four live migrations as files in `supabase/migrations/`.
 - 2026-12-01 · Dara's answers: phase = one feature screen to database; artifact = screens + workflow + data box; contract order; artifact as a page with a link and comments; Arabic first with English switch; approved artifacts are linked here. Plan rewritten as 30 phases in 4 blocks.
 - 2026-12-01 · Dara asked for many small phases, each with an artifact (workflow/design) approved before building. Clarifying questions asked and answered; section 6 rewritten as 30 small phases.

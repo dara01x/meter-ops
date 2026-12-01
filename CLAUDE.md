@@ -67,7 +67,7 @@ Dark navy for the sidebar/header and the sign-in panel (logo `logo-mark-light.sv
 |---|---|
 | This app (full system) | GitHub `dara01x/meter-ops`, Vercel project (second project, separate from the mini form) |
 | Mini field form (temporary, running) | GitHub `dara01x/smart-meter-ops`, live at `smart-meter-ops.vercel.app` |
-| Database | Supabase project `smart-meter-ops`, ref `mzpnehnsscveljagzopr`, Frankfurt, in Dara's organization **Nawafith Alemaar Meter Ops** (free plan). To be transferred to the client's own account at handover (the client pays hosting). |
+| Database | Supabase project `smart-meter-ops`, ref `mzpnehnsscveljagzopr`, Frankfurt, in Dara's organization **Nawafith Alemaar Meter Ops** (free plan). **The only database** (no separate test project: the free plan allows 2 and both are used; Dara chose this on 2026-12-01). To be transferred to the client's own account at handover (the client pays hosting). |
 | Photos | Supabase Storage bucket `installation-photos` (private) |
 
 ## What already exists (the mini field form)
@@ -99,6 +99,8 @@ A temporary plain-JavaScript page so supervisors can enter data while this app i
 - Offline outbox (field app): ids are made on the phone so a record is never saved twice; resend is safe.
 - Arabic and Kurdish digits typed by users are converted to normal digits before saving.
 - Work on `main`. Keep the app deployable at every step; write migrations as SQL files in `supabase/migrations/`.
+- **One database, shared with the live mini form.** Until phase 17 (records moved) every database change must be **additive**: add tables, columns, policies; never drop, rename or tighten anything the mini form uses (`profiles`, `lookup_options`, `installations`, the `installation-photos` bucket, the sign-up trigger). Test data you create must be deleted after the test and the counts checked.
+- **Migrations are applied by Supabase's GitHub link** (Dara's choice, 2026-12-01): a push to `main` that contains a new file in `supabase/migrations/` changes the live database. So **never push a migration file Dara has not seen and approved**, and name files `YYYYMMDDHHMMSS_name.sql` with a version later than the last applied one. After a push, check it arrived: `select version, name from supabase_migrations.schema_migrations order by version;` (or `list_migrations`). If the link has not been connected yet, apply with the Supabase connector and keep the file identical.
 
 ## Phases (the plan)
 The plan is **30 small phases in 4 blocks** (foundation, planning and field app, review and control room, tickets/dashboards/stock). The list, how every phase runs (questions, artifact, wait for approval, build, update the files) and each phase's status are in **`PLAN.md` section 6**. **Never build a phase before Dara approves its artifact.** Read the *Instructions from Dara* section below first.
@@ -119,6 +121,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+- 2026-12-01: One Supabase project only (no test project; free plan limit). Migrations auto-applied from GitHub to it, so migration files are pushed only after Dara approves; changes stay additive until phase 17.
 - 2026-12-01: Phases are small slices (one feature, screen to database), each shown as an artifact (screens + workflow + data box, Arabic first, link with comments) and approved by Dara before building; contract order.
 - 2026-12-01: The design follows the client's website (navy and gold, their logo, IBM Plex Sans Arabic), asked for by Dara; the mini form keeps its plain look.
 
