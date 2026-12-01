@@ -13,6 +13,7 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
 }
 
+html { color-scheme: light; } /* the app is light only: native lists and pickers stay light even in a phone's dark mode */
 html, body, #root { height: 100%; }
 body { @apply bg-paper-2 text-ink font-sans antialiased; letter-spacing: 0; }
 :focus-visible { outline: 2px solid theme("colors.gold.DEFAULT"); outline-offset: 2px; }

@@ -34,7 +34,9 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .stage{background:var(--panel);border:1px solid var(--rule);border-radius:22px;padding:20px;overflow-x:auto}
 
 /* ===== the app ===== */
-.app{font-family:var(--font);color:var(--ink);letter-spacing:0}
+.app{font-family:var(--font);color:var(--ink);letter-spacing:0;color-scheme:light}
+/* the app is always light: its drop-down lists stay light with dark text, even when the viewer uses dark mode */
+.app select option{background:#ffffff;color:var(--ink)}
 .app button,.app input,.app select{font:inherit;color:inherit}
 .desk{min-width:1000px;height:660px;display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
 .brandside{position:relative;overflow:hidden;color:#fff;background:linear-gradient(155deg,var(--navy-800) 0%,var(--navy) 45%,var(--navy-900) 100%);padding:40px 44px;display:flex;flex-direction:column}
