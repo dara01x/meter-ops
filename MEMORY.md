@@ -29,6 +29,10 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Typecheck:** `tsconfig.json` includes only `src/` (vite.config.ts uses `node:url`, which needs Node types); the build runs `tsc --noEmit -p . && vite build`.
+- **Layout:** a flex child that should fill the height needs `flex-1` (the sidebar ended halfway down the screen until it had it). Check the sidebar reaches the bottom on a tall screen.
+- **Playwright on the phone layout:** the hidden computer sidebar is also a `nav`; select the phone tab bar with `nav.grid`.
+- **Fonts in the sandbox:** Google Fonts cannot be reached from here, so screenshots show a fallback font; check the real fonts on the live link.
 - **Database files:** the live project's four migrations were applied through the Supabase connector and only existed in Supabase's history. On 2026-12-01 they were copied into `supabase/migrations/` (the live team code replaced by a placeholder). From now on every database change is written as a file there **and** applied; the two must always match (`list_migrations` names = file names).
 - **Supabase free plan:** a project is paused after about a week without use, there is no daily backup, storage is 1 GB and the database 500 MB. Fine for building; the client's live system needs the paid plan, paid by the client (contract: hosting is theirs).
 - **Vercel Hobby plan** is for personal, non-commercial use. The client's live system needs a Pro (or the client's own) account before go-live.

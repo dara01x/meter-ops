@@ -107,7 +107,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: Phase 1 (skeleton and shell) artifact shown: https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf. Waiting for Dara's comments or approval; then build it.
+- 2026-12-01: **Phase 1 (skeleton and shell) built** and pushed (approved artifact v3). Waiting for Dara to create the Vercel project for `meter-ops`, then check the live link. Next: phase 2 (sign-in) artifact.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -142,5 +142,15 @@ This file works only if it stays true. At the end of every step, before you answ
 8. Fix anything in this file that is no longer true. Never leave a wrong line in place.
 Keep it plain and short. Never add prices, passwords, keys, the team code or personal contact details.
 
+## The app shell (phase 1, built 2026-12-01)
+- `src/main.tsx` → `LanguageProvider` (`src/i18n/`) → `SessionProvider` (`src/app/session.tsx`) → `App.tsx` routes: `/` goes to the role's first page, `/:page` shows a page. A page not in the role's menu sends the person to their first page (the real lock with the database is phase 3).
+- **Pages and roles are data**: `src/app/pages.ts` (every page, its icon, the phase that builds it, its name and one line in Arabic and English) and `src/app/roles.ts` (the 7 roles and their menus, `splitTabs` for the phone). Add a page there first.
+- **Layout** (`src/components/layout/`): computer (md and up) = navy `Sidebar` + `TopBar` (title alone; language, divider, user, sign-out icon); phone = navy `PhoneHeader` + `BottomTabs` (up to 4 tabs, otherwise 3 + "More" sheet). Not-yet-built pages show `PlaceholderPage` with "Built in phase N".
+- **Words**: `src/i18n/strings.ts` (Arabic and English; a test checks both have the same keys). The language is saved on the device (`mo-lang`); `<html dir lang>` follows it.
+- **Phase 1 only**: no sign-in yet, so `PreviewBar` lets you pick a role (`mo-preview-role`). **Phase 2 removes it** and takes the role from the signed-in person's `profiles` row.
+- Brand in `tailwind.config.ts` (navy, gold, paper, line, ink, muted, ok/warn/bad; Poppins + IBM Plex Sans Arabic). Logo files are served from `/brand/`.
+- Supabase client: `src/data/supabase.ts` (URL and publishable key from `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`, falling back to the project's public values). Not used until phase 2.
+
 ## Commands
-*(To be filled when the skeleton exists: install, dev, build, typecheck, test, lint.)*
+- `npm install` · `npm run dev` (local) · `npm run build` (typecheck + build to `dist/`) · `npm run typecheck` · `npm test` (vitest).
+- Vercel: framework Vite, build `npm run build`, output `dist`; `vercel.json` sends every address to `index.html` so links like `/tasks` work.

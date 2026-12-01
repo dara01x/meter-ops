@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-paper-2 text-ink font-sans antialiased; }
+:focus-visible { outline: 2px solid theme("colors.gold.DEFAULT"); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .transition-soft { transition: background-color .12s, border-color .12s, color .12s; }
+}

@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1 (skeleton and shell): artifact shown, waiting for Dara's comments or approval. The plan is 30 small phases (section 6).
+- **Phase:** 1 (skeleton and shell) built and pushed; waiting for its Vercel project to check the live link. Then phase 2 (sign-in).
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** fix Dara's comments on the phase 1 artifact until he approves, then build phase 1. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
+- **Next:** Dara creates the Vercel project for `meter-ops`; check the live link on computer and phone; then publish the phase 2 (sign-in) artifact. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -29,7 +29,7 @@ Computer (planner, office, control room,  ├─►  Vite + React + TypeScript a
 - **HEXING:** Excel files only (export approved meters, import HEXING's result). No API.
 - **Language:** Arabic first, right to left, English switch. Colours, logo and fonts from `docs/brand.md`.
 
-## 3. Folder structure (planned)
+## 3. Folder structure (built in phase 1 where marked; the rest planned)
 ```
 meter-ops/
   CLAUDE.md  MEMORY.md  PLAN.md      the three agent files
@@ -39,9 +39,10 @@ meter-ops/
   supabase/migrations/                every database change as a SQL file, in order
   supabase/tests/                     role/security checks for the database
   src/
-    main.tsx  App.tsx  routes.tsx     start, shell, routes by role
+    main.tsx  App.tsx                 start, routes (/ → first page of the role, /:page)
+    app/                              pages.ts (all pages + their phase), roles.ts (7 roles + menus), session.tsx
     components/ui/                    buttons, inputs, tables, dialogs: the shared look
-    components/layout/                header, sidebar, bottom bar (phone)
+    components/layout/                AppShell, Sidebar, TopBar, PhoneHeader, BottomTabs, PreviewBar (phase 1 only)
     data/                             ALL Supabase calls (screens never call Supabase directly)
     features/
       auth/        sign-in, sign-up, session, role guard
@@ -56,7 +57,7 @@ meter-ops/
       dashboards/  management dashboards, Excel export
       stock/       meter stock movements
     lib/           supabase client, i18n, dates (Iraq time), numbers (Arabic digits), excel helpers
-    i18n/          ar.json, en.json
+    i18n/          strings.ts (Arabic + English), LanguageContext.tsx
     offline/       outbox, sync, service worker
   tailwind.config                     the brand colours and fonts, by name
 ```
@@ -104,7 +105,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 ### Block A · Foundation (milestone 7 Dec)
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
-| 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | artifact shown | https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf (v3, 2026-12-01; copy in `docs/artifacts/phase-01-shell.html`; edits: English font Poppins, top bar less crowded). Choices: navy sidebar, bottom tab bar on phone, name «نظام العدادات الذكية» / Smart Meter Operations, Arabic first remembered per device |
+| 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | built (live link pending Vercel) | approved 2026-12-01 · https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf (v3, 2026-12-01; copy in `docs/artifacts/phase-01-shell.html`; edits: English font Poppins, top bar less crowded). Choices: navy sidebar, bottom tab bar on phone, name «نظام العدادات الذكية» / Smart Meter Operations, Arabic first remembered per device |
 | 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | planned | |
 | 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | planned | |
 | 4 | Admin: users | List users, change role and team, switch someone off | planned | |
@@ -162,6 +163,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · **Phase 1 built:** Vite + React + TypeScript + Tailwind; brand theme; Arabic/English with right to left; sidebar + top bar (computer), header + bottom tabs + More (phone); pages and roles as data; placeholder pages with their phase; preview role picker (removed in phase 2); Supabase client ready; 4 unit tests; build and phone/computer checks pass. See `CLAUDE.md` → *The app shell*.
 - 2026-12-01 · Phase 1 artifact v3: top bar reorganized (title alone; language, divider, user, sign-out icon grouped with more space), from Dara's comment "the items in the right looks crowded".
 - 2026-12-01 · Phase 1 artifact v2: English font changed to Poppins (Dara's comment); Arabic stays IBM Plex Sans Arabic. `docs/brand.md` updated.
 - 2026-12-01 · Phase 1 artifact published (shell, menus per role as a proposal, computer and phone, Arabic/English). Dara's rule recorded: few questions, artifact first.
