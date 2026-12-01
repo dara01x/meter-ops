@@ -1,6 +1,6 @@
 import type { PageKey } from "@/app/pages";
 import { ROLES } from "@/app/roles";
-import { useSession } from "@/app/session";
+import { usePerson } from "@/app/session";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { iraqDate } from "@/lib/dates";
 import { firstName, greetingKey } from "@/components/layout/greeting";
@@ -10,9 +10,9 @@ import { PlaceholderPage } from "./PlaceholderPage";
 // The first page of each role. Computer: navy welcome band + a card per section. Phone: the header greets; rows below.
 export function HomePage({ page }: { page: PageKey }) {
   const { lang, t } = useLanguage();
-  const { role, name } = useSession();
+  const { role, name } = usePerson();
   const r = ROLES[role];
-  const who = firstName(name ?? t("previewUser"));
+  const who = firstName(name);
   const cards = r.menu.filter((k) => k !== page);
   const comma = lang === "ar" ? "، " : ", ";
 

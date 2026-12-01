@@ -107,7 +107,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: **Phase 1 done**: live at https://meter-ops-alpha.vercel.app with the approved modern design (v4) and Rudaw. **Phase 2 (sign-in) artifact shown**: https://claude.ai/artifact/Jt9pPdwwwa882gGFRF3jLS, waiting for Dara.
+- 2026-12-01: **Phases 1 and 2 done**: live at https://meter-ops-alpha.vercel.app with the modern design, sign-in, new accounts with the team code, sign-out. Next: **phase 3 (roles and home screens)** artifact.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -150,9 +150,16 @@ Keep it plain and short. Never add prices, passwords, keys, the team code or per
 - **Colours per page**: `src/app/hues.ts` (each page has a calm hue: colour + tint; `mixHex` for borders). Theme values live there and in `tailwind.config.ts`, never typed in screens.
 - **Fonts**: Poppins (Google) for English and numbers; **Rudaw** (`public/fonts/rudaw/`, `@font-face` in `src/index.css` with `unicode-range` = Arabic script only) for Arabic.
 - **Words**: `src/i18n/strings.ts` (Arabic and English; a test checks both have the same keys). The language is saved on the device (`mo-lang`); `<html dir lang>` follows it.
-- **Phase 1 only**: no sign-in yet, so `PreviewBar` lets you pick a role (`mo-preview-role`). **Phase 2 removes it** and takes the role from the signed-in person's `profiles` row.
 - Brand in `tailwind.config.ts` (navy, gold, paper, line, ink, muted, ok/warn/bad; Poppins + IBM Plex Sans Arabic). Logo files are served from `/brand/`.
 - Supabase client: `src/data/supabase.ts` (URL and publishable key from `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`, falling back to the project's public values). Not used until phase 2.
+
+## Sign-in (phase 2, built 2026-12-01)
+- `App.tsx`: while the session loads, a navy splash; signed out → `SignInPage`; signed in → the shell. There is no `/sign-in` address: any address shows the sign-in when nobody is signed in, and the page they asked for after.
+- **`src/data/auth.ts`** (the only place that talks to Supabase Auth): `signIn`, `signUp` (name, team and the team code go in the user metadata; the database trigger checks the code and makes the `profiles` row), `signOut`, `fetchMyProfile`, `listTeams` (the one thing readable before sign-in). Emails are trimmed and lower-cased; Arabic digits become normal digits. Errors are turned into `wrong · many · network · emailUsed · teamCode · unknown`; "Database error saving new user" **means a wrong team code**.
+- **`src/app/session.tsx`**: `SessionProvider` follows Supabase's session (kept on the device until sign-out), reads the person's `profiles` row and maps the role with **`roleFromDb`** (`supervisor`→field supervisor, `office`→office reviewer, `admin`→administrator; anything unknown → no access: signed out with "This account has no role yet"). `usePerson()` inside the shell. If the account row cannot be read, the person stays signed out (no guessing a role).
+- **`src/pages/auth/`**: `SignInPage` (one form for every size, its classes change at md: navy brand panel + white form on a computer; navy top + white sheet with one rounded corner on a phone), tabs *Sign in / New account*, show/hide password, errors in a red box with the wrong fields outlined, a spinner while waiting. `Field` = labelled rounded box (soft grey on a phone, bordered on a computer); the box shows focus, the input draws no outline.
+- Sign out: the button beside the person at the foot of the sidebar; on a phone under **More** (every role's phone bar now has More, because sign-out lives there).
+- No database change in this phase. No email password reset yet (no email sender): "Ask the system administrator".
 
 ## Commands
 - `npm install` · `npm run dev` (local) · `npm run build` (typecheck + build to `dist/`) · `npm run typecheck` · `npm test` (vitest).

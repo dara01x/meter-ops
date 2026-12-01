@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import { HUES } from "@/app/hues";
 import { PAGES, type PageKey } from "@/app/pages";
 import { ROLES } from "@/app/roles";
-import { useSession } from "@/app/session";
+import { usePerson } from "@/app/session";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { usePageText } from "@/components/layout/usePage";
 import { PhasePill } from "./PhasePill";
@@ -11,7 +11,7 @@ import { PhasePill } from "./PhasePill";
 // Shown for every page not built yet: what it will hold, the phase that builds it, and a way back.
 export function PlaceholderPage({ page, showBack = true }: { page: PageKey; showBack?: boolean }) {
   const { t } = useLanguage();
-  const { role } = useSession();
+  const { role } = usePerson();
   const { title, about } = usePageText()(page);
   const h = HUES[PAGES[page].hue];
   return (

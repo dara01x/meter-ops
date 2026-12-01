@@ -2,26 +2,43 @@ import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { isPageKey } from "@/app/pages";
 import { ROLES } from "@/app/roles";
-import { useSession } from "@/app/session";
+import { usePerson, useSession } from "@/app/session";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { HomePage } from "@/pages/HomePage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
+import { SignInPage } from "@/pages/auth/SignInPage";
 
 function PageRoute() {
   const { page } = useParams();
-  const { role } = useSession();
+  const { role } = usePerson();
   const menu = ROLES[role].menu;
-  // A page that is not in this role's menu goes to the role's first page (the real lock comes in phase 3).
+  // A page that is not in this role's menu goes to the role's first page (the database lock comes in phase 3).
   if (!isPageKey(page) || !menu.includes(page)) return <Navigate to={`/${menu[0]}`} replace />;
   if (page === menu[0]) return <HomePage page={page} />;
   return <PlaceholderPage page={page} />;
 }
 
 function FirstPage() {
-  const { role } = useSession();
+  const { role } = usePerson();
   return <Navigate to={`/${ROLES[role].menu[0]}`} replace />;
 }
 
+function Splash() {
+  const { t } = useLanguage();
+  return (
+    <div className="grid h-full place-items-center bg-gradient-to-br from-navy-800 via-navy to-navy-900">
+      <div className="flex flex-col items-center gap-4 text-navy-200">
+        <img src="/brand/logo-mark-light.svg" alt="" className="w-14 animate-pulse" />
+        <span className="text-sm">{t("loading")}</span>
+      </div>
+    </div>
+  );
+}
+
 export function App() {
+  const session = useSession();
+  if (session.status === "loading") return <Splash />;
+  if (session.status === "signedOut") return <SignInPage notice={session.notice} />;
   return (
     <Routes>
       <Route element={<AppShell />}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PAGES } from "./pages";
-import { ROLES, ROLE_KEYS, splitTabs } from "./roles";
+import { ROLES, ROLE_KEYS, roleFromDb, splitTabs } from "./roles";
 import { strings } from "../i18n/strings";
 
 describe("roles and menus", () => {
@@ -18,6 +18,17 @@ describe("roles and menus", () => {
   it("phone tabs: up to 4 tabs, otherwise 3 and the rest under More", () => {
     expect(splitTabs(["today", "map", "mine", "profile"])).toEqual({ tabs: ["today", "map", "mine", "profile"], more: [] });
     expect(splitTabs(["home", "tasks", "teams", "network", "map"])).toEqual({ tabs: ["home", "tasks", "teams"], more: ["network", "map"] });
+  });
+});
+
+describe("roles from the database", () => {
+  it("maps the mini form's three roles, and refuses unknown ones", () => {
+    expect(roleFromDb("supervisor")).toBe("supervisor");
+    expect(roleFromDb("office")).toBe("reviewer");
+    expect(roleFromDb("admin")).toBe("admin");
+    expect(roleFromDb("planner")).toBe("planner");
+    expect(roleFromDb("boss")).toBeNull();
+    expect(roleFromDb(null)).toBeNull();
   });
 });
 

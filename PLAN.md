@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1 done (live, modern design). Phase 2 (sign-in): artifact shown, waiting for Dara's comments or approval.
+- **Phase:** 1 and 2 done (live: modern shell, sign-in, new account with team code, sign-out). Next: phase 3 (roles and home screens).
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** fix Dara's comments on the phase 2 artifact until approved, then build sign-in. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
+- **Next:** publish the phase 3 artifact (the 7 roles in the database, each role's home screen, the lock that stops a person opening another role's pages). The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -40,7 +40,8 @@ meter-ops/
   supabase/tests/                     role/security checks for the database
   src/
     main.tsx  App.tsx                 start, routes (/ → first page of the role, /:page)
-    app/                              pages.ts (all pages + their phase), roles.ts (7 roles + menus), session.tsx
+    app/                              pages.ts (all pages + their phase), roles.ts (7 roles + menus, roleFromDb), hues.ts, session.tsx (signed-in person)
+    pages/auth/                       SignInPage, Field
     components/ui/                    buttons, inputs, tables, dialogs: the shared look
     components/layout/                AppShell, Sidebar, TopBar, PhoneHeader, BottomTabs, PreviewBar (phase 1 only)
     data/                             ALL Supabase calls (screens never call Supabase directly)
@@ -106,7 +107,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
 | 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | **done** | approved v3, then v4 modern redesign approved 2026-12-01 ("i love it") · https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf ( 2026-12-01; copy in `docs/artifacts/phase-01-shell.html`; edits: English font Poppins, top bar less crowded). Choices: navy sidebar, bottom tab bar on phone, name «نظام العدادات الذكية» / Smart Meter Operations, Arabic first remembered per device |
-| 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | artifact shown | https://claude.ai/artifact/Jt9pPdwwwa882gGFRF3jLS (v2, 2026-12-01; copy in `docs/artifacts/phase-02-signin.html`; edits: field focus fits the rounded box; team list readable in dark mode). Choices: email + password, «Sign in / New account» tabs, team code for new accounts, no email reset (admin changes it), old roles shown as field supervisor / office reviewer / administrator until phase 3 |
+| 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | **done** (approved 2026-12-01) | https://claude.ai/artifact/Jt9pPdwwwa882gGFRF3jLS (v2, 2026-12-01; copy in `docs/artifacts/phase-02-signin.html`; edits: field focus fits the rounded box; team list readable in dark mode). Choices: email + password, «Sign in / New account» tabs, team code for new accounts, no email reset (admin changes it), old roles shown as field supervisor / office reviewer / administrator until phase 3 |
 | 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | planned | |
 | 4 | Admin: users | List users, change role and team, switch someone off | planned | |
 | 5 | Admin: lists | Teams, feeders and transformers lists the office can edit | planned | |
@@ -163,6 +164,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · **Phase 2 built** (approved v3): `src/data/auth.ts`, real `SessionProvider` with `roleFromDb`, `SignInPage` (one form for both sizes), sign-out in the sidebar and under More, preview bar removed, `profile` page moved to phase 4. Tested on the live database with a temporary account (wrong password, wrong team code, new account, reload keeps you signed in, sign out on phone and computer, upper-case email); the account was deleted afterwards (2 real accounts remain). No database change.
 - 2026-12-01 · Phase 2 artifact published (sign-in and create account, computer and phone, error and waiting states).
 - 2026-12-01 · **Phase 1 v4 applied to the app** (Dara approved: "i love it"): Rudaw font, hues per page, gradient sidebar with the person at the foot, title + language top bar, welcome band, colour cards, rounded phone header, floating tab bar, rounded More sheet. Build, tests and computer/phone checks pass.
 - 2026-12-01 · Phase 1 live at https://meter-ops-alpha.vercel.app. Dara: "the design looks old and not modern, and i dont like the arabic font" → artifact v4 (modern, Gulsher-style, Rudaw for Arabic) shown for approval.

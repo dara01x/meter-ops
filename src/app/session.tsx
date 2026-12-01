@@ -1,38 +1,66 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { isRole, type Role } from "./roles";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { fetchMyProfile, getSession, onAuthChange, signOut as doSignOut } from "@/data/auth";
+import { roleFromDb, type Role } from "./roles";
 
-// Phase 1 only: there is no sign-in yet, so the role is picked in a preview bar.
-// Phase 2 replaces this with the real Supabase session and the person's role from `profiles`.
-const KEY = "mo-preview-role";
+// The signed-in person. Phase 2: from Supabase Auth and the person's own `profiles` row.
+type Person = { id: string; email: string; name: string; role: Role; team: string | null };
+type State =
+  | { status: "loading" }
+  | { status: "signedOut"; notice?: "noAccess" }
+  | { status: "signedIn"; person: Person };
 
-function readRole(): Role {
-  try {
-    const r = localStorage.getItem(KEY);
-    if (isRole(r)) return r;
-  } catch {
-    /* storage blocked */
-  }
-  return "planner";
-}
-
-type SessionValue = { role: Role; name: string | null; setPreviewRole: (r: Role) => void; isPreview: true };
+type SessionValue = State & { signOut: () => Promise<void> };
 const SessionContext = createContext<SessionValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>(readRole);
-  const setPreviewRole = (r: Role) => {
-    setRole(r);
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  const load = useCallback(async (userId: string | null, email: string) => {
+    if (!userId) return setState({ status: "signedOut" });
     try {
-      localStorage.setItem(KEY, r);
+      const p = await fetchMyProfile(userId);
+      const role = roleFromDb(p?.role);
+      if (!p || !role) {
+        await doSignOut();
+        return setState({ status: "signedOut", notice: "noAccess" });
+      }
+      setState({ status: "signedIn", person: { id: p.id, email, name: p.full_name || email, role, team: p.team } });
     } catch {
-      /* not saved */
+      // The account row could not be read (no internet): keep the person out rather than guess a role.
+      setState({ status: "signedOut" });
     }
-  };
-  return <SessionContext.Provider value={{ role, name: null, setPreviewRole, isPreview: true }}>{children}</SessionContext.Provider>;
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    getSession().then((s) => { if (alive) void load(s?.user.id ?? null, s?.user.email ?? ""); });
+    const stop = onAuthChange((s) => {
+      // Defer: Supabase asks that no Supabase call runs inside its own callback.
+      setTimeout(() => { if (alive) void load(s?.user.id ?? null, s?.user.email ?? ""); }, 0);
+    });
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, [load]);
+
+  const signOut = useCallback(async () => {
+    await doSignOut();
+    setState({ status: "signedOut" });
+  }, []);
+
+  return <SessionContext.Provider value={{ ...state, signOut }}>{children}</SessionContext.Provider>;
 }
 
 export function useSession() {
   const v = useContext(SessionContext);
   if (!v) throw new Error("useSession must be used inside SessionProvider");
   return v;
+}
+
+/** For pages inside the app shell, where someone is always signed in. */
+export function usePerson(): Person {
+  const s = useSession();
+  if (s.status !== "signedIn") throw new Error("usePerson outside a signed-in page");
+  return s.person;
 }

@@ -17,7 +17,7 @@ export const PAGES: Record<PageKey, PageInfo> = {
   map: { hue: "green", icon: "map", phase: 8, ar: ["الخريطة", "الشبكة والعدادات على الخريطة."], en: ["Map", "The network and meters on the map."] },
   today: { hue: "blue", icon: "today", phase: 11, ar: ["مهام اليوم", "مهامك لهذا اليوم وبيوتها."], en: ["Today's tasks", "Your tasks for today and their houses."] },
   mine: { hue: "gold", icon: "records", phase: 14, ar: ["سجلاتي", "التركيبات التي أرسلتها وحالتها."], en: ["My records", "The installations you sent and their status."] },
-  profile: { hue: "slate", icon: "user", phase: 2, ar: ["حسابي", "اسمك وفريقك وتغيير كلمة المرور."], en: ["My account", "Your name, team and password."] },
+  profile: { hue: "slate", icon: "user", phase: 4, ar: ["حسابي", "اسمك وفريقك وتغيير كلمة المرور."], en: ["My account", "Your name, team and password."] },
   review: { hue: "green", icon: "review", phase: 18, ar: ["المراجعة", "مراجعة السجلات وقبولها أو إرجاعها."], en: ["Review", "Check records, accept or return them."] },
   records: { hue: "gold", icon: "records", phase: 18, ar: ["السجلات", "كل التركيبات مع البحث والتصفية."], en: ["Records", "All installations, with search and filters."] },
   meters: { hue: "teal", icon: "meters", phase: 23, ar: ["العدادات", "الحالات الأربع لكل عداد."], en: ["Meters", "The four statuses of each meter."] },

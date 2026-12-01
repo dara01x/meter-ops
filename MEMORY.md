@@ -24,6 +24,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Mini form went live with sign-up locked by a team code (stored in the database, not in code). Supabase "Confirm email" is off.
 
 ## Mistakes and fixes
+- 2026-12-01 · My first sign-in page drew two copies of the form (one for computer, one for phone): duplicate ids, and a password manager sees two email boxes. Found by the end-to-end test. **Build one form whose classes change at `md`** (Gulsher does the same).
 - 2026-12-01 · I copied the client website's flat, sharp style too literally and the result looked old. Take the client's colours and logo, but the *layout style* from Dara's own modern projects (`gulsher-hr`), unless Dara says otherwise.
 - 2026-11-30 · Test accounts, records and photos are easy to leave behind. Always delete them after a test and check the counts are zero (`installations`, `storage.objects`, `auth.users`, `pg_policies like 'tmp%'`).
 - 2026-11-30 · A test passed too early because an old error message was still on screen. Wait for the element of the *next* screen, not for "an error exists".
@@ -31,6 +32,8 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Supabase Auth callback:** don't call Supabase inside `onAuthStateChange`'s callback (it can lock up); defer with `setTimeout(…, 0)` (done in `session.tsx`).
+- **Testing sign-in on the live database:** make a temporary account through the app's own *New account* (needs the team code), use an address starting with `tmp-`, and delete it afterwards with `delete from auth.users where email = …` (its `profiles` row goes with it). Check `test_users_left = 0`.
 - **Dark mode and drop-down lists:** when the viewer's device is in dark mode, a native `<select>` opens a dark list while our text colour stays dark (Dara: "the list colors are dark and the text are dark also"). The app is light only: `color-scheme: light` on `html` (and on `.app` in artifacts), and options white with ink text.
 - **Focus rings on fields inside a box:** when a rounded box shows focus (`:focus-within`), the input inside must have `outline: none`, or a square ring appears inside the rounded one (Dara spotted it on the sign-in artifact). Check focus by clicking a field in the screenshot test.
 - **CSS in artifacts:** a rule like `.app button{color:inherit}` beats `.primary{color:#fff}` (more specific), so the sign-in button text vanished on navy. Scope button styles as `.app .primary`, and look at every button in the screenshot before publishing.

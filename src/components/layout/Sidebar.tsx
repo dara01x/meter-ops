@@ -6,7 +6,7 @@ import { usePageText } from "./usePage";
 import { Avatar } from "./Avatar";
 
 // Navy gradient sidebar: logo, menu with icon tiles (gold tile on the current page), the person at the foot.
-export function Sidebar({ menu, userName, roleName }: { menu: PageKey[]; userName: string; roleName: string }) {
+export function Sidebar({ menu, userName, roleName, onSignOut }: { menu: PageKey[]; userName: string; roleName: string; onSignOut: () => void }) {
   const { t } = useLanguage();
   const text = usePageText();
   return (
@@ -46,7 +46,7 @@ export function Sidebar({ menu, userName, roleName }: { menu: PageKey[]; userNam
           <b className="block truncate text-[13.5px]">{userName}</b>
           <small className="text-xs text-navy-200">{roleName}</small>
         </span>
-        <button title={t("signOutLater")} aria-label={t("signOut")}
+        <button onClick={onSignOut} title={t("signOut")} aria-label={t("signOut")}
           className="transition-soft grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] bg-white/[.07] text-[#d7e1ec] hover:bg-white/[.14] hover:text-white">
           <Icon name="signOut" className="h-[17px] w-[17px]" />
         </button>

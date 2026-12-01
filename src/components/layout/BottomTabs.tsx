@@ -19,14 +19,16 @@ function Tab({ icon, label, on }: { icon: Parameters<typeof Icon>[0]["name"]; la
 }
 
 // Phone: a floating rounded tab bar (up to 4 tabs; otherwise 3 + "More", which opens a rounded sheet).
-export function BottomTabs({ menu }: { menu: PageKey[] }) {
+export function BottomTabs({ menu, onSignOut }: { menu: PageKey[]; onSignOut: () => void }) {
   const { t } = useLanguage();
   const text = usePageText();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const { tabs, more } = splitTabs(menu);
+  const split = splitTabs(menu);
+  // Sign out lives under "More", so a role whose menu fits in 4 tabs shows 3 tabs + More.
+  const { tabs, more } = split.more.length ? split : { tabs: menu.slice(0, 3), more: menu.slice(3) };
   const moreActive = more.some((k) => pathname === `/${k}`);
-  const cols = tabs.length + (more.length ? 1 : 0);
+  const cols = tabs.length + 1;
 
   return (
     <>
@@ -35,9 +37,7 @@ export function BottomTabs({ menu }: { menu: PageKey[] }) {
         {tabs.map((k) => (
           <NavLink key={k} to={`/${k}`}>{({ isActive }) => <Tab icon={PAGES[k].icon} label={text(k).title} on={isActive} />}</NavLink>
         ))}
-        {more.length > 0 && (
-          <button onClick={() => setOpen(true)} aria-expanded={open}><Tab icon="more" label={t("more")} on={moreActive} /></button>
-        )}
+        <button onClick={() => setOpen(true)} aria-expanded={open}><Tab icon="more" label={t("more")} on={moreActive} /></button>
       </nav>
       {open && (
         <div className="fixed inset-0 z-20">
@@ -54,7 +54,7 @@ export function BottomTabs({ menu }: { menu: PageKey[] }) {
                 </NavLink>
               );
             })}
-            <button title={t("signOutLater")} className="flex w-full items-center gap-3 rounded-tile px-2 py-[9px] text-[15px] hover:bg-paper-2">
+            <button onClick={() => { setOpen(false); onSignOut(); }} className="flex w-full items-center gap-3 rounded-tile px-2 py-[9px] text-[15px] hover:bg-paper-2">
               <span className="grid h-[38px] w-[38px] place-items-center rounded-ctl" style={{ background: HUES.coral.tint, color: HUES.coral.color }}><Icon name="signOut" className="h-[19px] w-[19px]" /></span>
               {t("signOut")}
             </button>

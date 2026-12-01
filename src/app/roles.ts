@@ -21,3 +21,17 @@ export function splitTabs(menu: PageKey[]): { tabs: PageKey[]; more: PageKey[] }
   if (menu.length <= 4) return { tabs: menu, more: [] };
   return { tabs: menu.slice(0, 3), more: menu.slice(3) };
 }
+
+/**
+ * The database has 3 roles today (from the mini form): supervisor, office, admin.
+ * Until phase 3 adds the other four, they show as field supervisor, office reviewer and administrator.
+ * A role the app does not know gives no access (null).
+ */
+export function roleFromDb(dbRole: string | null | undefined): Role | null {
+  switch (dbRole) {
+    case "supervisor": return "supervisor";
+    case "office": return "reviewer";
+    case "admin": return "admin";
+    default: return isRole(dbRole) ? dbRole : null;
+  }
+}
