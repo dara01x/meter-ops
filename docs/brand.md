@@ -34,12 +34,13 @@ Gold hover: `#e2a744`. Focus ring: `0 0 0 3px rgba(212,152,54,.45)`.
 **Status colours** (the website has none; ours, chosen to sit well with navy and gold): approved/OK green `#1b7f4b`, warning/outdated
 amber `#b26a00` (not the brand gold), problem red `#b3261e`, information blue `#16456f` (Navy 500). Never use gold for "OK" or "error".
 
-## Type
-- **Arabic: IBM Plex Sans Arabic** (the website's Arabic font). **English and numbers: Poppins** (Dara's choice, 2026-12-01; the website uses IBM Plex Sans). Weights 400, 500, 600, 700; both from Google Fonts.
-- Font stack: `"Poppins", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif` (Poppins has no Arabic letters, so Arabic falls through to IBM Plex Sans Arabic).
+## Type (changed 2026-12-01, Dara: "i dont like the arabic font")
+- **Arabic: Rudaw** (the font of Dara's Gulsher platform, file `public/fonts/rudaw/rudawregular2.ttf`, one weight; the browser draws bold from it). Declared with `unicode-range` for **Arabic script only**, so Latin letters and Western digits never use it (its digits sit low). `letter-spacing: 0` for Arabic.
+- **English and numbers: Poppins** (Google Fonts, 400-700).
+- Font stack: `"Poppins", "Rudaw", system-ui, sans-serif`. IBM Plex Sans Arabic (the website's font) is no longer used.
 
-## Style
-Flat, serious, engineering feel: **sharp corners (2 to 3 px radius, never pill buttons)**, thin borders, almost no shadows.
+## Style (changed 2026-12-01, Dara: "the design looks old and not modern")
+**Modern, like the Gulsher platform:** rounded cards (18-22 px) and controls (10-14 px), pill-shaped chips and switches, a soft colour wash and a coloured icon tile on each card (each page has its own calm colour), soft shadows and a small lift on hover, a navy gradient sidebar with the signed-in person at its foot, a navy hero band with a gold line on home screens, generous spacing. The website's colours stay; its flat sharp style is **not** copied.
 Navy and white with gold used sparingly for what matters. Arabic first and right to left; the website also has an English switch.
 Photography on the website is real field work (substations, bucket trucks, engineers with plans): no stock illustrations.
 

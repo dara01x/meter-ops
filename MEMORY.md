@@ -15,6 +15,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 ---
 
 ## Changes (important things that changed)
+- 2026-12-01 · The design rule changed: **modern like Gulsher** (rounded, soft colour, shadows), not the website's flat sharp style; Arabic font **Rudaw** instead of IBM Plex Sans Arabic. `docs/brand.md` rewritten. The app still has the old look until Dara approves artifact v4.
 - 2026-12-01 · Dara chose to build on the **one existing Supabase project** (no test project: the free plan allows 2 active projects on his account and both are used; the other is `deutschland-boutique`). He also chose to **connect GitHub to Supabase** so migration files in `meter-ops` apply on push. Consequences are in `CLAUDE.md` (additive changes only until phase 17; push a migration only after Dara approves). `supabase/config.jsonc` was made with the Supabase CLI (new format; `auto_expose_new_tables` set to false). If the dashboard's GitHub link asks for `config.toml` instead, regenerate it.
 - 2026-12-01 · The design now follows the client's website (navy `#051e39`, gold `#d49836`, IBM Plex Sans Arabic with Poppins for English, flat and sharp corners). Details in `docs/brand.md`. The mini form keeps its plain look.
 - 2026-12-01 · New repository `meter-ops` for the full app. The mini form stays in `smart-meter-ops` (live) until the supervisors move over.
@@ -23,6 +24,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Mini form went live with sign-up locked by a team code (stored in the database, not in code). Supabase "Confirm email" is off.
 
 ## Mistakes and fixes
+- 2026-12-01 · I copied the client website's flat, sharp style too literally and the result looked old. Take the client's colours and logo, but the *layout style* from Dara's own modern projects (`gulsher-hr`), unless Dara says otherwise.
 - 2026-11-30 · Test accounts, records and photos are easy to leave behind. Always delete them after a test and check the counts are zero (`installations`, `storage.objects`, `auth.users`, `pg_policies like 'tmp%'`).
 - 2026-11-30 · A test passed too early because an old error message was still on screen. Wait for the element of the *next* screen, not for "an error exists".
 - 2026-11-30 · A first test of the "approve" button looked like a failure; it was only a slow answer through the sandbox proxy. Wait for the changed element (e.g. the chip text) instead of a fixed pause, and check the database before blaming the code.

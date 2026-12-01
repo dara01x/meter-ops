@@ -58,14 +58,14 @@ inspections), iOS/Android store apps.
 ## Design (the client's own look)
 The app uses **the company's brand from its website**, not our own style. Full details, hex codes and the logo files: `docs/brand.md`
 and `public/brand/`. In short: **navy `#051e39` + gold `#d49836`** on white and light grey, logo with the gold brackets and the
-lightning bolt, **IBM Plex Sans Arabic for Arabic and Poppins for English and numbers**, **flat and sharp** (2-3 px corners, thin borders, almost no shadows),
+lightning bolt, **Rudaw for Arabic (Arabic letters only) and Poppins for English and numbers**, **modern like the Gulsher platform** (rounded cards and controls, soft colour washes, icon tiles, soft shadows),
 Arabic first and right to left. Put the colours in one Tailwind theme (`tailwind.config`) and use them by name; never type hex codes in screens.
 Dark navy for the sidebar/header and the sign-in panel (logo `logo-mark-light.svg`), light page for working screens.
 
 ## Where things live
 | Thing | Where |
 |---|---|
-| This app (full system) | GitHub `dara01x/meter-ops`, Vercel project (second project, separate from the mini form) |
+| This app (full system) | GitHub `dara01x/meter-ops`, live at **https://meter-ops-alpha.vercel.app** (Vercel project `meter-ops`, separate from the mini form) |
 | Mini field form (temporary, running) | GitHub `dara01x/smart-meter-ops`, live at `smart-meter-ops.vercel.app` |
 | Database | Supabase project `smart-meter-ops`, ref `mzpnehnsscveljagzopr`, Frankfurt, in Dara's organization **Nawafith Alemaar Meter Ops** (free plan). **The only database** (no separate test project: the free plan allows 2 and both are used; Dara chose this on 2026-12-01). To be transferred to the client's own account at handover (the client pays hosting). |
 | Photos | Supabase Storage bucket `installation-photos` (private) |
@@ -107,7 +107,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: **Phase 1 (skeleton and shell) built** and pushed (approved artifact v3). Waiting for Dara to create the Vercel project for `meter-ops`, then check the live link. Next: phase 2 (sign-in) artifact.
+- 2026-12-01: Phase 1 is live at https://meter-ops-alpha.vercel.app (Vercel project created by Dara). Dara asked for a modern look and the Rudaw font: **artifact v4** shown (https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf); after approval, apply it to the app. Then phase 2 (sign-in).
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -124,6 +124,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
 - 2026-12-01: One Supabase project only (no test project; free plan limit). Migrations auto-applied from GitHub to it, so migration files are pushed only after Dara approves; changes stay additive until phase 17.
 - 2026-12-01: Phases are small slices (one feature, screen to database), each shown as an artifact (screens + workflow + data box, Arabic first, link with comments) and approved by Dara before building; contract order.
+- 2026-12-01: Design made modern like Gulsher and Arabic font changed to **Rudaw** (Dara: "looks old and not modern… i dont like the arabic font"); waiting for approval of artifact v4 before changing the app.
 - 2026-12-01: English letters and numbers in **Poppins** (Dara), Arabic stays IBM Plex Sans Arabic.
 - 2026-12-01: The design follows the client's website (navy and gold, their logo, IBM Plex Sans Arabic), asked for by Dara; the mini form keeps its plain look.
 

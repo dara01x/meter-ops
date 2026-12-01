@@ -27,13 +27,19 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 ## Check before you answer (built from the entries below; keep it short, add to it)
 1. Is the answer **short**, only the main points, in plain words? Could Dara read it in under a minute?
 2. Do I really need to ask? Before a phase, **show the artifact instead** unless it is very important. If I ask: the **multiple-choice question tool**, recommended option first.
-3. Does it look **like a real, finished thing** (a real contract, a real app) and not like an AI draft or an "agent artifact"?
+3. Does it look **modern** (Gulsher-style: rounded, soft colour, soft shadows, Rudaw for Arabic) and **like a real, finished thing** (a real contract, a real app) and not like an AI draft or an "agent artifact"?
 4. Is every name **clear**: says exactly what it is, no underscores in file names, no vague labels?
 5. Did I do **only what was asked**, in the order asked, and wait where Dara said to wait?
 6. Did I **test it** (and clean up my test data) before saying it works?
 7. Did I **update** `CLAUDE.md`, `MEMORY.md`, `PLAN.md` and this file?
 
 ## Entries (newest first)
+
+### 2026-12-01 · Make the look modern, like Gulsher; Arabic in Rudaw
+- **What I did:** built the shell flat and sharp (2-3 px corners, thin borders, no colour on cards), copying the website's style, with IBM Plex Sans Arabic.
+- **What Dara said:** "it is ok but the design looks old and not modern, and i dont like the arabic font, you can take notes from gulsher hr repo about design and arabic".
+- **Rule for next time:** follow the modern look of `gulsher-hr`: rounded cards (18-22 px) and controls (10-14 px), pill chips, a soft colour wash and a coloured icon tile per card, soft shadows and a small lift on hover, a navy gradient sidebar with the person at the bottom, generous spacing. Keep the client's navy and gold. Arabic is **Rudaw** (Arabic letters only), English and numbers **Poppins**. Before calling a design done, compare it with Gulsher's dashboard and ask: would this look current next to it?
+- **How to check:** are there sharp corners, plain grey boxes or IBM Plex Arabic anywhere? Then it is the old look.
 
 ### 2026-12-01 · Give header controls room and grouping
 - **What I did:** put the language button, the user name and role, and the sign-out button side by side in the top bar with small gaps.
