@@ -31,6 +31,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **CSS in artifacts:** a rule like `.app button{color:inherit}` beats `.primary{color:#fff}` (more specific), so the sign-in button text vanished on navy. Scope button styles as `.app .primary`, and look at every button in the screenshot before publishing.
 - **Typecheck:** `tsconfig.json` includes only `src/` (vite.config.ts uses `node:url`, which needs Node types); the build runs `tsc --noEmit -p . && vite build`.
 - **Layout:** a flex child that should fill the height needs `flex-1` (the sidebar ended halfway down the screen until it had it). Check the sidebar reaches the bottom on a tall screen.
 - **Playwright on the phone layout:** the hidden computer sidebar is also a `nav`; select the phone tab bar with `nav.grid`.

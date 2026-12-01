@@ -1,0 +1,268 @@
+<title>Meter Ops Sign-in</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a review sheet for phase 2 — controls on top, the sign-in screen in a computer or phone frame, then workflow and data boxes. */
+@font-face{font-family:"Rudaw";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/ttf;base64,__RUDAW__) format("truetype");
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+:root{
+  --bg:#eef1f6; --panel:#ffffff; --fg:#0b1c2e; --soft:#5e6e80; --rule:#e1e6ee; --seg:#f2f4f8;
+  --navy-900:#03142a; --navy:#051e39; --navy-800:#072745; --navy-700:#0a2b4c; --navy-600:#0b335c; --navy-200:#93a8bd;
+  --gold:#d49836; --gold-700:#a9741f; --gold-100:#f6ead4; --gold-50:#fbf6ec;
+  --app-bg:#f4f6fa; --paper:#ffffff; --line:#e3e8ef; --ink:#0b1c2e; --muted:#5e6e80; --bad:#b3261e; --bad-50:#fdecea;
+  --font:"Poppins","Rudaw",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b131d;--panel:#121c28;--fg:#e8edf3;--soft:#9fb0c2;--rule:#26364a;--seg:#18243a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b131d;--panel:#121c28;--fg:#e8edf3;--soft:#9fb0c2;--rule:#26364a;--seg:#18243a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--font)}
+.wrap{max-width:1280px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.eyebrow{font-size:12.5px;color:var(--soft);font-weight:600}
+h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
+.lead{color:var(--soft);margin:0;max-width:72ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--seg);border:1px solid var(--rule)}
+.seg button{font:inherit;font-size:13.5px;border:0;background:transparent;color:var(--fg);padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button:focus-visible,.app button:focus-visible,.app input:focus-visible,.app select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lbl{font-size:13px;color:var(--soft)}
+.note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--soft);margin:0 0 12px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--gold-100);color:var(--gold-700)}
+.stage{background:var(--panel);border:1px solid var(--rule);border-radius:22px;padding:20px;overflow-x:auto}
+
+/* ===== the app ===== */
+.app{font-family:var(--font);color:var(--ink);letter-spacing:0}
+.app button,.app input,.app select{font:inherit;color:inherit}
+.desk{min-width:1000px;height:660px;display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.brandside{position:relative;overflow:hidden;color:#fff;background:linear-gradient(155deg,var(--navy-800) 0%,var(--navy) 45%,var(--navy-900) 100%);padding:40px 44px;display:flex;flex-direction:column}
+.brandside::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(60% 50% at 85% 15%,rgba(212,152,54,.18),transparent 70%),
+  radial-gradient(50% 45% at 10% 95%,rgba(37,99,168,.35),transparent 70%)}
+.grid-lines{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(rgba(255,255,255,.9) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.9) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
+.brandside > *{position:relative}
+.eb{font-size:12.5px;color:var(--navy-200);font-weight:600}
+.big{font-size:34px;line-height:1.25;font-weight:700;margin:auto 0 12px;max-width:16ch;text-wrap:balance}
+.big em{font-style:normal;color:var(--gold)}
+.brandside p{color:#c9d6e4;margin:0 0 30px;max-width:42ch}
+.foot{display:flex;align-items:center;gap:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:20px}
+.foot .tile{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center}
+.foot img{width:32px}
+.foot b{display:block;font-size:14.5px}
+.foot small{color:var(--navy-200);font-size:12.5px}
+.formside{display:flex;flex-direction:column;justify-content:center;padding:40px 56px;position:relative}
+.formside .lang{position:absolute;inset-block-start:22px;inset-inline-end:24px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;background:var(--paper);cursor:pointer}
+.chip svg{width:15px;height:15px}
+.form{width:100%;max-width:380px;margin:0 auto}
+.form h2{font-size:26px;margin:0 0 4px;line-height:1.3}
+.form .sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--app-bg);border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
+.tabs2 button{border:0;background:transparent;border-radius:10px;padding:8px;font-size:14px;cursor:pointer;color:var(--muted)}
+.tabs2 button[aria-pressed=true]{background:var(--paper);color:var(--navy);font-weight:600;box-shadow:0 1px 3px rgba(5,30,57,.12)}
+.f{margin-bottom:13px}
+.f label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}
+.f .box{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--paper);transition:border-color .15s,box-shadow .15s}
+.f .box:focus-within{border-color:var(--navy-600);box-shadow:0 0 0 3px rgba(22,69,111,.12)}
+.f .box.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.1)}
+.f .box svg{width:18px;height:18px;color:var(--muted);margin-inline-start:12px;flex:none}
+.f input,.f select{flex:1;min-width:0;border:0;background:transparent;padding:11px 12px;font-size:14.5px;outline:none}
+.f .eye{border:0;background:transparent;padding:0 12px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+.f .eye svg{margin:0}
+.f .hint{font-size:12px;color:var(--muted);margin-top:5px}
+.alert{display:flex;gap:10px;align-items:flex-start;background:var(--bad-50);color:var(--bad);border:1px solid #f3c7c2;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.alert svg{width:18px;height:18px;flex:none;margin-top:2px}
+.app .primary{width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 22px -12px rgba(5,30,57,.7)}
+.app .primary:hover{background:var(--navy-700)}
+.primary .spin{width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.help{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+.help b{color:var(--navy)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* phone */
+.phone-row{display:flex;justify-content:center}
+.phone{width:372px;max-width:100%;height:780px;border:11px solid #0d1520;border-radius:44px;overflow:hidden;position:relative;background:var(--navy)}
+.ptop{position:relative;height:250px;overflow:hidden;background:linear-gradient(155deg,var(--navy-800),var(--navy) 50%,var(--navy-900));color:#fff;padding:18px 20px}
+.ptop::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 90% 10%,rgba(212,152,54,.22),transparent 70%),radial-gradient(60% 60% at 0% 100%,rgba(37,99,168,.35),transparent 70%)}
+.ptop > *{position:relative}
+.ptop .r{display:flex;justify-content:space-between;align-items:center}
+.ptop .tile{width:48px;height:48px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 22px -12px rgba(0,0,0,.6)}
+.ptop .tile img{width:32px}
+.ptop .lng{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;color:#fff}
+.ptop h3{margin:26px 0 2px;font-size:22px;line-height:1.3}
+.ptop p{margin:0;color:#c9d6e4;font-size:13px}
+.sheet2{position:absolute;inset:220px 0 0 0;background:var(--paper);border-start-start-radius:34px;padding:24px 20px 20px;overflow:auto}
+.sheet2 .form h2{font-size:22px;text-align:center}
+.sheet2 .form .sub{text-align:center}
+.sheet2 .f .box{background:var(--app-bg);border-color:transparent}
+.cap{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
+
+/* explanation */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+.boxx{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:18px 20px;min-width:0}
+.boxx h3{margin:0 0 10px;font-size:16px}
+.boxx ol,.boxx ul{margin:0;padding-inline-start:20px}
+.boxx li{margin:0 0 7px}
+.boxx.data{box-shadow:inset 0 3px 0 var(--gold)}
+.ask{margin-top:16px;padding:14px 18px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);font-size:14px}
+@media (prefers-reduced-motion:reduce){.primary .spin{animation:none}}
+</style>
+
+<div class="wrap" id="page">
+  <div class="top">
+    <div>
+      <div class="eyebrow" id="t-eyebrow"></div>
+      <h1 id="t-title"></h1>
+      <p class="lead" id="t-lead"></p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Device"><button id="v-desk"></button><button id="v-phone"></button></div>
+      <div class="seg" role="group" aria-label="Language"><button id="l-ar">عربي</button><button id="l-en">English</button></div>
+      <span class="lbl" id="t-state"></span>
+      <div class="seg" role="group" aria-label="State" id="states"></div>
+    </div>
+  </div>
+  <p class="note"><span class="tag" id="t-sample"></span><span id="t-samplenote"></span></p>
+  <div class="stage"><div id="frame"></div></div>
+  <div class="cols">
+    <section class="boxx"><h3 id="t-flow"></h3><ol id="flow"></ol></section>
+    <section class="boxx data"><h3 id="t-data"></h3><ul id="data"></ul></section>
+    <section class="boxx"><h3 id="t-scope"></h3><ul id="scope"></ul></section>
+  </div>
+  <div class="ask" id="t-ask"></div>
+</div>
+
+<script>
+const LOGO_LIGHT = "data:image/svg+xml;base64,__LOGO_LIGHT__";
+const LOGO = "data:image/svg+xml;base64,__LOGO__";
+const IC = {
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  team:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.5c2.8 0 5.5 1.6 5.5 4.5"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>'
+};
+const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const T = {
+  ar:{eyebrow:'المرحلة 2 من 30 · تسجيل الدخول',title:'تسجيل الدخول وإنشاء الحساب',
+    lead:'الشاشة الأولى التي يراها كل شخص. يدخل بالبريد وكلمة المرور، أو ينشئ حساباً برمز الفريق. نفس الحسابات الموجودة الآن في النموذج المؤقت.',
+    desk:'حاسوب',phone:'هاتف',state:'الحالة',sample:'تجريبي',samplenote:'جرّب الأزرار بالأعلى لترى رسائل الخطأ وحالة الانتظار.',
+    sNormal:'عادي',sWrong:'كلمة مرور خاطئة',sCode:'رمز فريق خاطئ',sBusy:'جارٍ الدخول',
+    eb:'نوافذ الإعمار · نظام العدادات الذكية',big:'كل عداد، من <em>التخطيط</em> حتى <em>الاتصال</em>.',para:'نظام واحد لفرق التخطيط والميدان والمكتب وغرفة السيطرة في محافظة ديالى.',
+    place:'بعقوبة · ديالى',company:'نوافذ الإعمار للمقاولات العامة',lang:'English',
+    welcome:'أهلاً بعودتك',welcomeSub:'سجّل الدخول للمتابعة إلى عملك.',create:'إنشاء حساب',createSub:'لموظفي المشروع فقط، برمز الفريق.',
+    tIn:'تسجيل الدخول',tUp:'حساب جديد',email:'البريد الإلكتروني',password:'كلمة المرور',name:'الاسم الكامل',team:'الفريق',code:'رمز الفريق',
+    codeHint:'تحصل عليه من مسؤول المشروع.',passHint:'8 أحرف على الأقل.',choose:'اختر...',
+    btnIn:'تسجيل الدخول',btnUp:'إنشاء الحساب',busyIn:'جارٍ الدخول…',
+    errWrong:'البريد الإلكتروني أو كلمة المرور غير صحيحة. تحقق منهما وحاول مرة أخرى.',errCode:'رمز الفريق غير صحيح. اطلبه من مسؤول المشروع.',
+    help:'نسيت كلمة المرور؟ <b>اطلب من مسؤول النظام</b>',
+    cap:'الهاتف: نفس الشاشة، بشكل يناسب اليد.',
+    flow:'كيف يعمل',data:'ما الذي يُحفظ ومن يراه',scope:'في هذه المرحلة',
+    flowItems:['يفتح الشخص الرابط. إذا كان قد سجّل الدخول من قبل على هذا الجهاز، يذهب مباشرة إلى صفحته الأولى.','يكتب بريده وكلمة المرور ويضغط «تسجيل الدخول».','يقرأ التطبيق اسمه ودوره وفريقه، ويفتح قائمته.','يبقى مسجّلاً على هذا الجهاز حتى يضغط «خروج».','موظف جديد: يختار «حساب جديد»، يكتب اسمه وبريده وكلمة مرور وفريقه ورمز الفريق، فيدخل كمشرف ميداني. المسؤول يغيّر دوره لاحقاً (المرحلة 4).','الخروج: زر بجانب اسمه أسفل القائمة، أو «المزيد» على الهاتف. ينهي الدخول على هذا الجهاز فقط.'],
+    dataItems:['<b>كلمات المرور:</b> تحفظها خدمة الدخول مشفّرة. لا أحد يراها، حتى نحن.','<b>الحساب:</b> الاسم والدور والفريق في جدول الحسابات الحالي. يُنشأ تلقائياً عند إنشاء الحساب.','<b>رمز الفريق:</b> تتحقق منه قاعدة البيانات، ولا يوجد في التطبيق نفسه.','<b>على الجهاز:</b> جلسة الدخول واللغة فقط.','<b>من يرى ماذا:</b> كل شخص يرى حسابه فقط. المكتب والمسؤول يرون الجميع.','<b>الأدوار الآن:</b> قاعدة البيانات فيها 3 أدوار (مشرف، مكتب، مسؤول) وتُعرض كمشرف ميداني ومراجع المكتب ومسؤول النظام. الأدوار الأربعة الأخرى تُضاف في المرحلة 3.'],
+    scopeItems:['<b>نعم:</b> الدخول، إنشاء الحساب برمز الفريق، البقاء مسجّلاً، الخروج، رسائل خطأ واضحة، العربية والإنجليزية، شريط «المعاينة» يختفي.','<b>لا:</b> استعادة كلمة المرور بالبريد (لا يوجد مرسل بريد بعد؛ المسؤول يغيّرها)، الأدوار الأربعة الجديدة (المرحلة 3)، صفحة المستخدمين (المرحلة 4).','<b>نفس الحسابات:</b> من سجّل في النموذج المؤقت يدخل هنا بنفس البريد وكلمة المرور.'],
+    ask:'<b>ملاحظاتك:</b> اترك تعليقاً على أي جزء. بعد موافقتك أبني هذه المرحلة.'},
+  en:{eyebrow:'Phase 2 of 30 · Sign-in',title:'Sign in and create account',
+    lead:'The first screen everyone sees. People sign in with email and password, or create an account with the team code. The same accounts that exist now in the temporary form.',
+    desk:'Computer',phone:'Phone',state:'State',sample:'Sample',samplenote:'Use the buttons above to see the error messages and the waiting state.',
+    sNormal:'Normal',sWrong:'Wrong password',sCode:'Wrong team code',sBusy:'Signing in',
+    eb:'Nawafith Al-Emaar · Smart Meter Operations',big:'Every meter, from <em>planning</em> to <em>connected</em>.',para:'One system for the planning, field, office and control room teams in Diyala.',
+    place:'Baqubah · Diyala',company:'Nawafith Al-Emaar General Contracting',lang:'عربي',
+    welcome:'Welcome back',welcomeSub:'Sign in to continue to your work.',create:'Create account',createSub:'For project staff only, with the team code.',
+    tIn:'Sign in',tUp:'New account',email:'Email',password:'Password',name:'Full name',team:'Team',code:'Team code',
+    codeHint:'You get it from the project administrator.',passHint:'At least 8 characters.',choose:'Choose...',
+    btnIn:'Sign in',btnUp:'Create account',busyIn:'Signing in…',
+    errWrong:'The email or password is not correct. Check them and try again.',errCode:'The team code is not correct. Ask the project administrator for it.',
+    help:'Forgot your password? <b>Ask the system administrator</b>',
+    cap:'Phone: the same screen, shaped for one hand.',
+    flow:'How it works',data:'What is saved and who can see it',scope:'In this phase',
+    flowItems:['A person opens the link. If they signed in before on this device, they go straight to their first page.','They type their email and password and press "Sign in".','The app reads their name, role and team, and opens their menu.','They stay signed in on this device until they press "Sign out".','New staff: they choose "New account", type their name, email, a password, their team and the team code, and come in as a field supervisor. The administrator changes their role later (phase 4).','Sign out: the button beside their name at the foot of the menu, or "More" on a phone. It ends the session on that device only.'],
+    dataItems:['<b>Passwords:</b> kept encrypted by the sign-in service. Nobody can see them, not even us.','<b>The account:</b> name, role and team in the existing accounts table, made automatically when the account is created.','<b>Team code:</b> checked by the database; it is not in the app itself.','<b>On the device:</b> the sign-in session and the language only.','<b>Who sees what:</b> each person sees only their own account; office and admin see everyone.','<b>Roles for now:</b> the database has 3 roles (supervisor, office, admin), shown as field supervisor, office reviewer and administrator. The other four roles are added in phase 3.'],
+    scopeItems:['<b>Yes:</b> sign in, create account with the team code, stay signed in, sign out, clear error messages, Arabic and English, the "Preview" bar goes away.','<b>No:</b> password reset by email (no email sender yet; the administrator changes it), the four new roles (phase 3), the users page (phase 4).','<b>Same accounts:</b> anyone who signed up in the temporary form signs in here with the same email and password.'],
+    ask:'<b>Your notes:</b> leave a comment on any part. Once you approve, I build this phase.'}
+};
+let S = {lang:'ar', view:'desk', tab:'in', state:'normal', showPass:false};
+try{ const l = localStorage.getItem('mo-lang'); if(l==='ar'||l==='en') S.lang=l; }catch(e){}
+if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) S.view='phone';
+const $ = (id)=>document.getElementById(id);
+const L = ()=>T[S.lang];
+
+function field(id, label, icon, type, val, opts={}){
+  const err = opts.err ? ' err' : '';
+  const eye = opts.eye ? `<button class="eye" data-eye aria-label="show">${svg(S.showPass?'eyeoff':'eye')}</button>` : '';
+  const inner = opts.select
+    ? `<select id="${id}"><option>${L().choose}</option><option ${val?'selected':''}>Team 01</option><option>Team 02</option><option>Team 03</option></select>`
+    : `<input id="${id}" type="${opts.eye&&S.showPass?'text':type}" value="${val}" ${type==='email'?'dir="ltr"':''} autocomplete="off">`;
+  return `<div class="f"><label for="${id}">${label}</label><div class="box${err}">${svg(icon)}${inner}${eye}</div>${opts.hint?`<div class="hint">${opts.hint}</div>`:''}</div>`;
+}
+function form(){
+  const t = L(), up = S.tab==='up', st = S.state;
+  const wrongIn = !up && st==='wrong', wrongCode = up && st==='code', busy = st==='busy';
+  return `<div class="form">
+    <h2>${up?t.create:t.welcome}</h2><p class="sub">${up?t.createSub:t.welcomeSub}</p>
+    <div class="tabs2"><button data-tab="in" aria-pressed="${!up}">${t.tIn}</button><button data-tab="up" aria-pressed="${up}">${t.tUp}</button></div>
+    ${wrongIn?`<div class="alert">${svg('alert')}<span>${t.errWrong}</span></div>`:''}
+    ${wrongCode?`<div class="alert">${svg('alert')}<span>${t.errCode}</span></div>`:''}
+    ${up ? `${field('fn',t.name,'user','text','')}${field('em2',t.email,'mail','email','')}${field('pw2',t.password,'lock','password','',{eye:true,hint:t.passHint})}
+        <div class="row2">${field('tm',t.team,'team','text','',{select:true})}${field('tc',t.code,'key','text',wrongCode?'meters-xxxx':'',{err:wrongCode})}</div>`
+      : `${field('em',t.email,'mail','email','salahaddin@example.com',{err:wrongIn})}${field('pw',t.password,'lock','password','12345678',{eye:true,err:wrongIn})}`}
+    <button class="primary" data-submit>${busy?`<span class="spin"></span>${t.busyIn}`:(up?t.btnUp:t.btnIn)}</button>
+    ${up?'':`<p class="help">${t.help}</p>`}
+  </div>`;
+}
+function desk(){
+  const t = L();
+  return `<div class="app desk" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
+    <div class="brandside"><div class="grid-lines"></div>
+      <div class="eb">${t.eb}</div>
+      <div class="big">${t.big}</div>
+      <p>${t.para}</p>
+      <div class="foot"><span class="tile"><img src="${LOGO_LIGHT}" alt=""></span><div><b>${t.company}</b><small>${t.place}</small></div></div>
+    </div>
+    <div class="formside"><button class="chip lang" data-lang>${svg('globe')}${t.lang}</button>${form()}</div>
+  </div>`;
+}
+function phone(){
+  const t = L();
+  return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
+    <div class="ptop"><div class="r"><span class="tile"><img src="${LOGO}" alt=""></span><button class="lng" data-lang>${t.lang}</button></div>
+      <h3>${S.lang==='ar'?'نظام العدادات الذكية':'Smart Meter Operations'}</h3><p>${t.place}</p></div>
+    <div class="sheet2">${form()}</div>
+  </div><p class="cap">${t.cap}</p></div></div>`;
+}
+function render(){
+  const t = L(), ar = S.lang==='ar';
+  document.documentElement.lang = S.lang; $('page').dir = ar?'rtl':'ltr';
+  for (const id of ['eyebrow','title','lead','sample','samplenote','flow','data','scope','state']) $('t-'+id).textContent = t[id];
+  $('t-ask').innerHTML = t.ask;
+  $('v-desk').textContent = t.desk; $('v-phone').textContent = t.phone;
+  $('v-desk').setAttribute('aria-pressed', S.view==='desk'); $('v-phone').setAttribute('aria-pressed', S.view==='phone');
+  $('l-ar').setAttribute('aria-pressed', ar); $('l-en').setAttribute('aria-pressed', !ar);
+  $('states').innerHTML = [['normal',t.sNormal],['wrong',t.sWrong],['code',t.sCode],['busy',t.sBusy]].map(([k,l])=>`<button data-state="${k}" aria-pressed="${S.state===k}">${l}</button>`).join('');
+  $('flow').innerHTML = t.flowItems.map(x=>`<li>${x}</li>`).join('');
+  $('data').innerHTML = t.dataItems.map(x=>`<li>${x}</li>`).join('');
+  $('scope').innerHTML = t.scopeItems.map(x=>`<li>${x}</li>`).join('');
+  $('frame').innerHTML = S.view==='desk' ? desk() : phone();
+}
+function setLang(l){ S.lang=l; try{localStorage.setItem('mo-lang',l);}catch(e){} render(); }
+document.addEventListener('click',(e)=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if (b.id==='v-desk'){S.view='desk';return render();}
+  if (b.id==='v-phone'){S.view='phone';return render();}
+  if (b.id==='l-ar') return setLang('ar');
+  if (b.id==='l-en') return setLang('en');
+  if (b.hasAttribute('data-lang')) return setLang(S.lang==='ar'?'en':'ar');
+  if (b.dataset.tab){S.tab=b.dataset.tab; if(S.state==='code'&&S.tab==='in')S.state='normal'; if(S.state==='wrong'&&S.tab==='up')S.state='normal'; return render();}
+  if (b.dataset.state){S.state=b.dataset.state; if(S.state==='code')S.tab='up'; if(S.state==='wrong')S.tab='in'; return render();}
+  if (b.hasAttribute('data-eye')){S.showPass=!S.showPass;return render();}
+  if (b.hasAttribute('data-submit')){S.state='busy';render();setTimeout(()=>{S.state='normal';render();},1400);}
+});
+render();
+</script>

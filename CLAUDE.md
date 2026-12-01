@@ -107,7 +107,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: **Phase 1 done**: live at https://meter-ops-alpha.vercel.app with the approved modern design (v4) and Rudaw. Next: **phase 2 (sign-in)** artifact.
+- 2026-12-01: **Phase 1 done**: live at https://meter-ops-alpha.vercel.app with the approved modern design (v4) and Rudaw. **Phase 2 (sign-in) artifact shown**: https://claude.ai/artifact/Jt9pPdwwwa882gGFRF3jLS, waiting for Dara.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
