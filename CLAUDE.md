@@ -1,0 +1,145 @@
+# Meter Ops — Claude Context
+
+Smart Meter Operations System for **Nawafith Alemaar** (electrical distribution company, Baqubah, Diyala, Iraq).
+One system for the life of a smart meter: **plan → install in the field → office review → register in HEXING → confirm
+communication → repair tickets**. Built by Dara (developer) for the client's planners, field supervisors, office staff,
+control room, technical engineers and managers.
+
+> **This file is the project's memory.** Agents working here must keep it current (see *How to keep this file alive*).
+> **This repository is handed to the client at the end**, so never write prices, contract money, passwords, keys, the
+> team code or personal phone numbers/emails here.
+
+---
+
+## How Dara works
+- Plain, simple language. **Short answers**, only the main points. One step at a time, then wait.
+- Choices are asked as 4 numbered options plus a recommendation (mark it "my recommendation"). Dara answers with the numbers.
+- Don't ask what you can find out. Say what you did and what is next.
+- Don't push to GitHub unless Dara says so (a Stop hook in Dara's environment may ask to push untracked files: then do it).
+- Client-facing material (documents, screens the client sees): no per-part prices, no build durations.
+- Dara's other projects: `gulsher-hr` (the big Gulsher platform: copy its patterns, never change it from here) and
+  `duetchland-pos` (Deutschland Boutique POS: same). Both have a long `CLAUDE.md` worth reading for ideas.
+
+## The contract (what we promised, in short)
+Contract signed 30 November 2026. First working version **ready on 1 January 2027**, then the client tests (up to 7 days).
+Milestones: Start 30 Nov · Client data 4 Dec · Foundation 7 Dec · Planning and field app 21 Dec · Review and control room
+28 Dec · Tickets, dashboards and stock 1 Jan · Handover for acceptance.
+
+**The System includes** (Article 2):
+1. Planning and task assignment: date, team, supervisor, location, substation, feeder, transformers, task type, target, priority.
+2. Field app for supervisors, installed on the phone from a link (PWA): sign-in, map and house list, Start/Stop work with
+   automatic time and GPS, the full installation form, barcode scan, photos, send. **Works with or without internet**: with
+   internet each record goes to the office at once; without, the phone saves it and sends it by itself when internet returns.
+3. Office review with automatic checks; accept, or return with a reason.
+4. **HEXING registration by Excel**, three steps: the System exports approved meters to Excel → staff upload the file to HEXING →
+   staff import HEXING's result file back and update each meter's HEXING status.
+5. Control room with **four separate statuses per meter** (approved / registered in HEXING / communicating / technical issue),
+   last-updated time, outdated marking, and a map of all meters.
+6. Technical tickets: Open → Assigned → In progress → Repair completed → Waiting for control room check → Closed, with reopen and full history.
+7. Individual accounts and roles: planner, field supervisor, office reviewer, control room, technical engineer, manager, administrator.
+8. Management dashboards with Excel export.
+9. Meter stock tracking: warehouse → installed, returned or damaged.
+10. PostgreSQL database with map support; Arabic and English interface.
+
+**Not included:** automatic HEXING sync/API (separate job, only if HEXING gives API documents), ArcGIS or Power BI connections,
+hosting/licences/third-party fees (the client pays and owns those accounts), other task types (surveys, replacements,
+inspections), iOS/Android store apps.
+**Also promised:** one month of free defect fixing after acceptance; the System owner after final payment is the client
+(source code, database, accounts); consumer, meter and network data always belongs to the client.
+
+## Tech stack
+- **Vite + React + TypeScript + Tailwind**, a **PWA** (installable, offline outbox for the field app).
+- **Supabase** (PostgreSQL + PostGIS for the map, Auth, Storage, Row Level Security). **Vercel** for hosting.
+- Arabic first, English switch, **right-to-left** layout. Phone first for the field app; computer first for the office screens.
+- The same stack as `gulsher-hr` on purpose: reuse its habits (one shared look, role-based menus, page-by-page access if needed).
+
+## Where things live
+| Thing | Where |
+|---|---|
+| This app (full system) | GitHub `dara01x/meter-ops`, Vercel project (second project, separate from the mini form) |
+| Mini field form (temporary, running) | GitHub `dara01x/smart-meter-ops`, live at `smart-meter-ops.vercel.app` |
+| Database | Supabase project `smart-meter-ops`, ref `mzpnehnsscveljagzopr`, Frankfurt, in Dara's organization **Nawafith Alemaar Meter Ops** (free plan). To be transferred to the client's own account at handover (the client pays hosting). |
+| Photos | Supabase Storage bucket `installation-photos` (private) |
+
+## What already exists (the mini field form)
+A temporary plain-JavaScript page so supervisors can enter data while this app is built. **Its tables are live and used.**
+- `profiles` (id, full_name, role in supervisor/office/admin, team), `lookup_options` (teams, feeders, transformers),
+  `installations` (one row per installed meter: task, team, account, area, feeder, transformer, meter type, old/new serial and
+  reading, GPS, three photo paths, notes, status pending/approved/returned, review note, who/when).
+- A unique index refuses a duplicate new-meter serial (case/space-blind). Photos go to `<user id>/<client id>/old|new|final.jpg`,
+  shrunk in the browser to about 1280 px.
+- **Sign-up is open but locked with a team code** that lives in `private.app_secrets` (never in code or in this file). A
+  `before insert` trigger on `auth.users` refuses sign-ups without the right code; `private.handle_new_user` makes the profile
+  (role `supervisor`, team chosen at sign-up). "Confirm email" is off. Users made in the Supabase dashboard with "Add user"
+  carry no code and are refused: use the app's sign-up, or insert with the code in the metadata.
+- The office role is given by hand (`update public.profiles set role = 'office' ...`).
+- Phase 2 moves these records into the new app's schema; keep them.
+
+## Rules for the code
+- **The database is the truth.** Reports and checks are worked out on the server (SQL/RLS/functions), never trusted from the screen.
+- All database access in one place (`src/data/`); screens never call Supabase directly.
+- **Every table has Row Level Security on**, and policies per role. A supervisor sees only their own records; office, control
+  room, managers see what their role needs. Public API access to new tables is **off**: grant `select/insert/update` to
+  `authenticated` on purpose, never to `anon`.
+- Helper functions go in the `private` schema (not exposed by the API). A `security definer` function needs
+  `set search_path = ''` and `revoke execute ... from public, anon, authenticated` unless it must be callable.
+- After every database change run Supabase's **security advisor**; it must report nothing.
+- Money is not part of this system. Dates are stored in UTC and shown in Iraq time (UTC+3).
+- Photos: private bucket, shrunk before upload; staff read only what their role allows (signed links).
+- A record never disappears: status changes (returned, approved…) are history, kept with who and when.
+- Offline outbox (field app): ids are made on the phone so a record is never saved twice; resend is safe.
+- Arabic and Kurdish digits typed by users are converted to normal digits before saving.
+- Work on `main`. Keep the app deployable at every step; write migrations as SQL files in `supabase/migrations/`.
+
+## Phases (the plan)
+Each phase ends with something working on the live link. **Before each phase Dara may give instructions: read the
+"Instructions from Dara" section below first.**
+- **Phase 0 · Setup (1–2 Dec):** skeleton, Supabase link, Vercel deploy, Arabic/English + right-to-left, base layout, sign-in.
+- **Phase 1 · Foundation (by 7 Dec):** roles and admin page for users, the network data (substations, feeders, transformers,
+  houses per transformer) imported from the client's files, base map. *Needs the client's data by 4 Dec.*
+- **Phase 2 · Planning and field app (by 21 Dec):** planner makes tasks; offline field app with Start/Stop, form, scan, photos;
+  move the mini-form records in.
+- **Phase 3 · Review, HEXING, control room (by 28 Dec):** office review and automatic checks; HEXING Excel export/import;
+  four statuses, outdated marking, map.
+- **Phase 4 · Tickets, dashboards, stock (by 1 Jan):** tickets with history; dashboards with Excel export; meter stock; final testing.
+- **Handover (1–7 Jan):** client tests and accepts; supervisors move from the mini form; accounts handed to the client.
+
+## Where we are now
+*(Keep this section up to date at the end of every step.)*
+- 2026-12-01: GitHub repo `meter-ops` created and empty but for the skills and this file. Next: **Phase 0**, waiting for Dara's instructions.
+- Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
+- Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
+
+## Instructions from Dara
+*(Dara gives these before a phase. Copy them here word for word, with the date, then follow them. Newest first.)*
+- (none yet)
+
+## Decisions log
+*(One line each: date, what was decided, why.)*
+- 2026-11-30: Field input stopgap is our own mini form, not Microsoft Forms or Google Forms (client has no Microsoft 365; Google Forms has no GPS and needs sign-ins).
+- 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
+- 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
+- 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+
+## Lessons learned
+*(Add every surprise, trap or fix here so the next agent does not repeat it.)*
+- Supabase new projects open new tables to the public API by default. We turned that off and grant on purpose; RLS stays on.
+- A `before insert` trigger that raises an exception on `auth.users` shows the app only "Database error saving new user": treat any sign-up error that is not "already registered" as a wrong team code.
+- Direct `delete` from `storage.objects` is blocked. To remove test photos: add a temporary delete policy, delete through the Storage API as a signed-in user, then drop the policy.
+- The sandbox's Node `fetch` needs `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt` to reach Supabase; only hosts on the environment's allow list work.
+- Test accounts and test records must be deleted after a test (users, installations, photos); check the counts are zero.
+- Playwright: after a failed submit an old error message is still on screen; wait for the *next* page's element, not for the error.
+- The Supabase connector can only see organizations Dara authorized; after creating a new organization re-authorize the connector.
+
+## How to keep this file alive
+This file works only if it stays true. At the end of every step, before you answer:
+1. **Where we are now**: replace it with the real state (done, next, blocked, waiting on the client).
+2. **Instructions from Dara**: record new ones word for word with the date. They stay until Dara withdraws them.
+3. **Decisions log**: add one line for every decision, with the reason.
+4. **Lessons learned**: add anything that surprised you, broke, or took more than one try.
+5. When a part of the system exists, document it here under its own heading (what it is, its tables/routes, its rules, its tests), the way `gulsher-hr`'s file does.
+6. Fix anything in this file that is no longer true. Never leave a wrong line in place.
+Keep it plain and short. Never add prices, passwords, keys, the team code or personal contact details.
+
+## Commands
+*(To be filled when the skeleton exists: install, dev, build, typecheck, test, lint.)*
