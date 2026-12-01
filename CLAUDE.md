@@ -53,6 +53,13 @@ inspections), iOS/Android store apps.
 - Arabic first, English switch, **right-to-left** layout. Phone first for the field app; computer first for the office screens.
 - The same stack as `gulsher-hr` on purpose: reuse its habits (one shared look, role-based menus, page-by-page access if needed).
 
+## Design (the client's own look)
+The app uses **the company's brand from its website**, not our own style. Full details, hex codes and the logo files: `docs/brand.md`
+and `public/brand/`. In short: **navy `#051e39` + gold `#d49836`** on white and light grey, logo with the gold brackets and the
+lightning bolt, **IBM Plex Sans Arabic / IBM Plex Sans**, **flat and sharp** (2-3 px corners, thin borders, almost no shadows),
+Arabic first and right to left. Put the colours in one Tailwind theme (`tailwind.config`) and use them by name; never type hex codes in screens.
+Dark navy for the sidebar/header and the sign-in panel (logo `logo-mark-light.svg`), light page for working screens.
+
 ## Where things live
 | Thing | Where |
 |---|---|
@@ -106,7 +113,7 @@ Each phase ends with something working on the live link. **Before each phase Dar
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: GitHub repo `meter-ops` created and empty but for the skills and this file. Next: **Phase 0**, waiting for Dara's instructions.
+- 2026-12-01: GitHub repo `meter-ops` created with the skills, this file and the brand files (`docs/brand.md`, `public/brand/`). Next: **Phase 0**, waiting for Dara's instructions.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -120,6 +127,7 @@ Each phase ends with something working on the live link. **Before each phase Dar
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+- 2026-12-01: The design follows the client's website (navy and gold, their logo, IBM Plex Sans Arabic), asked for by Dara; the mini form keeps its plain look.
 
 ## Lessons learned
 *(Add every surprise, trap or fix here so the next agent does not repeat it.)*
