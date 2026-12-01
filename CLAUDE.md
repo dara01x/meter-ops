@@ -107,12 +107,13 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: Agent files, brand files and the 30-phase plan are in the repo (no app code yet). Next: **phase 1 (skeleton and shell)**: ask questions, publish its artifact, wait for Dara's approval.
+- 2026-12-01: Phase 1 (skeleton and shell) artifact shown: https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf. Waiting for Dara's comments or approval; then build it.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
 ## Instructions from Dara
 *(Dara gives these before a phase. Copy them here word for word, with the date, then follow them. Newest first.)*
+- 2026-12-01 · **Few questions: build the phase's artifact with the best choices and let Dara comment on it.** Ask first only when it is very important (full words in `PLAN.md` section 7).
 - 2026-12-01 · **Phases are small slices, each approved by an artifact before building** (full words in `PLAN.md` section 7). Never build a phase before Dara approves its artifact.
 
 ## Decisions log

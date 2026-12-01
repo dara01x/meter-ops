@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1 (skeleton and shell), artifact not shown yet. The plan is now 30 small phases (section 6).
+- **Phase:** 1 (skeleton and shell): artifact shown, waiting for Dara's comments or approval. The plan is 30 small phases (section 6).
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** ask the questions for phase 1 (skeleton and shell), publish its artifact, wait for Dara's approval, then build. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
+- **Next:** fix Dara's comments on the phase 1 artifact until he approves, then build phase 1. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -104,7 +104,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 ### Block A · Foundation (milestone 7 Dec)
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
-| 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | planned | |
+| 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | artifact shown | https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf (v1, 2026-12-01; copy in `docs/artifacts/phase-01-shell.html`). Choices: navy sidebar, bottom tab bar on phone, name «نظام العدادات الذكية» / Smart Meter Operations, Arabic first remembered per device |
 | 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | planned | |
 | 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | planned | |
 | 4 | Admin: users | List users, change role and team, switch someone off | planned | |
@@ -155,11 +155,14 @@ in its artifact and in the build log, not here.*
 
 ## 7. Instructions from Dara
 *(Word for word, with the date, newest first. They stay in force until Dara withdraws them. Follow them before starting the phase they belong to.)*
+- 2026-12-01 · **Few questions, artifact first (Dara):** "Okay, so I think everything is correct and we should start building the app now. But when I said start building, I don't want you to ask many questions before you make that. Like just build the face and show me an artifact and I will give you my notes in artifact. If there is something very important, then show me the questions."
+  *Meaning:* for each phase, go straight to the artifact with sensible choices; Dara gives his notes as comments on it. Ask first only when something is very important (it changes what gets built or can't be undone).
 - 2026-12-01 · **How to cut the phases (Dara):** "I don't want you to, for example, type phase one, and in phase one, it includes all the building and all the infrastructure of the system. And then in phase two, you just design. I don't want that. In that, the result would be really bad. What I want you to do actually is make it a lot of phases if you need, or a lot of structure. In each one, we do a medium kind of step. So let's say, for example, phase one, we built the login page or the workflow of the login page, or how does it work? ... before you build it, I want an artifact of the workflow or the design of how would that phase be. So I can check it first, approve it, or do any edits I want, then you will build it. And all of this will be in the files that we talked about earlier and in this chat. Please ask any question to first clarify first, and then we start."
   *Meaning:* many small phases, each one a medium-sized working slice (design + build of one thing, e.g. the sign-in); **for every phase: first an artifact of its workflow/design, Dara checks and approves or edits it, only then build.** Not big phases with all the building first and design later. Dara's questions to clarify were asked first (see build log).
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · Phase 1 artifact published (shell, menus per role as a proposal, computer and phone, Arabic/English). Dara's rule recorded: few questions, artifact first.
 - 2026-12-01 · Dara connected the Supabase GitHub link; checked: the four migrations match, nothing re-ran, no errors.
 - 2026-12-01 · Dara's decisions: build on the one existing database (no test project, free-plan limit); connect GitHub to Supabase for auto-applying migrations. Added `supabase/config.jsonc` (CLI) and the rules in `CLAUDE.md`.
 - 2026-12-01 · Pre-start check by Dara's request: database (3 tables, RLS on, policies, functions closed, no test leftovers, advisor clean except an Auth setting), repo (clean, no secrets) and Vercel (not creatable yet). Added the four live migrations as files in `supabase/migrations/`.

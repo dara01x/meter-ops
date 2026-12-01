@@ -26,7 +26,7 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Check before you answer (built from the entries below; keep it short, add to it)
 1. Is the answer **short**, only the main points, in plain words? Could Dara read it in under a minute?
-2. If I ask something: did I use the **multiple-choice question tool**, with the recommended option first and marked?
+2. Do I really need to ask? Before a phase, **show the artifact instead** unless it is very important. If I ask: the **multiple-choice question tool**, recommended option first.
 3. Does it look **like a real, finished thing** (a real contract, a real app) and not like an AI draft or an "agent artifact"?
 4. Is every name **clear**: says exactly what it is, no underscores in file names, no vague labels?
 5. Did I do **only what was asked**, in the order asked, and wait where Dara said to wait?
@@ -34,6 +34,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 7. Did I **update** `CLAUDE.md`, `MEMORY.md`, `PLAN.md` and this file?
 
 ## Entries (newest first)
+
+### 2026-12-01 · Don't ask many questions before a phase; show the artifact
+- **What I did:** asked four design questions (menu style, phone menu, app name, language) before showing anything for phase 1.
+- **What Dara said:** "I don't want you to ask many questions before you make that. Like just build the face and show me an artifact and I will give you my notes in artifact. If there is something very important, then show me the questions."
+- **Rule for next time:** start each phase by building its artifact with my best choices (the recommended ones); Dara corrects through comments. Ask before the artifact only when the answer changes what gets built in a way comments can't fix, or can't be undone (data, money, security, contract).
+- **How to check:** would a comment on the artifact settle this just as well? Then don't ask; choose and show.
 
 ### 2026-12-01 · Ask questions with the multiple-choice tool
 - **What I did:** wrote the questions and their numbered options as plain text in my reply.
