@@ -35,6 +35,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-01 · Give header controls room and grouping
+- **What I did:** put the language button, the user name and role, and the sign-out button side by side in the top bar with small gaps.
+- **What Dara said:** "make this more organized, the items in the right looks crowded into each other".
+- **Rule for next time:** in bars and toolbars, group controls by purpose with real space (16-24 px) and a thin divider between groups; use an icon-only button for secondary actions like sign out; keep the title alone on its side.
+- **How to check:** at a glance, can you tell the groups apart without reading them?
+
 ### 2026-12-01 · Don't ask many questions before a phase; show the artifact
 - **What I did:** asked four design questions (menu style, phone menu, app name, language) before showing anything for phase 1.
 - **What Dara said:** "I don't want you to ask many questions before you make that. Like just build the face and show me an artifact and I will give you my notes in artifact. If there is something very important, then show me the questions."
