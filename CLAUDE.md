@@ -15,7 +15,7 @@ control room, technical engineers and managers.
 
 ## How Dara works
 - Plain, simple language. **Short answers**, only the main points. One step at a time, then wait.
-- Choices are asked as 4 numbered options plus a recommendation (mark it "my recommendation"). Dara answers with the numbers.
+- Questions: use the **multiple-choice question tool** (AskUserQuestion): up to 4 questions per call, 2-4 options each, the recommended option first and marked "(Recommended)". If Dara declines the tool and just talks, take his message as the answer.
 - Don't ask what you can find out. Say what you did and what is next.
 - Don't push to GitHub unless Dara says so (a Stop hook in Dara's environment may ask to push untracked files: then do it).
 - Client-facing material (documents, screens the client sees): no per-part prices, no build durations.
@@ -101,21 +101,11 @@ A temporary plain-JavaScript page so supervisors can enter data while this app i
 - Work on `main`. Keep the app deployable at every step; write migrations as SQL files in `supabase/migrations/`.
 
 ## Phases (the plan)
-Each phase ends with something working on the live link. **Before each phase Dara may give instructions: read the
-"Instructions from Dara" section below first.**
-- **Phase 0 · Setup (1–2 Dec):** skeleton, Supabase link, Vercel deploy, Arabic/English + right-to-left, base layout, sign-in.
-- **Phase 1 · Foundation (by 7 Dec):** roles and admin page for users, the network data (substations, feeders, transformers,
-  houses per transformer) imported from the client's files, base map. *Needs the client's data by 4 Dec.*
-- **Phase 2 · Planning and field app (by 21 Dec):** planner makes tasks; offline field app with Start/Stop, form, scan, photos;
-  move the mini-form records in.
-- **Phase 3 · Review, HEXING, control room (by 28 Dec):** office review and automatic checks; HEXING Excel export/import;
-  four statuses, outdated marking, map.
-- **Phase 4 · Tickets, dashboards, stock (by 1 Jan):** tickets with history; dashboards with Excel export; meter stock; final testing.
-- **Handover (1–7 Jan):** client tests and accepts; supervisors move from the mini form; accounts handed to the client.
+The plan is **30 small phases in 4 blocks** (foundation, planning and field app, review and control room, tickets/dashboards/stock). The list, how every phase runs (questions, artifact, wait for approval, build, update the files) and each phase's status are in **`PLAN.md` section 6**. **Never build a phase before Dara approves its artifact.** Read the *Instructions from Dara* section below first.
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: GitHub repo `meter-ops` created with the skills, this file and the brand files (`docs/brand.md`, `public/brand/`). Next: **Phase 0**, waiting for Dara's instructions.
+- 2026-12-01: Agent files, brand files and the 30-phase plan are in the repo (no app code yet). Next: **phase 1 (skeleton and shell)**: ask questions, publish its artifact, wait for Dara's approval.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -129,6 +119,7 @@ Each phase ends with something working on the live link. **Before each phase Dar
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+- 2026-12-01: Phases are small slices (one feature, screen to database), each shown as an artifact (screens + workflow + data box, Arabic first, link with comments) and approved by Dara before building; contract order.
 - 2026-12-01: The design follows the client's website (navy and gold, their logo, IBM Plex Sans Arabic), asked for by Dara; the mini form keeps its plain look.
 
 ## Lessons learned

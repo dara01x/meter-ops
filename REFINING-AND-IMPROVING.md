@@ -26,7 +26,7 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Check before you answer (built from the entries below; keep it short, add to it)
 1. Is the answer **short**, only the main points, in plain words? Could Dara read it in under a minute?
-2. If I ask something: is it **one question at a time**, with 4 numbered options and a marked recommendation?
+2. If I ask something: did I use the **multiple-choice question tool**, with the recommended option first and marked?
 3. Does it look **like a real, finished thing** (a real contract, a real app) and not like an AI draft or an "agent artifact"?
 4. Is every name **clear**: says exactly what it is, no underscores in file names, no vague labels?
 5. Did I do **only what was asked**, in the order asked, and wait where Dara said to wait?
@@ -34,6 +34,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 7. Did I **update** `CLAUDE.md`, `MEMORY.md`, `PLAN.md` and this file?
 
 ## Entries (newest first)
+
+### 2026-12-01 · Ask questions with the multiple-choice tool
+- **What I did:** wrote the questions and their numbered options as plain text in my reply.
+- **What Dara said:** "The question, the style of the Claude Code questions, where there are multiple choices, and I choose one of them."
+- **Rule for next time:** when I need a decision, use the multiple-choice question tool (AskUserQuestion): up to 4 questions per call, 2-4 options each, the recommended option first with "(Recommended)". Ask several related questions in one call. Only if Dara declines the tool and talks instead, use his message as the answer.
+- **How to check:** am I about to type options in my reply? Use the tool instead.
 
 ### 2026-12-01 · Cut the work into many small phases, each approved before it is built
 - **What I did:** proposed 4 big phases (foundation, planning and field, review and control room, tickets and stock), each holding a lot of building.

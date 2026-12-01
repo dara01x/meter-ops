@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 0, not started. Waiting for Dara's instructions for Phase 0.
+- **Phase:** 1 (skeleton and shell), artifact not shown yet. The plan is now 30 small phases (section 6).
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** project skeleton (Vite + React + TypeScript + Tailwind), Supabase link, Vercel deploy, Arabic/English, base layout, sign-in.
+- **Next:** ask the questions for phase 1, publish its artifact, wait for Dara's approval, then build.
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -85,28 +85,72 @@ Planned for the full app:
 - **Control:** `audit_log` (important changes: who, when, before, after).
 Rules: every table has Row Level Security; public API access off, grants on purpose; functions that are not meant for the API live in schema `private`; run the security advisor after each change.
 
-## 6. Phases and steps
-Dates are from the contract. Tick a step only when it works on the live link.
-### Phase 0 · Setup (1-2 Dec) — planned
-- [ ] Skeleton: Vite + React + TypeScript + Tailwind, brand theme in Tailwind
-- [ ] Supabase client and environment settings (public URL and key only in the app)
-- [ ] Vercel project for this repository, deploy on push to `main`
-- [ ] Arabic / English switch, right to left, IBM Plex fonts
-- [ ] Layout: header, sidebar (computer), bottom bar (phone), the client's logo
-- [ ] Sign-in page and role guard (reusing the live Supabase users)
-- [ ] Commands filled in `CLAUDE.md`
-### Phase 1 · Foundation (by 7 Dec) — planned
-- [ ] Roles and admin page for users
-- [ ] Network tables and import of the client's data
-- [ ] Base map
-### Phase 2 · Planning and field app (by 21 Dec) — planned
-- [ ] Task planning; field app with offline outbox; move the mini form's records in
-### Phase 3 · Review, HEXING, control room (by 28 Dec) — planned
-- [ ] Office review and automatic checks; HEXING Excel export/import; four statuses and map
-### Phase 4 · Tickets, dashboards, stock (by 1 Jan) — planned
-- [ ] Tickets; dashboards with Excel export; stock; final testing
-### Handover (1-7 Jan) — planned
-- [ ] Client tests and accepts; supervisors move over; accounts transferred to the client
+## 6. Phases (small slices, rewritten 2026-12-01 after Dara's instruction in section 7)
+**Each phase is one working feature, from screen to database, small enough to review in one artifact.** Dara's choices (2026-12-01):
+phase size = one feature screen to database; artifact = clickable screens + short workflow + a box "what is saved and who can see it";
+order = the contract's order; shown as a page with a link where Dara leaves comments; Arabic first with an English switch; each approved
+artifact is linked here with its date and Dara's edits.
+
+**How every phase runs (do not skip a step):**
+1. Ask Dara any needed questions (multiple choice, with the recommendation first).
+2. Publish the artifact (screens + workflow + data box, Arabic first, brand from `docs/brand.md`). Put its link in the table below.
+3. **Wait.** Dara comments or approves. Fix comments in the artifact until he approves. Record the date and his edits here.
+4. Only then build it (screens, database with privacy rules, tests), push, check the live link, and run the security advisor.
+5. Update `PLAN.md` (tick, build log, architecture), `CLAUDE.md`, `MEMORY.md` and `REFINING-AND-IMPROVING.md`.
+
+Status: planned → artifact shown → approved → building → done. Dates are the contract's milestones; about one phase a day is needed to keep them.
+
+### Block A · Foundation (milestone 7 Dec)
+| # | Phase | What it delivers | Status | Artifact / approved |
+|---|---|---|---|---|
+| 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | planned | |
+| 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | planned | |
+| 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | planned | |
+| 4 | Admin: users | List users, change role and team, switch someone off | planned | |
+| 5 | Admin: lists | Teams, feeders and transformers lists the office can edit | planned | |
+| 6 | Network data: tables and import | Substations, feeders, transformers, houses (service points) tables; import the client's Excel/Google Earth data with a check report | planned | |
+| 7 | Network browse | Browse and search the network (substation to feeder to transformer to houses) | planned | |
+| 8 | Base map | Map showing the network points, zoom and tap for details | planned | |
+
+### Block B · Planning and field app (milestone 21 Dec)
+| # | Phase | What it delivers | Status | Artifact / approved |
+|---|---|---|---|---|
+| 9 | Planner: create a task | Form and list: date, area, feeder, transformers, task type, target, priority | planned | |
+| 10 | Planner: assign and daily board | Assign team and supervisor; daily board with task statuses | planned | |
+| 11 | Field: install and today's tasks | Phone install (PWA), sign in, list of today's tasks | planned | |
+| 12 | Field: task detail | Task with map and house list | planned | |
+| 13 | Field: Start and Stop work | Buttons with automatic time and GPS | planned | |
+| 14 | Field: installation form | All fields, checks, barcode scan | planned | |
+| 15 | Field: photos | Camera, shrink, upload (old, new, final) | planned | |
+| 16 | Field: offline outbox | Works without internet, sends by itself, never duplicates | planned | |
+| 17 | Move the mini form's records | Bring the existing records into the new database structure | planned | |
+
+### Block C · Review, HEXING, control room (milestone 28 Dec)
+| # | Phase | What it delivers | Status | Artifact / approved |
+|---|---|---|---|---|
+| 18 | Office review: list and detail | Records list with filters; photos, map, details | planned | |
+| 19 | Automatic checks | Missing photo or duplicate serial blocked; far GPS or odd time warned | planned | |
+| 20 | Accept or return | Accept, or return with a reason; the supervisor sees it and fixes it | planned | |
+| 21 | HEXING export | Approved meters to Excel | planned | |
+| 22 | HEXING import | Import the result file and update each meter's HEXING status | planned | |
+| 23 | Control room: four statuses | Per-meter statuses (approved, registered, communicating, technical issue) with filters | planned | |
+| 24 | Control room: outdated and map | Last-updated time, outdated marking, map of all meters | planned | |
+
+### Block D · Tickets, dashboards, stock (milestone 1 Jan)
+| # | Phase | What it delivers | Status | Artifact / approved |
+|---|---|---|---|---|
+| 25 | Tickets: create and assign | Open a ticket from a meter problem; assign an engineer | planned | |
+| 26 | Tickets: workflow and history | Statuses to Closed, reopen, full history | planned | |
+| 27 | Meter stock | Warehouse, installed, returned, damaged as movements | planned | |
+| 28 | Dashboards 1 | Executive overview and field operations, Excel export | planned | |
+| 29 | Dashboards 2 | GIS and distribution, meter monitoring, technical operations | planned | |
+| 30 | Final testing and polish | Every item of the contract works, Arabic and English checked, phone checked | planned | |
+
+### Handover (1-7 Jan)
+Client tests and accepts; supervisors move over from the mini form; Supabase and Vercel accounts transferred to the client.
+
+*Phases may be split or merged if Dara agrees; record the change in the build log. The detailed steps of a phase are written
+in its artifact and in the build log, not here.*
 
 ## 7. Instructions from Dara
 *(Word for word, with the date, newest first. They stay in force until Dara withdraws them. Follow them before starting the phase they belong to.)*
@@ -115,6 +159,7 @@ Dates are from the contract. Tick a step only when it works on the live link.
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
-- 2026-12-01 · Dara asked for many small phases, each with an artifact (workflow/design) approved before building. Clarifying questions asked; PLAN section 6 will be rewritten as small slices once he answers.
+- 2026-12-01 · Dara's answers: phase = one feature screen to database; artifact = screens + workflow + data box; contract order; artifact as a page with a link and comments; Arabic first with English switch; approved artifacts are linked here. Plan rewritten as 30 phases in 4 blocks.
+- 2026-12-01 · Dara asked for many small phases, each with an artifact (workflow/design) approved before building. Clarifying questions asked and answered; section 6 rewritten as 30 small phases.
 - 2026-12-01 · Added `REFINING-AND-IMPROVING.md` (Dara's corrections and how to do better), seeded with this project's corrections so far.
 - 2026-12-01 · Added `PLAN.md` (this file, first called STEPS, renamed the same day), `MEMORY.md`, `CLAUDE.md`, brand files, skills. No app code yet.
