@@ -28,6 +28,9 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Database files:** the live project's four migrations were applied through the Supabase connector and only existed in Supabase's history. On 2026-12-01 they were copied into `supabase/migrations/` (the live team code replaced by a placeholder). From now on every database change is written as a file there **and** applied; the two must always match (`list_migrations` names = file names).
+- **Supabase free plan:** a project is paused after about a week without use, there is no daily backup, storage is 1 GB and the database 500 MB. Fine for building; the client's live system needs the paid plan, paid by the client (contract: hosting is theirs).
+- **Vercel Hobby plan** is for personal, non-commercial use. The client's live system needs a Pro (or the client's own) account before go-live.
 - **Supabase tables:** new projects open new tables to the public API by default. We turned that off and grant on purpose; Row Level Security stays on. Run the security advisor after every change; it must report nothing.
 - **Supabase functions:** a helper used inside policies lives in the `private` schema (`alter function ... set schema private`; policies follow it). `security definer` needs `set search_path = ''`.
 - **Sign-up errors:** a `before insert` trigger on `auth.users` that raises shows the app only "Database error saving new user". Treat any sign-up error that is not "already registered" as a wrong team code. Users made with "Add user" in the dashboard carry no code and are refused.

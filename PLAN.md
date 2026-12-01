@@ -74,6 +74,7 @@ meter-ops/
 Page-by-page access (a person with some pages only) is **not planned**; start with roles.
 
 ## 5. Data model (planned; finalize in Phase 1, then write down the real tables here)
+Live database changes are SQL files in `supabase/migrations/` (the four of the mini form are there already, team code replaced by a placeholder) and are applied through the Supabase connector; the file names must match `list_migrations`.
 Existing and live (mini form): `profiles`, `lookup_options`, `installations`, storage bucket `installation-photos`.
 Planned for the full app:
 - **Network:** `substations`, `feeders`, `transformers`, `service_points` (house / consumer account with location).
@@ -159,6 +160,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-01 · Pre-start check by Dara's request: database (3 tables, RLS on, policies, functions closed, no test leftovers, advisor clean except an Auth setting), repo (clean, no secrets) and Vercel (not creatable yet). Added the four live migrations as files in `supabase/migrations/`.
 - 2026-12-01 · Dara's answers: phase = one feature screen to database; artifact = screens + workflow + data box; contract order; artifact as a page with a link and comments; Arabic first with English switch; approved artifacts are linked here. Plan rewritten as 30 phases in 4 blocks.
 - 2026-12-01 · Dara asked for many small phases, each with an artifact (workflow/design) approved before building. Clarifying questions asked and answered; section 6 rewritten as 30 small phases.
 - 2026-12-01 · Added `REFINING-AND-IMPROVING.md` (Dara's corrections and how to do better), seeded with this project's corrections so far.
