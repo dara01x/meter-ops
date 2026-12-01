@@ -31,6 +31,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Focus rings on fields inside a box:** when a rounded box shows focus (`:focus-within`), the input inside must have `outline: none`, or a square ring appears inside the rounded one (Dara spotted it on the sign-in artifact). Check focus by clicking a field in the screenshot test.
 - **CSS in artifacts:** a rule like `.app button{color:inherit}` beats `.primary{color:#fff}` (more specific), so the sign-in button text vanished on navy. Scope button styles as `.app .primary`, and look at every button in the screenshot before publishing.
 - **Typecheck:** `tsconfig.json` includes only `src/` (vite.config.ts uses `node:url`, which needs Node types); the build runs `tsc --noEmit -p . && vite build`.
 - **Layout:** a flex child that should fill the height needs `flex-1` (the sidebar ended halfway down the screen until it had it). Check the sidebar reaches the bottom on a tall screen.

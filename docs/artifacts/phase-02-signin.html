@@ -65,7 +65,10 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .f{margin-bottom:13px}
 .f label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}
 .f .box{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--paper);transition:border-color .15s,box-shadow .15s}
-.f .box:focus-within{border-color:var(--navy-600);box-shadow:0 0 0 3px rgba(22,69,111,.12)}
+.f .box:focus-within{border-color:var(--navy-600);box-shadow:0 0 0 3px rgba(22,69,111,.14)}
+/* the rounded box shows the focus; the field inside draws no square of its own */
+.app .f .box input:focus,.app .f .box input:focus-visible,.app .f .box select:focus,.app .f .box select:focus-visible{outline:none}
+.app .f .box .eye:focus-visible{outline:none;color:var(--navy)}
 .f .box.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.1)}
 .f .box svg{width:18px;height:18px;color:var(--muted);margin-inline-start:12px;flex:none}
 .f input,.f select{flex:1;min-width:0;border:0;background:transparent;padding:11px 12px;font-size:14.5px;outline:none}
