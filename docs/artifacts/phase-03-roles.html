@@ -1,0 +1,447 @@
+<title>Meter Ops Roles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a review sheet for phase 1 (modern version) — controls on top, the app inside a computer or phone frame, then workflow and data boxes. */
+@font-face{font-family:"Rudaw";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/ttf;base64,__RUDAW__) format("truetype");
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+:root{
+  /* page chrome (follows the viewer's theme) */
+  --bg:#eef1f6; --panel:#ffffff; --fg:#0b1c2e; --soft:#5e6e80; --rule:#e1e6ee; --seg:#f2f4f8;
+  /* the client's brand: the app always looks like this */
+  --navy-900:#03142a; --navy:#051e39; --navy-700:#0a2b4c; --navy-500:#16456f; --navy-200:#93a8bd; --navy-50:#eef3f9;
+  --gold:#d49836; --gold-700:#a9741f; --gold-100:#f6ead4; --gold-50:#fbf6ec;
+  --app-bg:#f4f6fa; --paper:#ffffff; --line:#e3e8ef; --ink:#0b1c2e; --muted:#5e6e80;
+  --font:"Poppins","Rudaw",system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(5,30,57,.05),0 1px 1px rgba(5,30,57,.03);
+  --lift:0 18px 34px -18px rgba(5,30,57,.35);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b131d;--panel:#121c28;--fg:#e8edf3;--soft:#9fb0c2;--rule:#26364a;--seg:#18243a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b131d;--panel:#121c28;--fg:#e8edf3;--soft:#9fb0c2;--rule:#26364a;--seg:#18243a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--font);letter-spacing:0}
+.wrap{max-width:1280px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.eyebrow{font-size:12.5px;color:var(--soft);font-weight:600}
+h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
+.lead{color:var(--soft);margin:0;max-width:72ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--seg);border:1px solid var(--rule)}
+.seg button{font:inherit;font-size:13.5px;border:0;background:transparent;color:var(--fg);padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:0 4px 10px -4px rgba(5,30,57,.5)}
+.sel{font:inherit;font-size:13.5px;padding:7px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--fg)}
+.seg button:focus-visible,.sel:focus-visible,.app button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lbl{font-size:13px;color:var(--soft)}
+.note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--soft);margin:0 0 12px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--gold-100);color:var(--gold-700)}
+.stage{background:var(--panel);border:1px solid var(--rule);border-radius:22px;padding:20px;overflow-x:auto}
+
+/* ================= the app ================= */
+.app{font-family:var(--font);color:var(--ink);background:var(--app-bg);letter-spacing:0}
+.app button{font:inherit;color:inherit}
+.desk{min-width:1000px;height:660px;display:grid;grid-template-columns:260px minmax(0,1fr);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+
+/* sidebar */
+.side{background:linear-gradient(180deg,#072745 0%,var(--navy) 45%,var(--navy-900) 100%);color:#fff;display:flex;flex-direction:column;padding:16px 12px;gap:6px;min-height:0;position:relative;overflow:hidden}
+.side::after{content:"";position:absolute;inset:auto -60px -70px auto;width:220px;height:220px;background:radial-gradient(closest-side,rgba(212,152,54,.16),transparent);pointer-events:none}
+[dir=rtl] .side::after{inset:auto auto -70px -60px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 6px 14px}
+.brand .tile{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;flex:none}
+.brand img{width:28px;height:auto}
+.brand b{display:block;font-size:15px;line-height:1.3}
+.brand small{display:block;font-size:12px;color:var(--navy-200)}
+.sec{font-size:11.5px;color:var(--navy-200);padding:6px 10px 4px;font-weight:600}
+.nav{display:flex;flex-direction:column;gap:3px;overflow:auto;flex:1}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;font-size:14.5px;color:#d7e1ec;background:transparent;border:0;border-radius:12px;padding:7px 8px;cursor:pointer;text-align:start;position:relative}
+.nav .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.05)}
+.nav svg{width:18px;height:18px;stroke:currentColor}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button[aria-current=page]{background:rgba(212,152,54,.14);color:#fff;font-weight:600}
+.nav button[aria-current=page] .ic{background:var(--gold);color:var(--navy)}
+.me{display:flex;align-items:center;gap:10px;margin-top:6px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);position:relative;z-index:1}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:var(--navy);background:linear-gradient(135deg,#f0c77a,var(--gold))}
+.me .who{flex:1;min-width:0;line-height:1.3}
+.me .who b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .who small{font-size:12px;color:var(--navy-200)}
+.out{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;border:0;background:rgba(255,255,255,.07);color:#d7e1ec;cursor:pointer}
+.out:hover{background:rgba(255,255,255,.14);color:#fff}
+.out svg{width:17px;height:17px;stroke:currentColor}
+
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;align-items:center;gap:16px;padding:18px 28px 10px}
+.bar .ttl{flex:1;min-width:0}
+.bar h2{font-size:21px;margin:0;line-height:1.3}
+.bar .crumb{font-size:12.5px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;background:var(--paper);cursor:pointer;box-shadow:var(--shadow)}
+.chip:hover{border-color:var(--navy-200)}
+.chip svg{width:16px;height:16px;stroke:currentColor}
+.content{padding:8px 28px 28px;overflow:auto;flex:1}
+
+/* home hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 24px;color:#fff;background:linear-gradient(120deg,var(--navy) 0%,#0b335c 60%,#124a7c 100%);margin-bottom:22px}
+.hero::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hero .mark{position:absolute;inset-block-start:-24px;inset-inline-end:-10px;width:170px;opacity:.09;pointer-events:none}
+.hero h3{margin:0;font-size:22px;line-height:1.35}
+.hero p{margin:4px 0 14px;color:#c9d6e4;font-size:13.5px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px}
+.hero .chips span{font-size:12.5px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
+.hero .chips span.g{background:rgba(212,152,54,.18);border-color:rgba(212,152,54,.4);color:#f3d9a8}
+.h-sec{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.h-sec b{font-size:16px}
+.h-sec span{font-size:12.5px;color:var(--muted)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:0;text-align:start;cursor:pointer;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--lift)}
+.card .wash{height:84px;position:relative;display:flex;align-items:flex-start;justify-content:space-between;padding:16px 16px 0}
+.card .tile{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;position:relative}
+.card .tile svg{width:22px;height:22px}
+.card .ghost{position:absolute;inset-block-end:-30px;inset-inline-end:-14px;width:96px;height:96px;opacity:.07;pointer-events:none}
+.card .body{padding:6px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .body b{font-size:16px}
+.card .body p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.pill{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px}
+.arrow{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;transition:transform .18s}
+.card:hover .arrow{transform:translateX(3px)}
+[dir=rtl] .card:hover .arrow{transform:translateX(-3px)}
+[dir=rtl] .arrow svg{transform:scaleX(-1)}
+.arrow svg{width:16px;height:16px}
+
+/* empty page */
+.empty{max-width:520px;margin:34px auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:34px 28px;box-shadow:var(--shadow)}
+.empty .tile{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;margin:0 auto 14px}
+.empty .tile svg{width:32px;height:32px}
+.empty h3{margin:0 0 6px;font-size:19px}
+.empty p{margin:0 0 14px;color:var(--muted)}
+.app .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer}
+.app .btn:hover{background:var(--navy-700)}
+
+/* phone */
+.phone-row{display:flex;justify-content:center}
+.phone{width:372px;max-width:100%;height:760px;border:11px solid #0d1520;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ptop{background:linear-gradient(135deg,var(--navy) 0%,#0b335c 100%);color:#fff;padding:14px 16px 18px;border-radius:0 0 26px 26px;position:relative;overflow:hidden;flex:none}
+.ptop::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.prow{display:flex;align-items:center;gap:10px}
+.prow .tile{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.prow img{width:22px}
+.prow b{flex:1;font-size:14.5px}
+.prow .lng{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12px;color:#fff;cursor:pointer}
+.prow .av{width:32px;height:32px;font-size:13px}
+.ptop .greet{margin-top:14px}
+.ptop .greet b{display:block;font-size:19px;line-height:1.3}
+.ptop .greet span{font-size:12.5px;color:#c9d6e4}
+.pbody{flex:1;overflow:auto;padding:16px 14px 100px}
+.rowcard{display:flex;align-items:center;gap:12px;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;text-align:start;cursor:pointer;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.rowcard .tile{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;position:relative}
+.rowcard .tile svg{width:21px;height:21px}
+.rowcard .t{flex:1;min-width:0;position:relative}
+.rowcard .t b{display:block;font-size:15px}
+.rowcard .t span{font-size:12.5px;color:var(--muted)}
+.rowcard .arrow{position:relative}
+.tabs{position:absolute;inset:auto 10px 12px 10px;display:grid;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 30px -12px rgba(5,30,57,.35);padding:6px}
+.tabs button{background:transparent;border:0;padding:6px 2px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px}
+.tabs .ic{width:44px;height:30px;border-radius:999px;display:grid;place-items:center}
+.tabs svg{width:21px;height:21px;stroke:currentColor}
+.tabs button[aria-current=page]{color:var(--navy);font-weight:600}
+.tabs button[aria-current=page] .ic{background:var(--navy);color:var(--gold)}
+.scrim{position:absolute;inset:0;background:rgba(3,20,42,.4);z-index:3}
+.sheet{position:absolute;inset:auto 0 0 0;background:var(--paper);border-radius:26px 26px 0 0;padding:10px 14px 18px;z-index:4;box-shadow:0 -10px 30px rgba(3,20,42,.2)}
+.sheet .handle{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 12px}
+.sheet button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;padding:9px 8px;border-radius:14px;font-size:15px;cursor:pointer;text-align:start}
+.sheet button:hover{background:var(--app-bg)}
+.sheet .tile{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.sheet .tile svg{width:19px;height:19px}
+.cap{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
+
+/* explanation */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:18px 20px;min-width:0}
+.box h3{margin:0 0 10px;font-size:16px}
+.box ol,.box ul{margin:0;padding-inline-start:20px}
+.box li{margin:0 0 7px}
+.box.data{box-shadow:inset 0 3px 0 var(--gold)}
+.ask{margin-top:16px;padding:14px 18px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);font-size:14px}
+
+/* phase 3 additions */
+.journey{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:22px;box-shadow:var(--shadow)}
+.journey .jt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.journey .jt b{font-size:15px}.journey .jt span{font-size:12.5px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;position:relative}
+.step{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--app-bg);min-width:0;position:relative}
+.step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.step b{display:block;font-size:13px;margin-top:8px;line-height:1.35}
+.step small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.step.on{background:var(--gold-50);border-color:#ecd3a5}
+.step.on .n{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.step.on small{color:var(--gold-700);font-weight:600}
+.part{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:22px;box-shadow:var(--shadow)}
+.part .tile{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--gold-50);color:var(--gold-700);border:1px solid #ecd3a5}
+.part .tile svg{width:22px;height:22px}
+.part b{display:block;font-size:15px;margin-bottom:2px}.part p{margin:0;color:var(--muted);font-size:13.5px}
+.lockcard .tile{background:#fbe9e3;color:#c0533c}
+.code{direction:ltr;text-align:left;background:#0b1c2e;color:#dce6f2;border-radius:12px;padding:12px 14px;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;margin:8px 0 4px}
+.lockbtn{font:inherit;font-size:13.5px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--fg);padding:6px 14px;cursor:pointer}
+.lockbtn[aria-pressed=true]{background:#fbe9e3;border-color:#f0c4b8;color:#a4402c}
+.app .phone .journey{display:none}
+@media (prefers-reduced-motion:reduce){.card,.arrow{transition:none}.card:hover{transform:none}}
+</style>
+
+<div class="wrap" id="page">
+  <div class="top">
+    <div>
+      <div class="eyebrow" id="t-eyebrow"></div>
+      <h1 id="t-title"></h1>
+      <p class="lead" id="t-lead"></p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Device"><button id="v-desk"></button><button id="v-phone"></button></div>
+      <div class="seg" role="group" aria-label="Language"><button id="l-ar">عربي</button><button id="l-en">English</button></div>
+      <label class="lbl" for="role"><span id="t-role"></span></label>
+      <select class="sel" id="role"></select>
+      <button class="lockbtn" id="lockdemo"></button>
+    </div>
+  </div>
+  <p class="note"><span class="tag" id="t-sample"></span><span id="t-samplenote"></span></p>
+  <div class="stage"><div id="frame"></div></div>
+  <div class="cols">
+    <section class="box"><h3 id="t-flow"></h3><ol id="flow"></ol></section>
+    <section class="box data"><h3 id="t-data"></h3><ul id="data"></ul></section>
+    <section class="box"><h3 id="t-scope"></h3><ul id="scope"></ul></section>
+  </div>
+  <div class="ask" id="t-ask"></div>
+</div>
+
+<script>
+const LOGO = "data:image/svg+xml;base64,__LOGO__";
+const IC = {
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  tasks:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8.5 12.5l2 2 4-4"/>',
+  teams:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.5c2.8 0 5.5 1.6 5.5 4.5"/>',
+  network:'<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/>',
+  map:'<path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  today:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M9 3v4M15 3v4"/><path d="M9 14l2 2 4-4"/>',
+  records:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  review:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  meters:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/>',
+  hexing:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12l6 6M15 12l-6 6"/>',
+  tickets:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  dash:'<path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/>',
+  stock:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  lists:'<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  out:'<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const svg = (k, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${IC[k]}</svg>`;
+/* soft colour per page: [main colour, light tint] */
+const HUE = { blue:['#2563a8','#e7f0fa'], teal:['#0f8077','#e2f4f1'], gold:['#b07a1e','#fbf1de'], violet:['#5a52b5','#eeedfb'], green:['#2c8650','#e5f3ea'], coral:['#c0533c','#fbe9e3'], slate:['#41566e','#eaeff5'] };
+const PAGES = {
+  home:{icon:'home',hue:'blue',ph:3,ar:['الرئيسية','ملخص عملك اليوم حسب دورك.'],en:['Home','A summary of your work today, by role.']},
+  tasks:{icon:'tasks',hue:'blue',ph:9,ar:['المهام','إنشاء مهام التركيب اليومية وتوزيعها على الفرق.'],en:['Tasks','Create the daily installation tasks and give them to teams.']},
+  teams:{icon:'teams',hue:'violet',ph:5,ar:['الفرق','الفرق والمشرفون.'],en:['Teams','Teams and their supervisors.']},
+  network:{icon:'network',hue:'teal',ph:7,ar:['الشبكة','المحطات والمغذيات والمحولات والبيوت.'],en:['Network','Substations, feeders, transformers and houses.']},
+  map:{icon:'map',hue:'green',ph:8,ar:['الخريطة','الشبكة والعدادات على الخريطة.'],en:['Map','The network and meters on the map.']},
+  today:{icon:'today',hue:'blue',ph:11,ar:['مهام اليوم','مهامك لهذا اليوم وبيوتها.'],en:["Today's tasks",'Your tasks for today and their houses.']},
+  mine:{icon:'records',hue:'gold',ph:14,ar:['سجلاتي','التركيبات التي أرسلتها وحالتها.'],en:['My records','The installations you sent and their status.']},
+  profile:{icon:'user',hue:'slate',ph:2,ar:['حسابي','اسمك وفريقك وتغيير كلمة المرور.'],en:['My account','Your name, team and password.']},
+  review:{icon:'review',hue:'green',ph:18,ar:['المراجعة','مراجعة السجلات وقبولها أو إرجاعها.'],en:['Review','Check records, accept or return them.']},
+  records:{icon:'records',hue:'gold',ph:18,ar:['السجلات','كل التركيبات مع البحث والتصفية.'],en:['Records','All installations, with search and filters.']},
+  meters:{icon:'meters',hue:'teal',ph:23,ar:['العدادات','الحالات الأربع لكل عداد.'],en:['Meters','The four statuses of each meter.']},
+  hexing:{icon:'hexing',hue:'violet',ph:21,ar:['هيكسنغ','تصدير واستيراد ملفات Excel.'],en:['HEXING','Export and import the Excel files.']},
+  tickets:{icon:'tickets',hue:'coral',ph:25,ar:['التذاكر','تذاكر الأعطال من الفتح إلى الإغلاق.'],en:['Tickets','Repair tickets from open to closed.']},
+  dash:{icon:'dash',hue:'blue',ph:28,ar:['لوحات المتابعة','أرقام وتقدم العمل مع تصدير Excel.'],en:['Dashboards','Figures and progress, with Excel export.']},
+  stock:{icon:'stock',hue:'gold',ph:27,ar:['المخزن','حركة العدادات من المخزن إلى التركيب.'],en:['Stock','Meters from the warehouse to installed.']},
+  users:{icon:'teams',hue:'violet',ph:4,ar:['المستخدمون','الحسابات والأدوار.'],en:['Users','Accounts and roles.']},
+  lists:{icon:'lists',hue:'teal',ph:5,ar:['القوائم','الفرق والمغذيات والمحولات.'],en:['Lists','Teams, feeders and transformers.']},
+  settings:{icon:'settings',hue:'slate',ph:4,ar:['الإعدادات','إعدادات النظام.'],en:['Settings','System settings.']}
+};
+const ROLES = {
+  planner:{steps:[1],part:['تخطّط العمل اليومي: أي فريق يركّب أين، على أي مغذٍّ ومحولة، وكم عداداً.',"You plan the daily work: which team installs where, on which feeder and transformer, and how many meters."],ar:'المخطط',en:'Planner',name:['علي حسن','Ali Hassan'],menu:['home','tasks','teams','network','map']},
+  supervisor:{steps:[2],part:['تنفّذ العمل في الميدان: تبدأ وتنهي كل بيت، تملأ الاستمارة، تمسح العداد، تلتقط الصور وترسل.',"You do the work in the field: start and stop each house, fill in the form, scan the meter, take the photos and send."],ar:'المشرف الميداني',en:'Field supervisor',name:['صلاح الدين','Salahaddin'],menu:['today','map','mine','profile']},
+  reviewer:{steps:[3],part:['تراجع كل تركيب يرسله الميدان، وتقبله أو تعيده مع السبب.',"You check every installation the field sends, and accept it or return it with a reason."],ar:'مراجع المكتب',en:'Office reviewer',name:['سارة محمود','Sara Mahmoud'],menu:['home','review','records','map']},
+  control:{steps:[4, 5],part:['تسجّل العدادات المقبولة في هيكسنغ عبر Excel، وتتابع الحالات الأربع لكل عداد.',"You register approved meters in HEXING by Excel and follow each meter's four statuses."],ar:'غرفة السيطرة',en:'Control room',name:['عمر خالد','Omar Khalid'],menu:['home','meters','hexing','map']},
+  engineer:{steps:[6],part:['تصلح العدادات التي فيها مشكلة عبر التذاكر، حتى تؤكد غرفة السيطرة.',"You fix meters with a problem through tickets, until the control room confirms."],ar:'المهندس الفني',en:'Technical engineer',name:['حيدر جاسم','Haider Jasim'],menu:['home','tickets','meters','map']},
+  manager:{steps:[1, 2, 3, 4, 5, 6],part:['تتابع العمل كله من لوحات المتابعة: التقدم والمشاكل والمخزن.',"You follow all the work through the dashboards: progress, problems and stock."],ar:'المدير',en:'Manager',name:['المدير العام','General manager'],menu:['dash','records','stock','map']},
+  admin:{steps:[],part:['تدير الأشخاص: الحسابات والأدوار والفرق والقوائم.',"You manage the people: accounts, roles, teams and lists."],ar:'مسؤول النظام',en:'Administrator',name:['مسؤول النظام','System admin'],menu:['home','users','lists','network','stock','settings']}
+};
+const J = {ar:[['التخطيط','المخطط'],['التركيب','المشرف الميداني'],['المراجعة','مراجع المكتب'],['التسجيل في هيكسنغ','غرفة السيطرة'],['تأكيد الاتصال','غرفة السيطرة'],['الإصلاح','المهندس الفني']],en:[['Plan','Planner'],['Install','Field supervisor'],['Review','Office reviewer'],['Register in HEXING','Control room'],['Confirm connected','Control room'],['Repair','Technical engineer']]};
+const T = {
+  ar:{eyebrow:'المرحلة 3 من 30 · الأدوار والصفحات الرئيسية',title:'الأدوار السبعة وصفحة كل دور',
+    lead:'كل شخص يرى دوره ومكانه في رحلة العداد، وأقسامه فقط. ولا يستطيع فتح صفحات دور آخر، حتى لو كتب عنوانها. غيّر الدور بالأعلى، وجرّب «فتح صفحة ليست لك».',
+    desk:'حاسوب',phone:'هاتف',role:'عرض كـ',sample:'تجريبي',samplenote:'الأسماء أمثلة فقط. الأرقام الحقيقية تظهر عندما تُبنى أقسامها.',
+    app:'نظام العدادات الذكية',sub:'نوافذ الإعمار',lang:'English',out:'خروج',more:'المزيد',menu:'القائمة',
+    morning:'صباح الخير',evening:'مساء الخير',open:'قسماً متاحاً لك',yours:'أقسامك',tap:'اختر قسماً للبدء',
+    builtIn:'المرحلة',back:'العودة إلى الرئيسية',soon:'هذه الصفحة تُبنى في المرحلة',
+    cap:'الهاتف: كل دور يرى نفس الشيء على الهاتف.',
+    journey:'رحلة العداد',journeySub:'خطوتك بالذهبي',yourPart:'دورك',
+    lockDemo:'فتح صفحة ليست لك',lockTitle:'هذه الصفحة ليست لدورك',lockText:'صفحة «$P» خاصة بـ: $R. إذا كنت تحتاجها، اطلب من مسؤول النظام تغيير دورك.',
+    flow:'كيف يعمل',data:'ما الذي يُحفظ ومن يراه',scope:'في هذه المرحلة',
+    flowItems:['يسجّل الشخص الدخول، فيقرأ التطبيق دوره من قاعدة البيانات.','يفتح صفحته الرئيسية: تحية، دوره ومكانه في رحلة العداد، وأقسامه.','القائمة تعرض أقسام دوره فقط.','إذا كتب عنوان صفحة ليست لدوره، تظهر له رسالة «هذه الصفحة ليست لدورك» مع زر العودة.','قاعدة البيانات تمنع أيضاً قراءة بيانات الأدوار الأخرى (كل جدول جديد يُقفل حسب الدور).','الدور يغيّره مسؤول النظام فقط. لا أحد يغيّر دوره بنفسه.'],
+    dataItems:['<b>تغيير في قاعدة البيانات:</b> يقبل جدول الحسابات الأدوار السبعة. الأدوار الثلاثة الحالية تبقى كما هي، فالنموذج المؤقت يستمر بالعمل.','<b>أداة القفل:</b> دالة مخفية تخبر كل جدول بدور الشخص، لتقفل الجداول القادمة حسب الدور.','<b>حسابك:</b> يصبح «مسؤول النظام» لترى كل شيء.','<b>من يرى ماذا:</b> كل شخص يرى حسابه فقط؛ المسؤول والمكتب يرون الجميع (كما الآن).'],
+    sql:"-- 1) the 7 roles (the 3 current ones stay)\nalter table public.profiles drop constraint profiles_role_check;\nalter table public.profiles add constraint profiles_role_check\n  check (role in ('supervisor','office','admin',\n                  'planner','control','engineer','manager'));\n\n-- 2) role check for the next tables (hidden from the API)\ncreate function private.has_role(variadic roles text[]) returns boolean\n  language sql stable security definer set search_path = ''\n  as $$ select coalesce((select role from public.profiles\n        where id = (select auth.uid())) = any(roles), false) $$;\n\n-- 3) Dara's account becomes administrator\nupdate public.profiles set role = 'admin' where id = '<Dara>';",
+    scopeItems:['<b>نعم:</b> الأدوار السبعة في قاعدة البيانات، صفحة رئيسية لكل دور مع رحلة العداد ودوره، قفل الصفحات، أداة القفل للجداول القادمة.','<b>لا:</b> شاشة تغيير الأدوار (المرحلة 4؛ حتى ذلك الحين أغيّرها أنا)، أي أرقام حقيقية.','<b>«مراجع المكتب»</b> يبقى اسمه في قاعدة البيانات «office» حتى لا يتعطل النموذج المؤقت.'],
+    ask:'<b>ملاحظاتك:</b> اترك تعليقاً على أي جزء، بما فيه تغيير قاعدة البيانات في المربع الذهبي. بعد موافقتك أبني المرحلة وأطبّق التغيير.'},
+  en:{eyebrow:'Phase 3 of 30 · Roles and home screens',title:'The seven roles and each role\u2019s home',
+    lead:'Each person sees their role, their place in the meter\u2019s journey, and only their sections. They cannot open another role\u2019s pages, even by typing the address. Change the role above, and try \u201cOpen a page that isn\u2019t yours\u201d.',
+    desk:'Computer',phone:'Phone',role:'View as',sample:'Sample',samplenote:'Names are examples only. Real figures appear when their sections are built.',
+    app:'Smart Meter Operations',sub:'Nawafith Al-Emaar',lang:'عربي',out:'Sign out',more:'More',menu:'Menu',
+    morning:'Good morning',evening:'Good evening',open:'sections open to you',yours:'Your sections',tap:'Pick a section to start',
+    builtIn:'Phase',back:'Back to home',soon:'This page is built in phase',
+    cap:'Phone: every role sees the same on a phone.',
+    journey:'The meter\u2019s journey',journeySub:'Your step is in gold',yourPart:'Your part',
+    lockDemo:'Open a page that isn\u2019t yours',lockTitle:'This page is not for your role',lockText:'The \u201c$P\u201d page belongs to: $R. If you need it, ask the system administrator to change your role.',
+    flow:'How it works',data:'What is saved and who can see it',scope:'In this phase',
+    flowItems:['A person signs in, and the app reads their role from the database.','Their home opens: a greeting, their role and its place in the meter\u2019s journey, and their sections.','The menu shows only their role\u2019s sections.','If they type the address of a page that isn\u2019t for their role, they see \u201cThis page is not for your role\u201d with a way back.','The database also stops them reading other roles\u2019 data (every new table is locked by role).','Only the system administrator changes a role. Nobody changes their own.'],
+    dataItems:['<b>Database change:</b> the accounts table accepts the 7 roles. The 3 current roles stay exactly as they are, so the temporary form keeps working.','<b>The lock tool:</b> a hidden function that tells each table the person\u2019s role, so the coming tables are locked by role.','<b>Your account:</b> becomes administrator, so you can see everything.','<b>Who sees what:</b> each person sees their own account; admin and office see everyone (as now).'],
+    sql:"-- 1) the 7 roles (the 3 current ones stay)\nalter table public.profiles drop constraint profiles_role_check;\nalter table public.profiles add constraint profiles_role_check\n  check (role in ('supervisor','office','admin',\n                  'planner','control','engineer','manager'));\n\n-- 2) role check for the next tables (hidden from the API)\ncreate function private.has_role(variadic roles text[]) returns boolean\n  language sql stable security definer set search_path = ''\n  as $$ select coalesce((select role from public.profiles\n        where id = (select auth.uid())) = any(roles), false) $$;\n\n-- 3) Dara's account becomes administrator\nupdate public.profiles set role = 'admin' where id = '<Dara>';",
+    scopeItems:['<b>Yes:</b> the 7 roles in the database, a home for each role with the meter\u2019s journey and their part, page locks, the lock tool for the coming tables.','<b>No:</b> a screen to change roles (phase 4; until then I change them), any real figures.','<b>\u201cOffice reviewer\u201d</b> keeps its database name \u201coffice\u201d so the temporary form does not break.'],
+    ask:'<b>Your notes:</b> comment on any part, including the database change in the gold box. Once you approve, I build the phase and apply the change.'}
+};
+
+let S = {lang:'ar', view:'desk', role:'planner', page:'home', more:false, locked:false};
+try{ const l = localStorage.getItem('mo-lang'); if(l==='ar'||l==='en') S.lang=l; }catch(e){}
+if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) S.view='phone';
+const $ = (id)=>document.getElementById(id);
+const L = ()=>T[S.lang];
+const P = (k)=>PAGES[k][S.lang];
+const H = (k)=>HUE[PAGES[k].hue];
+const iraqHour = ()=>{ try{ return Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:'Asia/Baghdad'}).format(new Date())); }catch(e){ return new Date().getHours(); } };
+const greeting = ()=> iraqHour()<12 ? L().morning : L().evening;
+const dateText = ()=>{ try{ return new Date().toLocaleDateString(S.lang==='ar'?'ar-IQ-u-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Baghdad'});}catch(e){return '';} };
+const nm = ()=>ROLES[S.role].name[S.lang==='ar'?0:1];
+const first = (s)=>s.split(' ')[0];
+
+function card(k){
+  const [c,t] = H(k), rtl = S.lang==='ar';
+  return `<button class="card" data-go="${k}" style="border-color:${mix(t,c,.18)}">
+    <span class="wash" style="background:radial-gradient(130% 150% at ${rtl?'0%':'100%'} 0%, ${t} 0%, #fff 72%)">
+      <span class="tile" style="color:${c};border:1px solid ${mix(t,c,.3)};box-shadow:0 8px 18px -10px ${c}">${svg(PAGES[k].icon)}</span>
+      ${svg(PAGES[k].icon,`class="ghost" style="color:${c}"`)}
+    </span>
+    <span class="body"><b>${P(k)[0]}</b><p>${P(k)[1]}</p>
+      <span class="foot"><span class="pill" style="background:${t};color:${c}">${L().builtIn} ${PAGES[k].ph}</span>
+      <span class="arrow" style="background:${t};color:${c}">${svg('arrow')}</span></span></span></button>`;
+}
+function rowcard(k){
+  const [c,t] = H(k), rtl = S.lang==='ar';
+  return `<button class="rowcard" data-go="${k}"><span style="position:absolute;inset:0;background:linear-gradient(${rtl?270:90}deg, ${t} 0%, #fff 60%)"></span>
+    <span class="tile" style="background:#fff;color:${c};border:1px solid ${mix(t,c,.3)}">${svg(PAGES[k].icon)}</span>
+    <span class="t"><b>${P(k)[0]}</b><span>${P(k)[1]}</span></span>
+    <span class="arrow" style="background:${t};color:${c}">${svg('arrow')}</span></button>`;
+}
+function hero(){
+  const r = ROLES[S.role], n = r.menu.length - (r.menu[0]==='home'?1:0);
+  return `<div class="hero"><img class="mark" src="${LOGO}" alt="">
+    <h3>${greeting()}${S.lang==='ar'?'، ':', '}${first(nm())}</h3><p>${dateText()}</p>
+    <div class="chips"><span class="g">${r[S.lang]}</span><span>${n} ${L().open}</span></div></div>`;
+}
+function empty(k){
+  const [c,t] = H(k);
+  return `<div class="empty"><div class="tile" style="background:${t};color:${c}">${svg(PAGES[k].icon)}</div>
+    <h3>${P(k)[0]}</h3><p>${P(k)[1]}</p>
+    <p><span class="pill" style="background:${t};color:${c}">${L().soon} ${PAGES[k].ph}</span></p>
+    <button class="btn" data-go="${ROLES[S.role].menu[0]}">${L().back}</button></div>`;
+}
+function journey(){
+  const r = ROLES[S.role];
+  return `<div class="journey"><div class="jt"><b>${L().journey}</b><span>${L().journeySub}</span></div><div class="steps">${J[S.lang].map(([a,b],i)=>`<div class="step ${r.steps.includes(i+1)?'on':''}"><span class="n">${i+1}</span><b>${a}</b><small>${b}</small></div>`).join('')}</div></div>`;
+}
+function part(){
+  const r = ROLES[S.role];
+  return `<div class="part"><span class="tile">${svg('star')}</span><div><b>${L().yourPart}: ${r[S.lang]}</b><p>${r.part[S.lang==='ar'?0:1]}</p></div></div>`;
+}
+function locked(){
+  const other = Object.values(ROLES).find(x=>x!==ROLES[S.role] && x.menu.some(k=>!ROLES[S.role].menu.includes(k)));
+  const k = other.menu.find(k=>!ROLES[S.role].menu.includes(k));
+  const owners = Object.values(ROLES).filter(x=>x.menu.includes(k)).map(x=>x[S.lang]).join(S.lang==='ar'?'، ':', ');
+  return `<div class="empty lockcard"><div class="tile">${svg('lock')}</div><h3>${L().lockTitle}</h3><p>${L().lockText.replace('$P',P(k)[0]).replace('$R',owners)}</p><button class="btn" data-unlock>${L().back}</button></div>`;
+}
+function deskBody(){
+  const r = ROLES[S.role];
+  if (S.locked) return locked();
+  if (S.page===r.menu[0]) {
+    const rest = r.menu.filter(k=>k!==S.page);
+    return hero() + journey() + part() + (S.page==='home' ? `<div class="h-sec"><b>${L().yours}</b><span>${L().tap}</span></div><div class="grid">${rest.map(card).join('')}</div>` : empty(S.page));
+  }
+  return empty(S.page);
+}
+function phoneBody(){
+  const r = ROLES[S.role];
+  if (S.locked) return locked();
+  if (S.page===r.menu[0]) return part() + (S.page==='home' ? `<div class="h-sec"><b>${L().yours}</b></div>${r.menu.filter(k=>k!=='home').map(rowcard).join('')}` : empty(S.page));
+  if (S.page===r.menu[0] && S.page==='home') return `<div class="h-sec"><b>${L().yours}</b></div>${r.menu.filter(k=>k!=='home').map(rowcard).join('')}`;
+  return empty(S.page);
+}
+function desk(){
+  const r = ROLES[S.role], n = nm();
+  return `<div class="app desk" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
+    <aside class="side">
+      <div class="brand"><span class="tile"><img src="${LOGO}" alt=""></span><div><b>${L().app}</b><small>${L().sub}</small></div></div>
+      <div class="sec">${L().menu}</div>
+      <nav class="nav">${r.menu.map(k=>`<button data-go="${k}" ${S.page===k?'aria-current="page"':''}><span class="ic">${svg(PAGES[k].icon)}</span>${P(k)[0]}</button>`).join('')}</nav>
+      <div class="me"><span class="av">${n.charAt(0)}</span><span class="who"><b>${n}</b><small>${r[S.lang]}</small></span><button class="out" title="${L().out}" aria-label="${L().out}">${svg('out')}</button></div>
+    </aside>
+    <div class="main">
+      <div class="bar"><div class="ttl"><h2>${P(S.page)[0]}</h2><div class="crumb">${L().app} · ${P(S.page)[0]}</div></div>
+        <button class="chip" data-lang>${svg('globe')}${L().lang}</button></div>
+      <div class="content">${deskBody()}</div>
+    </div></div>`;
+}
+function phone(){
+  const r = ROLES[S.role], m = r.menu, n = nm();
+  const tabs = m.length>4 ? m.slice(0,3) : m.slice(0,4), rest = m.length>4 ? m.slice(3) : [];
+  const cols = tabs.length + (rest.length?1:0);
+  const isFirst = S.page===m[0];
+  return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
+    <div class="ptop"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><b>${L().app}</b><button class="lng" data-lang>${L().lang}</button><span class="av">${n.charAt(0)}</span></div>
+      ${isFirst?`<div class="greet"><b>${greeting()}${S.lang==='ar'?'، ':', '}${first(n)}</b><span>${dateText()}</span></div>`:`<div class="greet"><b>${P(S.page)[0]}</b><span>${r[S.lang]}</span></div>`}</div>
+    <div class="pbody">${phoneBody()}</div>
+    <nav class="tabs" style="grid-template-columns:repeat(${cols},1fr)">${tabs.map(k=>`<button data-go="${k}" ${S.page===k?'aria-current="page"':''}><span class="ic">${svg(PAGES[k].icon)}</span>${P(k)[0]}</button>`).join('')}${rest.length?`<button data-more ${rest.includes(S.page)?'aria-current="page"':''}><span class="ic">${svg('more')}</span>${L().more}</button>`:''}</nav>
+    ${S.more?`<div class="scrim" data-close></div><div class="sheet"><div class="handle"></div>${rest.map(k=>{const [c,t]=H(k);return `<button data-go="${k}"><span class="tile" style="background:${t};color:${c}">${svg(PAGES[k].icon)}</span>${P(k)[0]}</button>`}).join('')}<button data-close><span class="tile" style="background:#fbe9e3;color:#c0533c">${svg('out')}</span>${L().out}</button></div>`:''}
+  </div><p class="cap">${L().cap}</p></div></div>`;
+}
+function mix(a,b,w){ const p=(h)=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const x=p(a),y=p(b); return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*w).toString(16).padStart(2,'0')).join(''); }
+function render(){
+  const t = L(), ar = S.lang==='ar';
+  document.documentElement.lang = S.lang;
+  $('page').dir = ar?'rtl':'ltr';
+  for (const id of ['eyebrow','title','lead','role','sample','samplenote','flow','data','scope']) $('t-'+id).textContent = t[id];
+  $('t-ask').innerHTML = t.ask;
+  $('v-desk').textContent = t.desk; $('v-phone').textContent = t.phone;
+  $('v-desk').setAttribute('aria-pressed', S.view==='desk'); $('v-phone').setAttribute('aria-pressed', S.view==='phone');
+  $('l-ar').setAttribute('aria-pressed', ar); $('l-en').setAttribute('aria-pressed', !ar);
+  $('role').innerHTML = Object.entries(ROLES).map(([k,r])=>`<option value="${k}" ${S.role===k?'selected':''}>${r[S.lang]}</option>`).join('');
+  $('flow').innerHTML = t.flowItems.map(x=>`<li>${x}</li>`).join('');
+  $('data').innerHTML = t.dataItems.map(x=>`<li>${x}</li>`).join('') + `<li style="list-style:none;margin-inline-start:-20px"><div class="code">${t.sql.replace(/</g,'&lt;')}</div></li>`;
+  $('scope').innerHTML = t.scopeItems.map(x=>`<li>${x}</li>`).join('');
+  $('lockdemo').textContent = t.lockDemo; $('lockdemo').setAttribute('aria-pressed', S.locked);
+  $('frame').innerHTML = S.view==='desk' ? desk() : phone();
+}
+function setLang(l){ S.lang=l; try{localStorage.setItem('mo-lang',l);}catch(e){} render(); }
+document.addEventListener('click',(e)=>{
+  const b = e.target.closest('button,[data-close]'); if(!b) return;
+  if (b.id==='v-desk'){S.view='desk';S.more=false;return render();}
+  if (b.id==='v-phone'){S.view='phone';return render();}
+  if (b.id==='lockdemo'){S.locked=!S.locked;S.more=false;return render();}
+  if (b.hasAttribute('data-unlock')){S.locked=false;S.page=ROLES[S.role].menu[0];return render();}
+  if (b.id==='l-ar') return setLang('ar');
+  if (b.id==='l-en') return setLang('en');
+  if (b.hasAttribute('data-lang')) return setLang(S.lang==='ar'?'en':'ar');
+  if (b.hasAttribute('data-more')){S.more=!S.more;return render();}
+  if (b.hasAttribute('data-close')){S.more=false;return render();}
+  if (b.dataset.go){S.page=b.dataset.go;S.more=false;S.locked=false;return render();}
+});
+$('role').addEventListener('change',(e)=>{S.role=e.target.value;S.page=ROLES[S.role].menu[0];S.more=false;S.locked=false;render();});
+S.page = ROLES[S.role].menu[0];
+render();
+</script>

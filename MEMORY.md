@@ -32,6 +32,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Class name clashes in artifacts:** a new `.me` step card picked up the sidebar's `.me{display:flex}` and broke. Give new parts their own names, and check every new block in the screenshot.
 - **Supabase Auth callback:** don't call Supabase inside `onAuthStateChange`'s callback (it can lock up); defer with `setTimeout(…, 0)` (done in `session.tsx`).
 - **Testing sign-in on the live database:** make a temporary account through the app's own *New account* (needs the team code), use an address starting with `tmp-`, and delete it afterwards with `delete from auth.users where email = …` (its `profiles` row goes with it). Check `test_users_left = 0`.
 - **Dark mode and drop-down lists:** when the viewer's device is in dark mode, a native `<select>` opens a dark list while our text colour stays dark (Dara: "the list colors are dark and the text are dark also"). The app is light only: `color-scheme: light` on `html` (and on `.app` in artifacts), and options white with ink text.
