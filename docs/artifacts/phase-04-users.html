@@ -341,7 +341,16 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .psheet .hist div{background:var(--app-bg);border-radius:12px;padding:10px 12px}
 .psheet .dfoot{flex:none;padding:12px 16px 16px;background:var(--paper);box-shadow:0 -8px 18px -14px rgba(3,20,42,.4)}
 .psheet .dfoot .btn{padding:13px}
+.ucount{display:inline-flex;align-items:center;gap:6px;align-self:center;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
+.ucount b{color:var(--ink);font-size:14px}
+.ucount svg{width:16px;height:16px;color:var(--navy-500)}
 /* phone list */
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pcard .pp b{white-space:normal}
+.pcard .pp small{white-space:normal;word-break:break-all}
+.pgo{width:30px;height:30px;border-radius:50%;background:var(--app-bg);display:grid;place-items:center;color:var(--muted);flex:none}
+.pgo svg{width:15px;height:15px}
+[dir=rtl] .pgo svg{transform:scaleX(-1)}
 .pcard{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);width:100%;text-align:start;cursor:pointer}
 .pcard .pp{flex:1}
 .psheet{position:absolute;inset:auto 0 0 0;max-height:86%;overflow:auto;background:var(--paper);border-radius:26px 26px 0 0;z-index:6;padding:8px 16px 16px}
@@ -427,7 +436,7 @@ const T = {
     desk:'حاسوب',phone:'هاتف',sList:'قائمة المستخدمين',sEdit:'تعديل شخص',sMe:'حسابي',sample:'تجريبي',samplenote:'الأسماء والبريد أمثلة فقط.',
     app:'نظام العدادات الذكية',sub:'نوافذ الإعمار',lang:'English',menu:'القائمة',
     nav:{home:'الرئيسية',users:'المستخدمون',lists:'القوائم',network:'الشبكة',stock:'المخزن',settings:'الإعدادات'},
-    usersTitle:'المستخدمون',usersCrumb:'نظام العدادات الذكية · المستخدمون',
+    usersTitle:'المستخدمون',usersN:'مستخدمين',usersCrumb:'نظام العدادات الذكية · المستخدمون',
     total:'كل الحسابات',active:'نشطة',off:'موقوفة',roles:'أدوار مستخدمة',
     search:'ابحث بالاسم أو البريد…',allRoles:'كل الأدوار',allTeams:'كل الفرق',allStatus:'كل الحالات',
     hPerson:'الشخص',hRole:'الدور',hTeam:'الفريق',hLast:'آخر دخول',hStatus:'الحالة',on:'نشط',offS:'موقوف',you:'(أنت)',
@@ -439,7 +448,7 @@ const T = {
     save:'حفظ التغييرات',cancel:'إلغاء',saved:'تم الحفظ',
     meTitle:'حسابي',meCrumb:'نظام العدادات الذكية · حسابي',email:'البريد',joined:'انضم',changePw:'تغيير كلمة المرور',cur:'كلمة المرور الحالية',neu:'كلمة المرور الجديدة',neu2:'أعد كتابة الجديدة',savePw:'حفظ كلمة المرور',meNote:'الاسم والدور والفريق يغيّرها مسؤول النظام.',pwMin:'8 أحرف على الأقل.',photoAdd:'إضافة صورة',photoChange:'تغيير الصورة',photoRemove:'إزالة',photoHint:'صورة من الهاتف أو الحاسوب؛ تُصغَّر تلقائياً.',
     flow:'كيف يعمل',data:'ما الذي يُحفظ ومن يراه',scope:'في هذه المرحلة',
-    flowItems:['المسؤول يفتح «المستخدمون»: أرقام سريعة، بحث، تصفية حسب الدور والفريق والحالة.','يضغط على شخص: يختار دوره من الأدوار السبعة، وفريقه، ويوقفه أو يشغّله، أو يضع له كلمة مرور جديدة.','يحفظ: يتغيّر الدور فوراً، ويرى الشخص قائمته الجديدة عند فتح التطبيق مرة أخرى.','كل تغيير يُكتب في سجل الشخص: من غيّر، ومتى، ومن ماذا إلى ماذا.','أي شخص يفتح «حسابي» بالضغط على اسمه، ويغيّر كلمة مروره.'],
+    flowItems:['المسؤول يفتح «المستخدمون»: عدد المستخدمين، بحث، تصفية حسب الدور والفريق والحالة.','يضغط على شخص: يختار دوره من الأدوار السبعة، وفريقه، ويوقفه أو يشغّله، أو يضع له كلمة مرور جديدة.','يحفظ: يتغيّر الدور فوراً، ويرى الشخص قائمته الجديدة عند فتح التطبيق مرة أخرى.','كل تغيير يُكتب في سجل الشخص: من غيّر، ومتى، ومن ماذا إلى ماذا.','أي شخص يفتح «حسابي» بالضغط على اسمه، ويغيّر كلمة مروره.'],
     dataItems:['<b>إضافات على جدول الحسابات (لا شيء يُحذف):</b> البريد وآخر دخول (نسخة تُحدَّث تلقائياً)، وحالة «نشط/موقوف».','<b>جدول جديد للسجل:</b> كل تغيير في الدور أو الفريق أو الحالة أو كلمة المرور (بدون كلمة المرور نفسها).','<b>الإيقاف:</b> يمنع الدخول في التطبيق والنموذج المؤقت معاً.','<b>كلمة المرور الجديدة:</b> تُحفظ مشفّرة في خدمة الدخول فقط، ولا تُخزَّن في أي جدول.','<b>صورة الحساب:</b> كل شخص يضع صورته من «حسابي» (من الكاميرا أو المعرض). تُصغَّر على الجهاز وتُحفظ في مخزن صور خاص؛ يراها من سجّل الدخول فقط. المسؤول يستطيع إزالة صورة غير مناسبة.','<b>من يستطيع:</b> المسؤول فقط يغيّر الأدوار والفرق والحالة. لا أحد يغيّر دوره أو يوقف نفسه. السجل يراه المسؤول فقط.'],
     scopeItems:['<b>نعم:</b> قائمة المستخدمين، تعديل الدور والفريق، الإيقاف والتشغيل، كلمة مرور جديدة من المسؤول، السجل، صفحة «حسابي» لكل شخص مع صورة الحساب وتغيير كلمة المرور.','<b>لا:</b> إضافة شخص من هنا (الموظفون يسجّلون أنفسهم برمز الفريق)، حذف الحسابات (نوقفها فقط)، تعديل قوائم الفرق (المرحلة 5).','<b>«حسابي»:</b> للمشرف في قائمته، ولباقي الأدوار بالضغط على الاسم أسفل القائمة.'],
     ask:'<b>ملاحظاتك:</b> اترك تعليقاً على أي جزء. بعد موافقتك أبني المرحلة وأطبّق تغييرات قاعدة البيانات.'},
@@ -448,7 +457,7 @@ const T = {
     desk:'Computer',phone:'Phone',sList:'Users list',sEdit:'Edit a person',sMe:'My account',sample:'Sample',samplenote:'Names and emails are examples only.',
     app:'Smart Meter Operations',sub:'Nawafith Al-Emaar',lang:'عربي',menu:'Menu',
     nav:{home:'Home',users:'Users',lists:'Lists',network:'Network',stock:'Stock',settings:'Settings'},
-    usersTitle:'Users',usersCrumb:'Smart Meter Operations · Users',
+    usersTitle:'Users',usersN:'users',usersCrumb:'Smart Meter Operations · Users',
     total:'All accounts',active:'Active',off:'Switched off',roles:'Roles in use',
     search:'Search by name or email…',allRoles:'All roles',allTeams:'All teams',allStatus:'Any status',
     hPerson:'Person',hRole:'Role',hTeam:'Team',hLast:'Last sign-in',hStatus:'Status',on:'Active',offS:'Off',you:'(you)',
@@ -460,7 +469,7 @@ const T = {
     save:'Save changes',cancel:'Cancel',saved:'Saved',
     meTitle:'My account',meCrumb:'Smart Meter Operations · My account',email:'Email',joined:'Joined',changePw:'Change password',cur:'Current password',neu:'New password',neu2:'Type the new one again',savePw:'Save password',meNote:'Your name, role and team are changed by the system administrator.',pwMin:'At least 8 characters.',photoAdd:'Add a photo',photoChange:'Change photo',photoRemove:'Remove',photoHint:'A photo from your phone or computer; made smaller automatically.',
     flow:'How it works',data:'What is saved and who can see it',scope:'In this phase',
-    flowItems:['The administrator opens "Users": quick figures, search, and filters by role, team and status.','They tap a person: pick one of the 7 roles, a team, switch the account off or on, or set a new password.','They save: the role changes at once, and the person sees their new menu the next time they open the app.','Every change is written in the person’s history: who changed it, when, and from what to what.','Anyone opens "My account" by tapping their name, and changes their password.'],
+    flowItems:['The administrator opens "Users": the number of users, search, and filters by role, team and status.','They tap a person: pick one of the 7 roles, a team, switch the account off or on, or set a new password.','They save: the role changes at once, and the person sees their new menu the next time they open the app.','Every change is written in the person’s history: who changed it, when, and from what to what.','Anyone opens "My account" by tapping their name, and changes their password.'],
     dataItems:['<b>Added to the accounts table (nothing removed):</b> the email and last sign-in (a copy kept up to date automatically), and an active / switched-off flag.','<b>A new history table:</b> every change of role, team, status or password (never the password itself).','<b>Switching off</b> blocks sign-in to the app and the temporary form alike.','<b>A new password</b> is kept encrypted by the sign-in service only, never stored in a table.','<b>Profile photo:</b> everyone sets their own in "My account" (camera or gallery). It is made smaller on the device and kept in a private photo store; only signed-in people can see it. The administrator can remove an unsuitable photo.','<b>Who can:</b> only the administrator changes roles, teams and status. Nobody changes their own role or switches themselves off. Only the administrator sees the history.'],
     scopeItems:['<b>Yes:</b> the users list, change role and team, switch off and on, a new password from the administrator, the history, a "My account" page for everyone with a profile photo and a password change.','<b>No:</b> adding a person from here (staff sign themselves up with the team code), deleting accounts (we only switch them off), editing the team lists (phase 5).','<b>"My account":</b> in the supervisor’s menu, and for every other role by tapping their name at the foot of the menu.'],
     ask:'<b>Your notes:</b> leave a comment on any part. Once you approve, I build the phase and apply the database changes.'}
@@ -482,12 +491,12 @@ function sidebar(active){
     <button class="me" data-screen="me" style="width:100%;text-align:start;cursor:pointer;color:inherit;font:inherit">${avatar(PEOPLE[0],36)}<span class="who"><b>${PEOPLE[0].n[li()]}</b><small>${RN.admin[li()]}</small></span><span class="out">${svg('out')}</span></button></aside>`;
 }
 function stats(){
-  const t=L(), on=PEOPLE.filter(p=>p.on).length;
-  return `<div class="stats"><div class="stat"><b>${PEOPLE.length}</b><span>${t.total}</span></div><div class="stat"><b>${on}</b><span>${t.active}</span></div><div class="stat warn"><b>${PEOPLE.length-on}</b><span>${t.off}</span></div><div class="stat"><b>${new Set(PEOPLE.map(p=>p.role)).size}</b><span>${t.roles}</span></div></div>`;
+  const t=L();
+  return `<span class="ucount">${svg('teams')}<b>${PEOPLE.length}</b>${t.usersN}</span>`;
 }
 function tools(){
   const t=L();
-  return `<div class="tools"><label class="search">${svg('search')}<input placeholder="${t.search}"></label>
+  return `<div class="tools">${stats()}<label class="search">${svg('search')}<input placeholder="${t.search}"></label>
     <select class="pick"><option>${t.allRoles}</option>${Object.keys(RN).map(r=>`<option>${RN[r][li()]}</option>`).join('')}</select>
     <select class="pick"><option>${t.allTeams}</option><option>Team 01</option><option>Team 02</option><option>Team 03</option></select>
     <select class="pick"><option>${t.allStatus}</option><option>${t.on}</option><option>${t.offS}</option></select></div>`;
@@ -528,13 +537,13 @@ function desk(){
   const t=L(), me=S.screen==='me';
   return `<div class="app desk" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">${sidebar(me?'':'users')}
     <div class="main mainwrap"><div class="bar"><div class="ttl"><h2>${me?t.meTitle:t.usersTitle}</h2><div class="crumb">${me?t.meCrumb:t.usersCrumb}</div></div><button class="chip" data-lang>${svg('globe')}${t.lang}</button></div>
-      <div class="content">${me?account():stats()+tools()+rows()}</div>
+      <div class="content">${me?account():tools()+rows()}</div>
       ${S.screen==='edit'?`<div class="dim" data-close></div><div class="drawer">${editor()}</div>`:''}
       ${S.toast?`<div class="toast">${t.saved}</div>`:''}</div></div>`;
 }
 function phone(){
   const t=L(), me=S.screen==='me';
-  const body = me ? account() : `${stats().replace('class="stats"','class="stats" style="grid-template-columns:1fr 1fr"')}<label class="search" style="margin-bottom:12px">${svg('search')}<input placeholder="${t.search}"></label>${PEOPLE.map((p,i)=>`<button class="pcard" data-edit="${i}"><span class="pp">${avatar(p,36)}<div><b>${p.n[li()]}</b><small>${p.e}</small></div></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${chip(p.role)}<span class="stp ${p.on?'on':'off'}">${p.on?t.on:t.offS}</span></span></button>`).join('')}`;
+  const body = me ? account() : `<div style="margin-bottom:10px">${stats()}</div><label class="search" style="margin-bottom:12px">${svg('search')}<input placeholder="${t.search}"></label>${PEOPLE.map((p,i)=>`<button class="pcard" data-edit="${i}"><span class="pp">${avatar(p,40)}<div><b>${p.n[li()]}</b><small>${p.e}</small><span class="pchips">${chip(p.role)}<span class="stp ${p.on?'on':'off'}">${p.on?t.on:t.offS}</span></span></div></span><span class="pgo">${svg('arrow')}</span></button>`).join('')}`;
   return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
     <div class="ptop"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><b>${t.app}</b><button class="lng" data-lang>${t.lang}</button><span data-screen="me" style="cursor:pointer">${avatar(PEOPLE[0],32)}</span></div>
       <div class="greet"><b>${me?t.meTitle:t.usersTitle}</b><span>${RN.admin[li()]}</span></div></div>

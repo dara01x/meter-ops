@@ -35,6 +35,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-04 · Don't add figure boxes nobody asked for
+- **What I did:** put four big figure boxes (all accounts, active, switched off, roles in use) above the users list.
+- **What Dara said:** "I DONT THINK WE NEED ALL OF THESE BOXES, A SMALL INDICATOR OF THE NUMBER OF USERS IS ENOUGH".
+- **Rule for next time:** on working pages, show only the figure people need, as small as possible (a count pill beside the search). Big figure cards belong on dashboards (phases 28-29), not on lists.
+- **How to check:** does this page open with a row of big number boxes? Remove them unless the page is a dashboard.
+
 ### 2026-12-04 · Every screen must be organized on a phone, not just fit
 - **What I did:** built the My account page for the computer (three detail boxes side by side) and let the phone squeeze the same layout; the email was cut and the boxes were cramped.
 - **What Dara said:** "THE MY ACCOUNT PAGE ON MOBILE IS NOT ORGANIZED OR RESPONSIVE".
