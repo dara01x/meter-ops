@@ -19,3 +19,19 @@ export function iraqHour(d = new Date()): number {
     return d.getHours();
   }
 }
+
+/** Today's date in Iraq as YYYY-MM-DD (plus a number of days). */
+export function iraqDay(addDays = 0, d = new Date()): string {
+  const s = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  if (!addDays) return s;
+  const x = new Date(`${s}T12:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + addDays);
+  return x.toISOString().slice(0, 10);
+}
+
+/** "Thursday 4/12" from YYYY-MM-DD (Western digits in both languages). */
+export function dayLabel(lang: Lang, ymd: string): string {
+  const x = new Date(`${ymd}T12:00:00Z`);
+  const wd = x.toLocaleDateString(lang === "ar" ? "ar-IQ-u-nu-latn" : "en-GB", { weekday: "long", timeZone: "UTC" });
+  return `${wd} ${x.getUTCDate()}/${x.getUTCMonth() + 1}`;
+}
