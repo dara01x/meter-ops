@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-5 done.
+- **Phase:** 1-5 and 9 done; 6-8 on hold.
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phase 9 artifact shown (https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV), waiting for Dara. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
+- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phase 9 done. Next: phase 10 (assign team and supervisor, daily board) artifact. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -42,6 +42,7 @@ meter-ops/
     main.tsx  App.tsx                 start, routes (/ → first page of the role, /:page)
     app/                              pages.ts (all pages + their phase), roles.ts (7 roles + menus, roleFromDb), hues.ts, session.tsx (signed-in person)
     pages/auth/                       SignInPage, Field
+    pages/tasks/                      TasksPage, TaskPanel, TaskBits (phase 9)
     pages/lists/                      ListsPage, EditItem (phase 5)
     pages/users/                      UsersPage, EditPerson, RoleChip, Toast (phase 4); pages/AccountPage.tsx
     components/ui/                    buttons, inputs, tables, dialogs: the shared look
@@ -79,7 +80,7 @@ Page-by-page access (a person with some pages only) is **not planned**; start wi
 
 ## 5. Data model (planned; finalize in Phase 1, then write down the real tables here)
 Live database changes are SQL files in `supabase/migrations/` (the four of the mini form are there already, team code replaced by a placeholder) and are applied through the Supabase connector; the file names must match `list_migrations`.
-Existing and live (mini form): `lookup_options` (since phase 5: `active`, `feeder_id`, `updated_at`; history `list_changes`; view `list_usage`), `profiles` (7 roles since phase 3; `email`, `active`, `avatar_path` since phase 4), `profile_changes` (account history), `password_resets` (write-only, never stores a row), storage bucket `avatars`, `lookup_options`, `installations`, storage bucket `installation-photos`. Role check for rules: `private.has_role(...)`.
+Tasks (phase 9): `tasks`, `task_transformers`, `task_events`, function `save_task`. Existing and live (mini form): `lookup_options` (since phase 5: `active`, `feeder_id`, `updated_at`; history `list_changes`; view `list_usage`), `profiles` (7 roles since phase 3; `email`, `active`, `avatar_path` since phase 4), `profile_changes` (account history), `password_resets` (write-only, never stores a row), storage bucket `avatars`, `lookup_options`, `installations`, storage bucket `installation-photos`. Role check for rules: `private.has_role(...)`.
 Planned for the full app:
 - **Network:** `substations`, `feeders`, `transformers`, `service_points` (house / consumer account with location).
 - **Work:** `teams`, `tasks` (date, team, supervisor, area, feeder, transformers, task type, target, priority, status), `installations` (extended: links to task, transformer, service point, meter).
@@ -120,7 +121,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 ### Block B · Planning and field app (milestone 21 Dec)
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
-| 9 | Planner: create a task | Form and list: date, area, feeder, transformers, task type, target, priority | artifact shown | https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV (v1, 2026-12-04; copy in `docs/artifacts/phase-09-tasks.html`). Plan: Tasks page (week / today / tomorrow, search, a card per task), New task in three parts (when · where · what), feeder and transformers from Lists until the network data arrives, one task type (smart meter installation), priority normal/high/urgent, number T-0001…, edit and cancel with reason, history |
+| 9 | Planner: create a task | Form and list: date, area, feeder, transformers, task type, target, priority | done (2026-12-05) | https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV (v1, 2026-12-04; copy in `docs/artifacts/phase-09-tasks.html`). Plan: Tasks page (week / today / tomorrow, search, a card per task), New task in three parts (when · where · what), feeder and transformers from Lists until the network data arrives, one task type (smart meter installation), priority normal/high/urgent, number T-0001…, edit and cancel with reason, history |
 | 10 | Planner: assign and daily board | Assign team and supervisor; daily board with task statuses | planned | |
 | 11 | Field: install and today's tasks | Phone install (PWA), sign in, list of today's tasks | planned | |
 | 12 | Field: task detail | Task with map and house list | planned | |
@@ -166,6 +167,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-05 · **Phase 9 built** (approved v1): migration `tasks` (tested in a rolled-back transaction, pushed after Dara's yes), Tasks page and task panel. 13 rule checks and the screens tested live with temporary accounts; all deleted, code counter reset.
 - 2026-12-04 · **Phase 5 built** (approved v2): migration `lists` (pushed with Dara's go-ahead), Lists page with team cards / tables / grouped phone lists, edit panel and sheet, header + action, plural counts. Rules tested live with temporary accounts and items, all deleted afterwards.
 - 2026-12-04 · **Phase 4 built** (approved v6): migration `users_and_account` (applied by the GitHub link), Users page + edit panel/sheet, My account with photo and password. Tested on the live database with two temporary accounts (22 checks: admin edits, self-edit refused, non-admin refused, new password, switch off/on, photos, history), deleted afterwards. Found: `banned_until = infinity` breaks the sign-in service's message; fix migration `20261204130000_switch_off_date` written; Dara approved pushing it.
 - 2026-12-04 · Phase 4 artifact v6 + live app: Dara — "REMOVE THE YELLOWISH GRADIENT FROM THE END OF HERE" (the sidebar's foot): the gold glow behind the person card removed in the artifact and in `Sidebar.tsx`.

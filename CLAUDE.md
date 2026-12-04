@@ -107,8 +107,8 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-04: **Phases 1-5 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks, the administrator's Users page, My account with profile photo). Dara is administrator. 6 accounts (Dara + 5 who signed up; a second "Dara Mustafa SALEEM" supervisor account appeared at 12:19 on 4 Dec, not made by the tests).
-- Fix migration `20261204130000_switch_off_date` (approved by Dara): a switched-off person is now told so at sign-in. **Phase 5 (Lists) built** (https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH approved). Phase 6 (network data, v2: we load it ourselves) **on hold**, with 7 and 8, until the company sends its data (Dara asked them, 4 Dec). **Phase 9 (planner: create a task) artifact shown**: https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV, waiting for Dara.
+- 2026-12-04: **Phases 1-5 and 9 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks, the administrator's Users page, My account with profile photo). Dara is administrator. 6 accounts (Dara + 5 who signed up; a second "Dara Mustafa SALEEM" supervisor account appeared at 12:19 on 4 Dec, not made by the tests).
+- Fix migration `20261204130000_switch_off_date` (approved by Dara): a switched-off person is now told so at sign-in. **Phase 5 (Lists) built** (https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH approved). Phase 6 (network data, v2: we load it ourselves) **on hold**, with 7 and 8, until the company sends its data (Dara asked them, 4 Dec). **Phase 9 (planner: create a task) built** (https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV approved). Next: phase 10 (assign team and supervisor, daily board) artifact.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -126,6 +126,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+- 2026-12-05: Phase 9 approved and built: one task type (smart meter installation), feeder/transformers from Lists until the network data arrives, tasks never deleted (cancel with reason), numbers T-0001….
 - 2026-12-04: Phase 5 approved (v2 phone design; the slim header of v3 dropped — Dara: "ignore that last edit") and built: lists stay in `lookup_options` (the mini form reads it), hidden instead of deleted when used.
 - 2026-12-04: Phase 4 approved and built: admin edits others (role, team, on/off, new password, removes photo), never their own role/team/status; history of every change; profile photos for everyone.
 - 2026-12-04: Phase 3 approved: 7 roles in the database (mini form's names kept), `private.has_role` for table rules, Dara made administrator.
@@ -197,6 +198,15 @@ Keep it plain and short. Never add prices, passwords, keys, the team code or per
 - **App**: `src/data/lists.ts`, `src/i18n/plural.ts` (`countText`: "شخصان", "3 أشخاص", "11 شخصاً"), `src/pages/lists/ListsPage.tsx` + `EditItem.tsx`. Computer: tabs with counts + New, search with `shown of all`, team cards, feeder/transformer table, feeder chips for transformers, side panel. Phone: segmented tabs, grouped lists under small titles (hidden in their own group, transformers grouped by feeder), the **+ in the phone header** (`useHeaderAction`, `src/components/layout/HeaderAction.tsx` — any page can put one action there), grey sheet with a white card per part.
 - Tested live with temporary accounts and items (20 rule checks, both directions, and the screens on computer and phone); all deleted afterwards.
 - Team pickers (sign-up, Edit a person) show shown teams only (a person's current hidden team still shows in their own picker).
+
+## Tasks (phase 9, built 2026-12-05)
+- **Database** (migration `20261205090000_tasks`): `tasks` (code `T-0001` from `private.task_code_seq`, `task_date`, `area`, `feeder_id` → a feeder in `lookup_options`, `task_type` = `install` only, `target` 1-5000, `priority` normal/high/urgent, `notes` ≤ 500, `status` waiting/cancelled — phase 10 adds more, `cancel_reason`, `created_by`), `task_transformers` (task ↔ transformer), `task_events` (create, edit per field, add/remove transformer, cancel; who, when).
+  - **Who**: planner and administrator create, edit and cancel; manager, office reviewer and control room read; supervisors see nothing yet (phase 10 gives them their own). No task is deleted (no delete grant).
+  - `private.task_before_change`: trims, checks the feeder is a feeder, sets the code / creator / status on insert, refuses any change to a cancelled task, needs a reason to cancel. `private.task_log` and `private.task_transformer_change` write the history (transformers added while the task is being created are not logged).
+  - **`public.save_task(...)`** (security invoker — runs with the caller's own rules) creates or changes a task and its transformers in one step and returns the code.
+  - Known gap: deleting a task by hand (SQL) trips the transformer trigger; clean up with `set local session_replication_role = replica` inside a transaction. Fix it in the next migration.
+- **App**: `src/data/tasks.ts`, `src/pages/tasks/TasksPage.tsx` (This week / Today / Tomorrow, search, a card per task on a computer, grouped rows on a phone, totals of meters per day), `TaskPanel.tsx` (new · details · edit · cancel with reason · history; side panel on a computer, full screen on a phone), `TaskBits.tsx` (priority and status pills). `iraqDay` / `dayLabel` in `src/lib/dates.ts`. The + in the phone header opens New task.
+- Tested live with a temporary planner and supervisor (13 rule checks and the screens on computer and phone); all deleted, the number counter reset to T-0001.
 
 ## Commands
 - `npm install` · `npm run dev` (local) · `npm run build` (typecheck + build to `dist/`) · `npm run typecheck` · `npm test` (vitest).
