@@ -72,7 +72,7 @@ Dark navy for the sidebar/header and the sign-in panel (logo `logo-mark-light.sv
 
 ## What already exists (the mini field form)
 A temporary plain-JavaScript page so supervisors can enter data while this app is built. **Its tables are live and used.**
-- `profiles` (id, full_name, role in supervisor/office/admin, team), `lookup_options` (teams, feeders, transformers),
+- `profiles` (id, full_name, role, team) — since phase 3 the role is one of `supervisor`, `office` (= office reviewer), `admin`, `planner`, `control`, `engineer`, `manager`; `lookup_options` (teams, feeders, transformers),
   `installations` (one row per installed meter: task, team, account, area, feeder, transformer, meter type, old/new serial and
   reading, GPS, three photo paths, notes, status pending/approved/returned, review note, who/when).
 - A unique index refuses a duplicate new-meter serial (case/space-blind). Photos go to `<user id>/<client id>/old|new|final.jpg`,
@@ -107,7 +107,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-01: **Phases 1 and 2 done**: live at https://meter-ops-alpha.vercel.app with the modern design, sign-in, new accounts with the team code, sign-out. **Phase 3 (roles and home screens) artifact shown** (https://claude.ai/artifact/JFeSxdpYMGnUg3knsYJ7oh) with its database change; waiting for Dara's approval.
+- 2026-12-04: **Phases 1-3 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks). Dara is administrator. 5 accounts (Dara + 4 supervisors who signed up). Next: **phase 4 (admin: users)** artifact.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -122,6 +122,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+- 2026-12-04: Phase 3 approved: 7 roles in the database (mini form's names kept), `private.has_role` for table rules, Dara made administrator.
 - 2026-12-01: One Supabase project only (no test project; free plan limit). Migrations auto-applied from GitHub to it, so migration files are pushed only after Dara approves; changes stay additive until phase 17.
 - 2026-12-01: Phases are small slices (one feature, screen to database), each shown as an artifact (screens + workflow + data box, Arabic first, link with comments) and approved by Dara before building; contract order.
 - 2026-12-01: Design made modern like Gulsher and Arabic font changed to **Rudaw** (Dara: "looks old and not modern… i dont like the arabic font"); approved ("i love it") and applied to the app the same day.
@@ -160,6 +161,13 @@ Keep it plain and short. Never add prices, passwords, keys, the team code or per
 - **`src/pages/auth/`**: `SignInPage` (one form for every size, its classes change at md: navy brand panel + white form on a computer; navy top + white sheet with one rounded corner on a phone), tabs *Sign in / New account*, show/hide password, errors in a red box with the wrong fields outlined, a spinner while waiting. `Field` = labelled rounded box (soft grey on a phone, bordered on a computer); the box shows focus, the input draws no outline.
 - Sign out: the button beside the person at the foot of the sidebar; on a phone under **More** (every role's phone bar now has More, because sign-out lives there).
 - No database change in this phase. No email password reset yet (no email sender): "Ask the system administrator".
+
+## Roles and home screens (phase 3, built 2026-12-04)
+- **Database** (migration `20261204100000_seven_roles`, applied by the GitHub link): `profiles.role` accepts the 7 roles; the mini form's 3 stay (`office` is the office reviewer). **`private.has_role(variadic roles text[])`** (security definer, executable by `authenticated` only) is the tool for every new table's rules: `using ((select private.has_role('planner','admin')))`.
+- **App**: `roleFromDb` maps all 7 (`office` → reviewer; anything else → no access). `src/app/roles.ts` holds each role's menu, its **steps** of the meter's journey and its **part** (one sentence, Arabic + English), plus `JOURNEY` (6 steps and their owner role) and `rolesWithPage`.
+- **Home** (`HomePage` + `src/pages/RoleIntro.tsx`): welcome band, `Journey` (6 steps, the role's steps in gold; computer only), `YourPart`, then the sections. Roles whose first page is not *home* (supervisor: today's tasks; manager: dashboards) get the band, journey and part above that page.
+- **Lock**: an address that belongs to another role shows `LockedPage` (who the page is for, *Back to home*); an unknown address goes to the role's first page. The data itself is locked by each table's rules (from phase 4 on, with `has_role`).
+- Roles are changed by hand until phase 4 (`update public.profiles set role = '…' where id = …`). Dara's account is `admin` (approved 2026-12-04).
 
 ## Commands
 - `npm install` · `npm run dev` (local) · `npm run build` (typecheck + build to `dist/`) · `npm run typecheck` · `npm test` (vitest).

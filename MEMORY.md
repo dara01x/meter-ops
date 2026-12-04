@@ -32,6 +32,8 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Checking a pushed migration:** the connector's `list_migrations` lagged several minutes behind; `select version, name from supabase_migrations.schema_migrations` showed it at once. Check the change itself too (constraint, function). Test a migration first inside `begin; … rollback;` with `execute_sql`.
+- **Data changes are not migrations:** one-off updates (e.g. giving Dara the admin role) are run with `execute_sql` and logged in `PLAN.md`, not written as migration files (a file would hard-code an id and run again on a new database).
 - **Class name clashes in artifacts:** a new `.me` step card picked up the sidebar's `.me{display:flex}` and broke. Give new parts their own names, and check every new block in the screenshot.
 - **Supabase Auth callback:** don't call Supabase inside `onAuthStateChange`'s callback (it can lock up); defer with `setTimeout(…, 0)` (done in `session.tsx`).
 - **Testing sign-in on the live database:** make a temporary account through the app's own *New account* (needs the team code), use an address starting with `tmp-`, and delete it afterwards with `delete from auth.users where email = …` (its `profiles` row goes with it). Check `test_users_left = 0`.
