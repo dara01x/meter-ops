@@ -290,6 +290,7 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .cam{position:absolute;inset-block-end:-2px;inset-inline-end:-2px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;border:2px solid #fff;display:grid;place-items:center;cursor:pointer}
 .cam svg{width:14px;height:14px}
 .photoacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.app .btn svg{width:17px;height:17px;flex:none}
 .app .btn.sm{padding:7px 12px;font-size:12.5px;border-radius:10px}
 .app .btn.sm svg{width:15px;height:15px}
 .phint{font-size:12px;color:var(--muted);margin-top:6px}
@@ -304,6 +305,42 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .acct.m .facts{grid-template-columns:1fr;gap:8px}
 .acct.m .facts .frow:first-child{grid-column:auto}
 .acct.m .inp{background:var(--app-bg);border-color:transparent}
+
+/* edit a person: shared */
+.dhead .dname{min-width:0;flex:1}
+.dhead .dname b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhead .dname small{display:block;font-size:12.5px;color:var(--muted);direction:ltr;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[dir=rtl] .dhead .dname small{text-align:right}
+.dhead .dname .dsub{display:none}
+.dhead .avimg{width:48px;height:48px}
+.dhead .x{flex:none}
+.ropt span:first-of-type{flex:1}
+.ropt .tick{display:none;color:var(--navy)}
+.ropt .tick svg{width:16px;height:16px}
+.ropt[aria-pressed=true] .tick{display:grid}
+.ropt:disabled{opacity:.55;cursor:not-allowed}
+.pw .inp{flex:1}
+/* edit a person: phone sheet */
+.psheet{display:flex;flex-direction:column;max-height:92%;padding:0}
+.psheet .handle{flex:none}
+.psheet .dhead{flex-direction:column;text-align:center;gap:8px;padding:4px 16px 14px;position:relative}
+.psheet .dhead .av,.psheet .dhead .avimg{width:64px;height:64px;font-size:24px}
+.psheet .dhead .dname{flex:none;width:100%}
+.psheet .dhead .dname small{text-align:center!important}
+.psheet .dhead .dname .dsub{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--gold-700);background:var(--gold-50);border:1px solid #ecd3a5;border-radius:999px;padding:2px 10px}
+.psheet .dhead .x{position:absolute;inset-block-start:0;inset-inline-end:14px}
+.psheet .dbody{flex:1;overflow:auto;padding:14px 16px;gap:18px}
+.psheet .roles{grid-template-columns:1fr;gap:6px}
+.psheet .ropt{padding:12px;font-size:14.5px;border-radius:14px}
+.psheet .selbox{background:var(--app-bg);border-color:transparent;padding:12px}
+.psheet .pw{flex-direction:column}
+.psheet .pw .inp{background:var(--app-bg);border-color:transparent}
+.psheet .pw .btn{justify-content:center;padding:12px}
+.psheet .toggle{border-radius:16px}
+.psheet .hist{border:0;padding:0;gap:8px}
+.psheet .hist div{background:var(--app-bg);border-radius:12px;padding:10px 12px}
+.psheet .dfoot{flex:none;padding:12px 16px 16px;background:var(--paper);box-shadow:0 -8px 18px -14px rgba(3,20,42,.4)}
+.psheet .dfoot .btn{padding:13px}
 /* phone list */
 .pcard{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);width:100%;text-align:start;cursor:pointer}
 .pcard .pp{flex:1}
@@ -364,6 +401,7 @@ Object.assign(IC,{
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
@@ -463,13 +501,13 @@ function rows(){
 }
 function editor(){
   const t=L(), p=PEOPLE[S.sel], self=p.me;
-  return `<div class="dhead"><span class="av">${p.n[li()].charAt(0)}</span><div><b>${t.editTitle}: ${p.n[li()]}</b><small>${p.e}</small></div><button class="x" data-close aria-label="${t.cancel}">${svg('x')}</button></div>
+  return `<div class="dhead">${avatar(p,48)}<div class="dname"><b>${p.n[li()]}</b><small>${p.e}</small><span class="dsub">${t.editTitle}</span></div><button class="x" data-close aria-label="${t.cancel}">${svg('x')}</button></div>
   <div class="dbody">
     ${self?`<div class="warnbox">${t.selfWarn}</div>`:''}
-    <div class="blk"><h4>${t.role}</h4><div class="roles">${Object.keys(RN).map(r=>`<button class="ropt" data-role="${r}" aria-pressed="${S.editRole===r}" ${self?'disabled':''}><i style="background:${RC[r][0]}"></i>${RN[r][li()]}</button>`).join('')}</div></div>
+    <div class="blk"><h4>${t.role}</h4><div class="roles">${Object.keys(RN).map(r=>`<button class="ropt" data-role="${r}" aria-pressed="${S.editRole===r}" ${self?'disabled':''}><i style="background:${RC[r][0]}"></i><span>${RN[r][li()]}</span><span class="tick">${svg('check')}</span></button>`).join('')}</div></div>
     <div class="blk"><h4>${t.team}</h4><select class="selbox"><option>${t.noTeam}</option><option ${p.team==='Team 01'?'selected':''}>Team 01</option><option ${p.team==='Team 02'?'selected':''}>Team 02</option><option ${p.team==='Team 03'?'selected':''}>Team 03</option></select></div>
     <div class="toggle"><div><b>${t.activeT}</b><span>${S.editOn?t.activeOn:t.activeOff}</span></div><button class="sw" role="switch" data-sw aria-checked="${S.editOn}" ${self?'disabled':''}></button></div>
-    <div class="blk"><h4>${t.pwT}</h4><div class="pw"><input type="password" placeholder="••••••••"><button class="btn ghost">${svg('key')}${t.setPw}</button></div><div class="note2">${t.pwHint}</div></div>
+    <div class="blk"><h4>${t.pwT}</h4><div class="pw"><div class="inp">${svg('lock')}<input type="password" placeholder="••••••••"></div><button class="btn ghost">${svg('key')}${t.setPw}</button></div><div class="note2">${t.pwHint}</div></div>
     <div class="blk"><h4>${t.hist}</h4><div class="hist"><div><b>${t.h1}</b><span>${t.h1b}</span></div><div><b>${t.h2}</b><span>${t.h2b}</span></div></div></div>
   </div>
   <div class="dfoot"><button class="btn" data-save>${t.save}</button><button class="btn ghost" data-close>${t.cancel}</button></div>`;

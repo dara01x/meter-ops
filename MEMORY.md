@@ -32,6 +32,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Icons inside buttons need a size:** an SVG with no width grows to fill its box; in a full-width phone button it became a huge circle. Every button style sets `svg{width;height;flex:none}`.
 - **Checking a pushed migration:** the connector's `list_migrations` lagged several minutes behind; `select version, name from supabase_migrations.schema_migrations` showed it at once. Check the change itself too (constraint, function). Test a migration first inside `begin; … rollback;` with `execute_sql`.
 - **Data changes are not migrations:** one-off updates (e.g. giving Dara the admin role) are run with `execute_sql` and logged in `PLAN.md`, not written as migration files (a file would hard-code an id and run again on a new database).
 - **Class name clashes in artifacts:** a new `.me` step card picked up the sidebar's `.me{display:flex}` and broke. Give new parts their own names, and check every new block in the screenshot.
