@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-4 done (with the fix migration `20261204130000_switch_off_date`, approved by Dara).
+- **Phase:** 1-5 done.
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** phase 5 artifact shown (https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH), waiting for Dara. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
+- **Next:** phase 6 (network data: tables and import) artifact; needs the client's network data. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -42,6 +42,7 @@ meter-ops/
     main.tsx  App.tsx                 start, routes (/ → first page of the role, /:page)
     app/                              pages.ts (all pages + their phase), roles.ts (7 roles + menus, roleFromDb), hues.ts, session.tsx (signed-in person)
     pages/auth/                       SignInPage, Field
+    pages/lists/                      ListsPage, EditItem (phase 5)
     pages/users/                      UsersPage, EditPerson, RoleChip, Toast (phase 4); pages/AccountPage.tsx
     components/ui/                    buttons, inputs, tables, dialogs: the shared look
     components/layout/                AppShell, Sidebar, TopBar, PhoneHeader, BottomTabs, PreviewBar (phase 1 only)
@@ -78,7 +79,7 @@ Page-by-page access (a person with some pages only) is **not planned**; start wi
 
 ## 5. Data model (planned; finalize in Phase 1, then write down the real tables here)
 Live database changes are SQL files in `supabase/migrations/` (the four of the mini form are there already, team code replaced by a placeholder) and are applied through the Supabase connector; the file names must match `list_migrations`.
-Existing and live (mini form): `profiles` (7 roles since phase 3; `email`, `active`, `avatar_path` since phase 4), `profile_changes` (account history), `password_resets` (write-only, never stores a row), storage bucket `avatars`, `lookup_options`, `installations`, storage bucket `installation-photos`. Role check for rules: `private.has_role(...)`.
+Existing and live (mini form): `lookup_options` (since phase 5: `active`, `feeder_id`, `updated_at`; history `list_changes`; view `list_usage`), `profiles` (7 roles since phase 3; `email`, `active`, `avatar_path` since phase 4), `profile_changes` (account history), `password_resets` (write-only, never stores a row), storage bucket `avatars`, `lookup_options`, `installations`, storage bucket `installation-photos`. Role check for rules: `private.has_role(...)`.
 Planned for the full app:
 - **Network:** `substations`, `feeders`, `transformers`, `service_points` (house / consumer account with location).
 - **Work:** `teams`, `tasks` (date, team, supervisor, area, feeder, transformers, task type, target, priority, status), `installations` (extended: links to task, transformer, service point, meter).
@@ -111,7 +112,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | **done** (approved 2026-12-01) | https://claude.ai/artifact/Jt9pPdwwwa882gGFRF3jLS (v2, 2026-12-01; copy in `docs/artifacts/phase-02-signin.html`; edits: field focus fits the rounded box; team list readable in dark mode). Choices: email + password, «Sign in / New account» tabs, team code for new accounts, no email reset (admin changes it), old roles shown as field supervisor / office reviewer / administrator until phase 3 |
 | 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | **done** (approved 2026-12-04) | https://claude.ai/artifact/JFeSxdpYMGnUg3knsYJ7oh (v1, 2026-12-02; copy in `docs/artifacts/phase-03-roles.html`). Includes the database change (7 roles allowed, `private.has_role`, Dara → admin) for approval |
 | 4 | Admin: users | List users, change role and team, switch someone off | done (2026-12-04) | https://claude.ai/artifact/8NB8pUiHqLv557XCopJQof (v6, 2026-12-04; copy in `docs/artifacts/phase-04-users.html`; edits: My account rebuilt for phones, profile photo, Edit a person rebuilt for phones, figure boxes replaced by one small users count, no last sign-in column, no gold glow at the foot of the sidebar). Also: admin sets a new password, history of changes, *My account* page for everyone (profile photo, change own password) |
-| 5 | Admin: lists | Teams, feeders and transformers lists the office can edit | artifact shown | https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH (v3, 2026-12-04; copy in `docs/artifacts/phase-05-lists.html`; edits: phone design reorganized — grouped lists with section titles, compact tabs, + in the header, sheet in cards; phone header made one slim row — Dara: "this element is taking too much space from the phone's screen"). Plan: tabs Teams · Feeders · Transformers; add, rename, hide/show, delete only if never used; transformer linked to its feeder; history; same `lookup_options` table (adds shown/hidden, feeder, updated time) + a history table; renaming a team moves its members |
+| 5 | Admin: lists | Teams, feeders and transformers lists the office can edit | done (2026-12-04) | https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH (approved v2 design, 2026-12-04; copy in `docs/artifacts/phase-05-lists.html`; edits: phone design reorganized — grouped lists with section titles, compact tabs, + in the header, sheet in cards; a slim phone header (v3) was tried and dropped — Dara: "ignore that last edit"). Plan: tabs Teams · Feeders · Transformers; add, rename, hide/show, delete only if never used; transformer linked to its feeder; history; same `lookup_options` table (adds shown/hidden, feeder, updated time) + a history table; renaming a team moves its members |
 | 6 | Network data: tables and import | Substations, feeders, transformers, houses (service points) tables; import the client's Excel/Google Earth data with a check report | planned | |
 | 7 | Network browse | Browse and search the network (substation to feeder to transformer to houses) | planned | |
 | 8 | Base map | Map showing the network points, zoom and tap for details | planned | |
@@ -165,6 +166,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-04 · **Phase 5 built** (approved v2): migration `lists` (pushed with Dara's go-ahead), Lists page with team cards / tables / grouped phone lists, edit panel and sheet, header + action, plural counts. Rules tested live with temporary accounts and items, all deleted afterwards.
 - 2026-12-04 · **Phase 4 built** (approved v6): migration `users_and_account` (applied by the GitHub link), Users page + edit panel/sheet, My account with photo and password. Tested on the live database with two temporary accounts (22 checks: admin edits, self-edit refused, non-admin refused, new password, switch off/on, photos, history), deleted afterwards. Found: `banned_until = infinity` breaks the sign-in service's message; fix migration `20261204130000_switch_off_date` written; Dara approved pushing it.
 - 2026-12-04 · Phase 4 artifact v6 + live app: Dara — "REMOVE THE YELLOWISH GRADIENT FROM THE END OF HERE" (the sidebar's foot): the gold glow behind the person card removed in the artifact and in `Sidebar.tsx`.
 - 2026-12-04 · Phase 4 artifact v5: Dara — "NO NEED FOR THE LAST SIGNED IN COLUMN REMOVE IT": column removed from the list and the last sign-in copy dropped from the database plan.

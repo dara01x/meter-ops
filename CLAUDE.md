@@ -107,8 +107,8 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-04: **Phases 1-4 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks, the administrator's Users page, My account with profile photo). Dara is administrator. 5 accounts (Dara + 4 supervisors who signed up).
-- Fix migration `20261204130000_switch_off_date` (approved by Dara): a switched-off person is now told so at sign-in. **Phase 5 (Admin: lists) artifact shown**: https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH, waiting for Dara.
+- 2026-12-04: **Phases 1-5 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks, the administrator's Users page, My account with profile photo). Dara is administrator. 6 accounts (Dara + 5 who signed up; a second "Dara Mustafa SALEEM" supervisor account appeared at 12:19 on 4 Dec, not made by the tests).
+- Fix migration `20261204130000_switch_off_date` (approved by Dara): a switched-off person is now told so at sign-in. **Phase 5 (Lists) built** (https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH approved). Next: phase 6 (network data) artifact — needs the client's network data.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -124,6 +124,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+- 2026-12-04: Phase 5 approved (v2 phone design; the slim header of v3 dropped — Dara: "ignore that last edit") and built: lists stay in `lookup_options` (the mini form reads it), hidden instead of deleted when used.
 - 2026-12-04: Phase 4 approved and built: admin edits others (role, team, on/off, new password, removes photo), never their own role/team/status; history of every change; profile photos for everyone.
 - 2026-12-04: Phase 3 approved: 7 roles in the database (mini form's names kept), `private.has_role` for table rules, Dara made administrator.
 - 2026-12-01: One Supabase project only (no test project; free plan limit). Migrations auto-applied from GitHub to it, so migration files are pushed only after Dara approves; changes stay additive until phase 17.
@@ -183,6 +184,17 @@ Keep it plain and short. Never add prices, passwords, keys, the team code or per
 - **Screens**: `/users` (`src/pages/users/UsersPage.tsx`, administrator): search (Arabic letters folded) with a small `shown / all users` pill, filters role · team · status; a table on a computer, a card per person on a phone; each opens `EditPerson` (a side panel on a computer, a tall sheet on a phone): 7 roles with a tick, team, *Account active* switch, new password + Set, remove photo, history, Save/Cancel pinned. Your own row: role, team and switch locked with a note. `/profile` (`src/pages/AccountPage.tsx`, every role, reached from the person card in the sidebar or the avatar in the phone header): photo (camera button, add/change/remove), email · team · joined (changed by the administrator), change own password (twice, 8+).
 - Sign-in: a switched-off account is told so (`errSwitchedOff`; `banned_until` is 2999-12-31, never `infinity` — migration `20261204130000_switch_off_date`).
 - Tested on the live database with two temporary accounts (every rule above, both directions); deleted afterwards (5 real accounts, no history rows, no photos left).
+
+## Lists (phase 5, built 2026-12-04)
+- **Database** (migration `20261204140000_lists`): `lookup_options` gained `active` (shown/hidden), `feeder_id` (a transformer's feeder; only transformers, must point at a feeder) and `updated_at`; a name is unique in its list ignoring spaces and capitals; names are trimmed, 1-80 characters.
+  - **Who**: everyone signed in reads the shown items (the administrator also the hidden); the sign-up page (anon) sees shown teams only; the administrator adds, renames, hides/shows and deletes; office reviewers can still add/delete from the temporary form.
+  - **Rename a team** → `private.lookup_before_change` moves its members (`profiles.team`); the guard on profiles lets this one change through (setting `app.team_rename`). Installations keep the text they were saved with.
+  - **Delete** only when never used (`private.lookup_before_delete`: a team with people or installations, a feeder with transformers or installations, a transformer with installations → "in use. Hide it instead").
+  - **History** `list_changes` (add, rename, hide, show, feeder, delete; who, when), written by `private.lookup_log`, read by the administrator. **Usage** view `list_usage` (security invoker): people, installations, transformers per item.
+  - New accounts can only join a shown team.
+- **App**: `src/data/lists.ts`, `src/i18n/plural.ts` (`countText`: "شخصان", "3 أشخاص", "11 شخصاً"), `src/pages/lists/ListsPage.tsx` + `EditItem.tsx`. Computer: tabs with counts + New, search with `shown of all`, team cards, feeder/transformer table, feeder chips for transformers, side panel. Phone: segmented tabs, grouped lists under small titles (hidden in their own group, transformers grouped by feeder), the **+ in the phone header** (`useHeaderAction`, `src/components/layout/HeaderAction.tsx` — any page can put one action there), grey sheet with a white card per part.
+- Tested live with temporary accounts and items (20 rule checks, both directions, and the screens on computer and phone); all deleted afterwards.
+- Team pickers (sign-up, Edit a person) show shown teams only (a person's current hidden team still shows in their own picker).
 
 ## Commands
 - `npm install` · `npm run dev` (local) · `npm run build` (typecheck + build to `dist/`) · `npm run typecheck` · `npm test` (vitest).
