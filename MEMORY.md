@@ -24,6 +24,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Mini form went live with sign-up locked by a team code (stored in the database, not in code). Supabase "Confirm email" is off.
 
 ## Mistakes and fixes
+- 2026-12-04 · Removing a CSS rule with a regex also matched a longer selector (`[dir=rtl] .side::after`) and left `[dir=rtl] ` stuck to the next rule, so `.brand` styling applied only in Arabic. After any regex edit of CSS, grep for a dangling selector prefix and screenshot both languages.
 - 2026-12-01 · My first sign-in page drew two copies of the form (one for computer, one for phone): duplicate ids, and a password manager sees two email boxes. Found by the end-to-end test. **Build one form whose classes change at `md`** (Gulsher does the same).
 - 2026-12-01 · I copied the client website's flat, sharp style too literally and the result looked old. Take the client's colours and logo, but the *layout style* from Dara's own modern projects (`gulsher-hr`), unless Dara says otherwise.
 - 2026-11-30 · Test accounts, records and photos are easy to leave behind. Always delete them after a test and check the counts are zero (`installations`, `storage.objects`, `auth.users`, `pg_policies like 'tmp%'`).

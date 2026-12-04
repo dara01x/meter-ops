@@ -11,7 +11,6 @@ export function Sidebar({ menu, userName, roleName, onSignOut }: { menu: PageKey
   const text = usePageText();
   return (
     <aside className="relative flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden bg-gradient-to-b from-navy-800 via-navy to-navy-900 px-3 py-4 text-white">
-      <span aria-hidden className="pointer-events-none absolute -bottom-16 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgba(212,152,54,.16),transparent)] [inset-inline-end:-60px]" />
       <div className="flex items-center gap-3 px-1.5 pb-3.5 pt-1">
         <span className="grid h-11 w-11 flex-none place-items-center rounded-ctl border border-white/10 bg-white/[.07]">
           <img src="/brand/logo-mark-light.svg" alt="" className="h-auto w-7" />
