@@ -114,6 +114,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Instructions from Dara
 *(Dara gives these before a phase. Copy them here word for word, with the date, then follow them. Newest first.)*
+- 2026-12-04 · "i have to accept each atabse edit now, whih i dont want, i gave you the full access during development on the database no need for me to accets the edit or sibmits" → `.claude/settings.json` allows every Supabase tool without asking. Data changes and checks may run without asking him; **migration files still need his approval before a push** (they change the live database through GitHub). Before handover, remove this rule.
 - 2026-12-01 · **Few questions: build the phase's artifact with the best choices and let Dara comment on it.** Ask first only when it is very important (full words in `PLAN.md` section 7).
 - 2026-12-01 · **Phases are small slices, each approved by an artifact before building** (full words in `PLAN.md` section 7). Never build a phase before Dara approves its artifact.
 
