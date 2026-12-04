@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-4 done. A small fix migration for phase 4 waits for Dara (`20261204130000_switch_off_date.sql`).
+- **Phase:** 1-4 done (with the fix migration `20261204130000_switch_off_date`, approved by Dara).
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** push the fix migration once Dara approves; then the phase 5 (Admin: lists) artifact. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
+- **Next:** the phase 5 (Admin: lists) artifact. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -165,7 +165,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
-- 2026-12-04 · **Phase 4 built** (approved v6): migration `users_and_account` (applied by the GitHub link), Users page + edit panel/sheet, My account with photo and password. Tested on the live database with two temporary accounts (22 checks: admin edits, self-edit refused, non-admin refused, new password, switch off/on, photos, history), deleted afterwards. Found: `banned_until = infinity` breaks the sign-in service's message; fix migration `20261204130000_switch_off_date` written, waiting for Dara.
+- 2026-12-04 · **Phase 4 built** (approved v6): migration `users_and_account` (applied by the GitHub link), Users page + edit panel/sheet, My account with photo and password. Tested on the live database with two temporary accounts (22 checks: admin edits, self-edit refused, non-admin refused, new password, switch off/on, photos, history), deleted afterwards. Found: `banned_until = infinity` breaks the sign-in service's message; fix migration `20261204130000_switch_off_date` written; Dara approved pushing it.
 - 2026-12-04 · Phase 4 artifact v6 + live app: Dara — "REMOVE THE YELLOWISH GRADIENT FROM THE END OF HERE" (the sidebar's foot): the gold glow behind the person card removed in the artifact and in `Sidebar.tsx`.
 - 2026-12-04 · Phase 4 artifact v5: Dara — "NO NEED FOR THE LAST SIGNED IN COLUMN REMOVE IT": column removed from the list and the last sign-in copy dropped from the database plan.
 - 2026-12-04 · Phase 4 artifact v4: Dara — "I DONT THINK WE NEED ALL OF THESE BOXES, A SMALL INDICATOR OF THE NUMBER OF USERS IS ENOUGH": the four figure boxes became one "5 users" pill in the search row; phone cards show role and status under the email (email in full).

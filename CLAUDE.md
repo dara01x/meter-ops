@@ -108,7 +108,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
 - 2026-12-04: **Phases 1-4 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks, the administrator's Users page, My account with profile photo). Dara is administrator. 5 accounts (Dara + 4 supervisors who signed up).
-- **Waiting for Dara**: a one-line fix migration `20261204130000_switch_off_date.sql` (written, not pushed): switching someone off works, but they see a vague error instead of "account switched off". Next: phase 5 (Admin: lists) artifact.
+- Fix migration `20261204130000_switch_off_date` (approved by Dara): a switched-off person is now told so at sign-in. Next: phase 5 (Admin: lists) artifact.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -180,7 +180,7 @@ Keep it plain and short. Never add prices, passwords, keys, the team code or per
   - **Photos**: private bucket `avatars` (2 MB, jpeg/png/webp), `<user id>/photo-<time>.jpg`; signed-in people can view, each person uploads/changes only their own folder, the administrator can delete any.
 - **App**: `src/data/users.ts` (list, update, set password, history, signed photo links, set/remove photo, teams), `src/lib/images.ts` (`squarePhoto`: centre-crop 256 px JPEG). `Person` carries `avatarUrl`; `useSession().refresh()` re-reads it after a change.
 - **Screens**: `/users` (`src/pages/users/UsersPage.tsx`, administrator): search (Arabic letters folded) with a small `shown / all users` pill, filters role · team · status; a table on a computer, a card per person on a phone; each opens `EditPerson` (a side panel on a computer, a tall sheet on a phone): 7 roles with a tick, team, *Account active* switch, new password + Set, remove photo, history, Save/Cancel pinned. Your own row: role, team and switch locked with a note. `/profile` (`src/pages/AccountPage.tsx`, every role, reached from the person card in the sidebar or the avatar in the phone header): photo (camera button, add/change/remove), email · team · joined (changed by the administrator), change own password (twice, 8+).
-- Sign-in: a switched-off account is told so (`errSwitchedOff`) — after the fix migration above is applied.
+- Sign-in: a switched-off account is told so (`errSwitchedOff`; `banned_until` is 2999-12-31, never `infinity` — migration `20261204130000_switch_off_date`).
 - Tested on the live database with two temporary accounts (every rule above, both directions); deleted afterwards (5 real accounts, no history rows, no photos left).
 
 ## Commands
