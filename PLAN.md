@@ -13,7 +13,7 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 *(Replace at the end of every step.)*
 - **Phase:** 1-5 and 9 done; 6-8 on hold.
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phase 9 done. Next: phase 10 (assign team and supervisor, daily board) artifact. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
+- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phase 9 done. Phase 10 artifact shown (https://claude.ai/artifact/PBx4FtFp8F3n6tTdszDLez), waiting for Dara. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -122,7 +122,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
 | 9 | Planner: create a task | Form and list: date, area, feeder, transformers, task type, target, priority | done (2026-12-05) | https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV (v1, 2026-12-04; copy in `docs/artifacts/phase-09-tasks.html`). Plan: Tasks page (week / today / tomorrow, search, a card per task), New task in three parts (when · where · what), feeder and transformers from Lists until the network data arrives, one task type (smart meter installation), priority normal/high/urgent, number T-0001…, edit and cancel with reason, history |
-| 10 | Planner: assign and daily board | Assign team and supervisor; daily board with task statuses | planned | |
+| 10 | Planner: assign and daily board | Assign team and supervisor; daily board with task statuses | artifact shown | https://claude.ai/artifact/PBx4FtFp8F3n6tTdszDLez (v1, 2026-12-05; copy in `docs/artifacts/phase-10-assign-board.html`). Plan: Tasks page gets List · Board · By team views and a day picker; board columns Waiting · Assigned · In progress · Done with a small totals line and a team filter; Assign panel (team, then one of its supervisors with their load today); supervisors see only their own tasks; statuses in progress / done come from the field app later; fix of the phase 9 delete fault |
 | 11 | Field: install and today's tasks | Phone install (PWA), sign in, list of today's tasks | planned | |
 | 12 | Field: task detail | Task with map and house list | planned | |
 | 13 | Field: Start and Stop work | Buttons with automatic time and GPS | planned | |
