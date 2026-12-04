@@ -7,13 +7,16 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { HomePage } from "@/pages/HomePage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { SignInPage } from "@/pages/auth/SignInPage";
+import { LockedPage } from "@/pages/LockedPage";
 
 function PageRoute() {
   const { page } = useParams();
   const { role } = usePerson();
   const menu = ROLES[role].menu;
-  // A page that is not in this role's menu goes to the role's first page (the database lock comes in phase 3).
-  if (!isPageKey(page) || !menu.includes(page)) return <Navigate to={`/${menu[0]}`} replace />;
+  // An unknown address goes to the role's first page; another role's page shows the lock screen.
+  // (The data itself is locked by the database: every table's rules check the role with private.has_role.)
+  if (!isPageKey(page)) return <Navigate to={`/${menu[0]}`} replace />;
+  if (!menu.includes(page)) return <LockedPage page={page} />;
   if (page === menu[0]) return <HomePage page={page} />;
   return <PlaceholderPage page={page} />;
 }

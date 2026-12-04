@@ -3,15 +3,43 @@ import type { PageKey } from "./pages";
 // The seven roles of the contract and the menu each one sees (agreed in the phase 1 artifact).
 export type Role = "planner" | "supervisor" | "reviewer" | "control" | "engineer" | "manager" | "admin";
 
-export const ROLES: Record<Role, { ar: string; en: string; menu: PageKey[] }> = {
-  planner: { ar: "المخطط", en: "Planner", menu: ["home", "tasks", "teams", "network", "map"] },
-  supervisor: { ar: "المشرف الميداني", en: "Field supervisor", menu: ["today", "map", "mine", "profile"] },
-  reviewer: { ar: "مراجع المكتب", en: "Office reviewer", menu: ["home", "review", "records", "map"] },
-  control: { ar: "غرفة السيطرة", en: "Control room", menu: ["home", "meters", "hexing", "map"] },
-  engineer: { ar: "المهندس الفني", en: "Technical engineer", menu: ["home", "tickets", "meters", "map"] },
-  manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "records", "stock", "map"] },
-  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "users", "lists", "network", "stock", "settings"] },
+type RoleInfo = {
+  ar: string; en: string; menu: PageKey[];
+  /** Steps of the meter's journey (1-6, see JOURNEY) this role owns. */
+  steps: number[];
+  /** One sentence on the role's part, in Arabic and English. */
+  part: { ar: string; en: string };
 };
+
+export const ROLES: Record<Role, RoleInfo> = {
+  planner: { ar: "المخطط", en: "Planner", menu: ["home", "tasks", "teams", "network", "map"], steps: [1],
+    part: { ar: "تخطّط العمل اليومي: أي فريق يركّب أين، على أي مغذٍّ ومحولة، وكم عداداً.", en: "You plan the daily work: which team installs where, on which feeder and transformer, and how many meters." } },
+  supervisor: { ar: "المشرف الميداني", en: "Field supervisor", menu: ["today", "map", "mine", "profile"], steps: [2],
+    part: { ar: "تنفّذ العمل في الميدان: تبدأ وتنهي كل بيت، تملأ الاستمارة، تمسح العداد، تلتقط الصور وترسل.", en: "You do the work in the field: start and stop each house, fill in the form, scan the meter, take the photos and send." } },
+  reviewer: { ar: "مراجع المكتب", en: "Office reviewer", menu: ["home", "review", "records", "map"], steps: [3],
+    part: { ar: "تراجع كل تركيب يرسله الميدان، وتقبله أو تعيده مع السبب.", en: "You check every installation the field sends, and accept it or return it with a reason." } },
+  control: { ar: "غرفة السيطرة", en: "Control room", menu: ["home", "meters", "hexing", "map"], steps: [4, 5],
+    part: { ar: "تسجّل العدادات المقبولة في هيكسنغ عبر Excel، وتتابع الحالات الأربع لكل عداد.", en: "You register approved meters in HEXING by Excel and follow each meter's four statuses." } },
+  engineer: { ar: "المهندس الفني", en: "Technical engineer", menu: ["home", "tickets", "meters", "map"], steps: [6],
+    part: { ar: "تصلح العدادات التي فيها مشكلة عبر التذاكر، حتى تؤكد غرفة السيطرة.", en: "You fix meters with a problem through tickets, until the control room confirms." } },
+  manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "records", "stock", "map"], steps: [1, 2, 3, 4, 5, 6],
+    part: { ar: "تتابع العمل كله من لوحات المتابعة: التقدم والمشاكل والمخزن.", en: "You follow all the work through the dashboards: progress, problems and stock." } },
+  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "users", "lists", "network", "stock", "settings"], steps: [],
+    part: { ar: "تدير الأشخاص: الحسابات والأدوار والفرق والقوائم.", en: "You manage the people: accounts, roles, teams and lists." } },
+};
+
+/** The meter's journey: each step and the role that does it. */
+export const JOURNEY: { ar: string; en: string; role: Role }[] = [
+  { ar: "التخطيط", en: "Plan", role: "planner" },
+  { ar: "التركيب", en: "Install", role: "supervisor" },
+  { ar: "المراجعة", en: "Review", role: "reviewer" },
+  { ar: "التسجيل في هيكسنغ", en: "Register in HEXING", role: "control" },
+  { ar: "تأكيد الاتصال", en: "Confirm connected", role: "control" },
+  { ar: "الإصلاح", en: "Repair", role: "engineer" },
+];
+
+/** The roles whose menu has this page (for the "not for your role" screen). */
+export const rolesWithPage = (page: PageKey): Role[] => (Object.keys(ROLES) as Role[]).filter((r) => ROLES[r].menu.includes(page));
 
 export const ROLE_KEYS = Object.keys(ROLES) as Role[];
 export const isRole = (k: string | null | undefined): k is Role => !!k && k in ROLES;
@@ -23,15 +51,18 @@ export function splitTabs(menu: PageKey[]): { tabs: PageKey[]; more: PageKey[] }
 }
 
 /**
- * The database has 3 roles today (from the mini form): supervisor, office, admin.
- * Until phase 3 adds the other four, they show as field supervisor, office reviewer and administrator.
- * A role the app does not know gives no access (null).
+ * Database role → app role. The database keeps the mini form's names: 'office' is the office reviewer.
+ * Since phase 3 it also holds planner, control, engineer and manager. Anything else gives no access (null).
  */
 export function roleFromDb(dbRole: string | null | undefined): Role | null {
   switch (dbRole) {
     case "supervisor": return "supervisor";
     case "office": return "reviewer";
     case "admin": return "admin";
-    default: return isRole(dbRole) ? dbRole : null;
+    case "planner": return "planner";
+    case "control": return "control";
+    case "engineer": return "engineer";
+    case "manager": return "manager";
+    default: return null;
   }
 }

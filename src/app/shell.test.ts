@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PAGES } from "./pages";
-import { ROLES, ROLE_KEYS, roleFromDb, splitTabs } from "./roles";
+import { JOURNEY, ROLES, ROLE_KEYS, roleFromDb, rolesWithPage, splitTabs } from "./roles";
 import { strings } from "../i18n/strings";
 
 describe("roles and menus", () => {
@@ -27,8 +27,23 @@ describe("roles from the database", () => {
     expect(roleFromDb("office")).toBe("reviewer");
     expect(roleFromDb("admin")).toBe("admin");
     expect(roleFromDb("planner")).toBe("planner");
+    expect(roleFromDb("control")).toBe("control");
+    expect(roleFromDb("engineer")).toBe("engineer");
+    expect(roleFromDb("manager")).toBe("manager");
+    expect(roleFromDb("reviewer")).toBeNull(); // the database calls it 'office'
     expect(roleFromDb("boss")).toBeNull();
     expect(roleFromDb(null)).toBeNull();
+  });
+});
+
+describe("journey and locks", () => {
+  it("has six steps, each owned by a real role, and every role's steps exist", () => {
+    expect(JOURNEY).toHaveLength(6);
+    for (const r of ROLE_KEYS) for (const s of ROLES[r].steps) expect(s >= 1 && s <= 6).toBe(true);
+  });
+  it("names the roles that own a page", () => {
+    expect(rolesWithPage("tasks")).toEqual(["planner"]);
+    expect(rolesWithPage("map")).toContain("supervisor");
   });
 });
 

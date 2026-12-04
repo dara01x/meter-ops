@@ -6,8 +6,10 @@ import { iraqDate } from "@/lib/dates";
 import { firstName, greetingKey } from "@/components/layout/greeting";
 import { PageCard } from "./PageCard";
 import { PlaceholderPage } from "./PlaceholderPage";
+import { Journey, YourPart } from "./RoleIntro";
 
-// The first page of each role. Computer: navy welcome band + a card per section. Phone: the header greets; rows below.
+// The first page of each role. Computer: welcome band, the meter's journey (the role's steps in gold), the role's part, its sections.
+// Phone: the header greets; the role's part and the sections below.
 export function HomePage({ page }: { page: PageKey }) {
   const { lang, t } = useLanguage();
   const { role, name } = usePerson();
@@ -28,6 +30,8 @@ export function HomePage({ page }: { page: PageKey }) {
           <span className="rounded-full border border-white/[.14] bg-white/10 px-3 py-1">{cards.length} {t("sectionsOpen")}</span>
         </div>
       </section>
+      <Journey role={role} />
+      <YourPart role={role} />
       {page === "home" ? (
         <>
           <div className="mb-3 flex items-baseline justify-between">
