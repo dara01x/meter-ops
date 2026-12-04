@@ -13,7 +13,7 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 *(Replace at the end of every step.)*
 - **Phase:** 1-5 done.
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** phase 6 (network data: tables and import) artifact; needs the client's network data. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
+- **Next:** phase 6 artifact shown (https://claude.ai/artifact/BBXHsDEtpYQjy1o1umQhse), waiting for Dara. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -113,7 +113,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | **done** (approved 2026-12-04) | https://claude.ai/artifact/JFeSxdpYMGnUg3knsYJ7oh (v1, 2026-12-02; copy in `docs/artifacts/phase-03-roles.html`). Includes the database change (7 roles allowed, `private.has_role`, Dara → admin) for approval |
 | 4 | Admin: users | List users, change role and team, switch someone off | done (2026-12-04) | https://claude.ai/artifact/8NB8pUiHqLv557XCopJQof (v6, 2026-12-04; copy in `docs/artifacts/phase-04-users.html`; edits: My account rebuilt for phones, profile photo, Edit a person rebuilt for phones, figure boxes replaced by one small users count, no last sign-in column, no gold glow at the foot of the sidebar). Also: admin sets a new password, history of changes, *My account* page for everyone (profile photo, change own password) |
 | 5 | Admin: lists | Teams, feeders and transformers lists the office can edit | done (2026-12-04) | https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH (approved v2 design, 2026-12-04; copy in `docs/artifacts/phase-05-lists.html`; edits: phone design reorganized — grouped lists with section titles, compact tabs, + in the header, sheet in cards; a slim phone header (v3) was tried and dropped — Dara: "ignore that last edit"). Plan: tabs Teams · Feeders · Transformers; add, rename, hide/show, delete only if never used; transformer linked to its feeder; history; same `lookup_options` table (adds shown/hidden, feeder, updated time) + a history table; renaming a team moves its members |
-| 6 | Network data: tables and import | Substations, feeders, transformers, houses (service points) tables; import the client's Excel/Google Earth data with a check report | planned | |
+| 6 | Network data: tables and import | Substations, feeders, transformers, houses (service points) tables; import the client's Excel/Google Earth data with a check report | artifact shown | https://claude.ai/artifact/BBXHsDEtpYQjy1o1umQhse (v1, 2026-12-04; copy in `docs/artifacts/phase-06-network-import.html`). Plan: Network page for the admin (counts chain + import log with undo of the last); 4-step import (file and what it holds · match columns · check report · done); new tables with PostGIS points; imported feeders/transformers also added to Lists; sample data until the company's files arrive |
 | 7 | Network browse | Browse and search the network (substation to feeder to transformer to houses) | planned | |
 | 8 | Base map | Map showing the network points, zoom and tap for details | planned | |
 
