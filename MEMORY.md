@@ -63,3 +63,5 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - **Playwright and hidden duplicates:** a page with a computer table and a phone list has every name twice; wait for and click with `:visible` / `visible=true`.
 - **Dates beside names in Arabic:** a Latin name next to a date in an Arabic line scrambled the order. Put names in `<bdi>` and write dates as figures (`04/12/2026 14:56`) in their own `<bdi dir="ltr">`.
 - **Flex rows with an input and a button:** the input's box needs `min-w-0` and the button `flex-none`, or the button is pushed out of a narrow panel.
+- **Connector permission prompts:** the "Allow once" box for Supabase tools comes from claude.ai's connector settings (https://claude.ai/customize/connectors → Supabase → tool permissions → Always allow), not from `.claude/settings.json`; a settings rule did not stop it in this session (3 repos open).
+- **Latin names in RTL cards:** don't put `dir="ltr"` on a block name (it aligns left in an Arabic card); wrap the name in `<bdi>` inside the block instead.
