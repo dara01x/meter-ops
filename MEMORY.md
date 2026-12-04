@@ -58,3 +58,8 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - **Supabase SQL tool:** with several statements in one call only the last result is shown; run the checks you need to read one by one.
 - **Photos:** shrink in the browser first (about 1280 px, JPEG ~0.72, 60-90 KB each). The free plan has 1 GB of storage: about 40 days at 40 meters a day.
 - **The client's website** serves its logo SVGs from `/assets/img/` and its colours as CSS variables in `/assets/css/site.css`; it is a static page, so a changed brand can be re-read from there.
+- **Banning a Supabase user:** never set `auth.users.banned_until` to `infinity`: the sign-in service cannot read it and answers "Database error querying schema". Use a far date (`2999-12-31`); then sign-in answers "User is banned" (code `user_banned`). Found in the phase 4 test.
+- **Testing rules on the live database:** sign in two temporary accounts with `@supabase/supabase-js` in a Node script (one made admin with `execute_sql`) and check each rule both ways (allowed and refused). Run the script from inside the repo so it finds `node_modules`, and delete it afterwards.
+- **Playwright and hidden duplicates:** a page with a computer table and a phone list has every name twice; wait for and click with `:visible` / `visible=true`.
+- **Dates beside names in Arabic:** a Latin name next to a date in an Arabic line scrambled the order. Put names in `<bdi>` and write dates as figures (`04/12/2026 14:56`) in their own `<bdi dir="ltr">`.
+- **Flex rows with an input and a button:** the input's box needs `min-w-0` and the button `flex-none`, or the button is pushed out of a narrow panel.

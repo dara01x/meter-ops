@@ -37,7 +37,8 @@ export function EditPerson({ user, photo, isMe, teams, names, onClose, onSaved, 
     if (c.field === "photo") return c.new_value ? t("hPhotoSet") : t("hPhotoRemoved");
     return t("hPassword");
   };
-  const when = (iso: string) => new Date(iso).toLocaleString(lang === "ar" ? "ar-IQ-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Baghdad" });
+  // Figures only (04/12/2026 14:56, Iraq time), so the line reads the same in both languages.
+  const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Baghdad" }).replace(",", "");
 
   async function save() {
     const patch: { role?: string; team?: string | null; active?: boolean } = {};
@@ -111,13 +112,13 @@ export function EditPerson({ user, photo, isMe, teams, names, onClose, onSaved, 
           <section>
             <h4 className="mb-2 text-[13.5px] font-bold">{t("newPassword")}</h4>
             <div className="flex flex-col gap-2 md:flex-row">
-              <div className="flex flex-1 items-center rounded-ctl border border-transparent bg-paper-2 focus-within:border-navy-600 md:border-line md:bg-paper">
+              <div className="flex min-w-0 flex-1 items-center rounded-ctl border border-transparent bg-paper-2 focus-within:border-navy-600 md:border-line md:bg-paper">
                 <span className="ms-3 text-muted"><Icon name="lock" className="h-[17px] w-[17px]" /></span>
                 <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" dir="ltr" placeholder="••••••••"
                   className="min-w-0 flex-1 bg-transparent px-3 py-[11px] text-sm outline-none focus:outline-none focus-visible:outline-none" />
               </div>
               <button type="button" onClick={newPassword} disabled={busy || !pw}
-                className="transition-soft inline-flex items-center justify-center gap-2 rounded-ctl border border-line bg-paper px-4 py-3 text-sm font-semibold disabled:opacity-50 md:py-2.5">
+                className="transition-soft inline-flex flex-none items-center justify-center gap-2 whitespace-nowrap rounded-ctl border border-line bg-paper px-4 py-3 text-sm font-semibold disabled:opacity-50 md:py-2.5">
                 <Icon name="key" className="h-[17px] w-[17px]" />{t("setBtn")}
               </button>
             </div>
@@ -136,7 +137,7 @@ export function EditPerson({ user, photo, isMe, teams, names, onClose, onSaved, 
                 {changes.map((c) => (
                   <li key={c.id} className="rounded-ctl bg-paper-2 px-3 py-2.5 text-[12.5px]">
                     <b className="font-semibold">{line(c)}</b>
-                    <span className="block text-[11.5px] text-muted">{c.changed_by ? `${t("by")} ${names[c.changed_by] ?? "—"} · ` : ""}{when(c.created_at)}</span>
+                    <span className="block text-[11.5px] text-muted">{c.changed_by && <>{t("by")} <bdi>{names[c.changed_by] ?? "—"}</bdi> · </>}<bdi dir="ltr">{when(c.created_at)}</bdi></span>
                   </li>
                 ))}
               </ol>

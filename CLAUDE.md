@@ -107,7 +107,8 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-04: **Phases 1-3 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks). Dara is administrator. 5 accounts (Dara + 4 supervisors who signed up). **Phase 4 (admin: users) artifact shown**: https://claude.ai/artifact/8NB8pUiHqLv557XCopJQof, waiting for Dara.
+- 2026-12-04: **Phases 1-4 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks, the administrator's Users page, My account with profile photo). Dara is administrator. 5 accounts (Dara + 4 supervisors who signed up).
+- **Waiting for Dara**: a one-line fix migration `20261204130000_switch_off_date.sql` (written, not pushed): switching someone off works, but they see a vague error instead of "account switched off". Next: phase 5 (Admin: lists) artifact.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
@@ -122,6 +123,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
+- 2026-12-04: Phase 4 approved and built: admin edits others (role, team, on/off, new password, removes photo), never their own role/team/status; history of every change; profile photos for everyone.
 - 2026-12-04: Phase 3 approved: 7 roles in the database (mini form's names kept), `private.has_role` for table rules, Dara made administrator.
 - 2026-12-01: One Supabase project only (no test project; free plan limit). Migrations auto-applied from GitHub to it, so migration files are pushed only after Dara approves; changes stay additive until phase 17.
 - 2026-12-01: Phases are small slices (one feature, screen to database), each shown as an artifact (screens + workflow + data box, Arabic first, link with comments) and approved by Dara before building; contract order.
@@ -168,6 +170,18 @@ Keep it plain and short. Never add prices, passwords, keys, the team code or per
 - **Home** (`HomePage` + `src/pages/RoleIntro.tsx`): welcome band, `Journey` (6 steps, the role's steps in gold; computer only), `YourPart`, then the sections. Roles whose first page is not *home* (supervisor: today's tasks; manager: dashboards) get the band, journey and part above that page.
 - **Lock**: an address that belongs to another role shows `LockedPage` (who the page is for, *Back to home*); an unknown address goes to the role's first page. The data itself is locked by each table's rules (from phase 4 on, with `has_role`).
 - Roles are changed by hand until phase 4 (`update public.profiles set role = '…' where id = …`). Dara's account is `admin` (approved 2026-12-04).
+
+## Users and My account (phase 4, built 2026-12-04)
+- **Database** (migration `20261204120000_users_and_account`): `profiles` gained `email` (kept in step with `auth.users`), `active` (default true) and `avatar_path`. `private.has_role` now also needs `active`, so a switched-off account has no role in any table's rules.
+  - **Who changes what**: the administrator updates other accounts (`role`, `team`, `active`, `avatar_path` only — column grants); everyone updates their own row, but the trigger `private.guard_profile_update` refuses your own role, team or status (so the system is never left without an administrator) and refuses a non-admin editing someone else.
+  - **History** `profile_changes` (role, team, active, photo, password; who, when), written only by the trigger, read only by the administrator.
+  - **Switching off** sets `auth.users.banned_until`, so the person cannot sign in to this app or the mini form; switching on clears it.
+  - **New password by the administrator**: insert `{profile_id, new_password}` into `password_resets`; a trigger checks the administrator and the length (8+), sets the password (bcrypt) and logs it; the row is never kept.
+  - **Photos**: private bucket `avatars` (2 MB, jpeg/png/webp), `<user id>/photo-<time>.jpg`; signed-in people can view, each person uploads/changes only their own folder, the administrator can delete any.
+- **App**: `src/data/users.ts` (list, update, set password, history, signed photo links, set/remove photo, teams), `src/lib/images.ts` (`squarePhoto`: centre-crop 256 px JPEG). `Person` carries `avatarUrl`; `useSession().refresh()` re-reads it after a change.
+- **Screens**: `/users` (`src/pages/users/UsersPage.tsx`, administrator): search (Arabic letters folded) with a small `shown / all users` pill, filters role · team · status; a table on a computer, a card per person on a phone; each opens `EditPerson` (a side panel on a computer, a tall sheet on a phone): 7 roles with a tick, team, *Account active* switch, new password + Set, remove photo, history, Save/Cancel pinned. Your own row: role, team and switch locked with a note. `/profile` (`src/pages/AccountPage.tsx`, every role, reached from the person card in the sidebar or the avatar in the phone header): photo (camera button, add/change/remove), email · team · joined (changed by the administrator), change own password (twice, 8+).
+- Sign-in: a switched-off account is told so (`errSwitchedOff`) — after the fix migration above is applied.
+- Tested on the live database with two temporary accounts (every rule above, both directions); deleted afterwards (5 real accounts, no history rows, no photos left).
 
 ## Commands
 - `npm install` · `npm run dev` (local) · `npm run build` (typecheck + build to `dist/`) · `npm run typecheck` · `npm test` (vitest).
