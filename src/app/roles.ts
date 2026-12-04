@@ -66,3 +66,6 @@ export function roleFromDb(dbRole: string | null | undefined): Role | null {
     default: return null;
   }
 }
+
+/** App role → database role ('reviewer' is stored as 'office' for the mini form). */
+export const roleToDb = (r: Role): string => (r === "reviewer" ? "office" : r);

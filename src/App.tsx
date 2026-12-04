@@ -8,6 +8,8 @@ import { HomePage } from "@/pages/HomePage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { SignInPage } from "@/pages/auth/SignInPage";
 import { LockedPage } from "@/pages/LockedPage";
+import { AccountPage } from "@/pages/AccountPage";
+import { UsersPage } from "@/pages/users/UsersPage";
 
 function PageRoute() {
   const { page } = useParams();
@@ -16,7 +18,10 @@ function PageRoute() {
   // An unknown address goes to the role's first page; another role's page shows the lock screen.
   // (The data itself is locked by the database: every table's rules check the role with private.has_role.)
   if (!isPageKey(page)) return <Navigate to={`/${menu[0]}`} replace />;
+  // My account is everyone's (the photo and name in the sidebar/header open it), in their menu or not.
+  if (page === "profile") return <AccountPage />;
   if (!menu.includes(page)) return <LockedPage page={page} />;
+  if (page === "users") return <UsersPage />;
   if (page === menu[0]) return <HomePage page={page} />;
   return <PlaceholderPage page={page} />;
 }

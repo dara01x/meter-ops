@@ -4,17 +4,18 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { listTeams, signIn, signUp, type AuthError } from "@/data/auth";
 import { Field } from "./Field";
+import type { Notice } from "@/app/session";
 
 const ERR: Record<AuthError, StringKey> = {
-  wrong: "errWrong", many: "errMany", network: "errNetwork", emailUsed: "errEmailUsed", teamCode: "errTeamCode", unknown: "errUnknown",
+  wrong: "errWrong", many: "errMany", network: "errNetwork", emailUsed: "errEmailUsed", teamCode: "errTeamCode", switchedOff: "errSwitchedOff", unknown: "errUnknown",
 };
 
 // Computer: navy brand panel beside a white form. Phone: navy top with the logo, and a white sheet with one rounded corner.
-export function SignInPage({ notice }: { notice?: "noAccess" }) {
+export function SignInPage({ notice }: { notice?: Notice }) {
   const { t, toggle } = useLanguage();
   const [tab, setTab] = useState<"in" | "up">("in");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<StringKey | null>(notice === "noAccess" ? "errNoAccess" : null);
+  const [error, setError] = useState<StringKey | null>(notice === "noAccess" ? "errNoAccess" : notice === "switchedOff" ? "errSwitchedOff" : null);
   const [badField, setBadField] = useState<"login" | "code" | null>(null);
   const [teams, setTeams] = useState<string[]>([]);
   const [f, setF] = useState({ email: "", password: "", name: "", team: "", code: "" });

@@ -1,8 +1,9 @@
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Avatar } from "./Avatar";
 
 // Phone header: rounded navy band with a gold line; under the top row, a greeting (first page) or the page title.
-export function PhoneHeader({ userName, heading, sub }: { userName: string; heading: string; sub: string }) {
+export function PhoneHeader({ userName, avatarUrl, heading, sub }: { userName: string; avatarUrl: string | null; heading: string; sub: string }) {
   const { t, toggle } = useLanguage();
   return (
     <header className="relative flex-none overflow-hidden rounded-b-[26px] bg-gradient-to-br from-navy to-navy-600 px-4 pb-[18px] text-white"
@@ -14,7 +15,7 @@ export function PhoneHeader({ userName, heading, sub }: { userName: string; head
         </span>
         <b className="min-w-0 flex-1 truncate text-[14.5px]">{t("appName")}</b>
         <button onClick={toggle} className="rounded-full border border-white/[.18] bg-white/10 px-2.5 py-[3px] text-xs">{t("switchLang")}</button>
-        <Avatar text={userName} size={32} />
+        <Link to="/profile" aria-label={t("myAccount")}><Avatar text={userName} url={avatarUrl} size={32} /></Link>
       </div>
       <div className="mt-3.5">
         <b className="block text-[19px] leading-snug">{heading}</b>

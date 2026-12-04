@@ -3,8 +3,8 @@ import { supabase } from "./supabase";
 
 // Sign-in, sign-up and the person's own account row. Screens call these, never Supabase directly.
 
-export type DbProfile = { id: string; full_name: string; role: string; team: string | null };
-export type AuthError = "wrong" | "many" | "network" | "emailUsed" | "teamCode" | "unknown";
+export type DbProfile = { id: string; full_name: string; role: string; team: string | null; email: string | null; active: boolean; avatar_path: string | null; created_at: string };
+export type AuthError = "wrong" | "many" | "network" | "emailUsed" | "teamCode" | "switchedOff" | "unknown";
 
 const toDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 const cleanEmail = (e: string) => toDigits(e).trim().toLowerCase();
@@ -13,6 +13,7 @@ function classify(err: { message?: string; status?: number; name?: string } | nu
   if (!err) return "unknown";
   const m = (err.message ?? "").toLowerCase();
   if (err.status === 429 || m.includes("rate limit") || m.includes("too many")) return "many";
+  if (m.includes("banned")) return "switchedOff";
   if (m.includes("invalid login") || m.includes("invalid credentials")) return "wrong";
   if (m.includes("already registered") || m.includes("already been registered") || m.includes("user already exists")) return "emailUsed";
   // A refused team code reaches us only as this message (the database trigger raises; see MEMORY.md).
@@ -50,7 +51,7 @@ export async function signOut(): Promise<void> {
 }
 
 export async function fetchMyProfile(userId: string): Promise<DbProfile | null> {
-  const { data, error } = await supabase.from("profiles").select("id, full_name, role, team").eq("id", userId).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("id, full_name, role, team, email, active, avatar_path, created_at").eq("id", userId).maybeSingle();
   if (error) throw error;
   return data as DbProfile | null;
 }

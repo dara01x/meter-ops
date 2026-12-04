@@ -16,3 +16,6 @@ export function mixHex(a: string, b: string, w: number): string {
   const x = p(a), y = p(b);
   return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * w).toString(16).padStart(2, "0")).join("");
 }
+
+/** Each role's chip colour (users list, edit panel, My account). */
+export const ROLE_HUE = { planner: "blue", supervisor: "gold", reviewer: "green", control: "teal", engineer: "coral", manager: "violet", admin: "slate" } as const;

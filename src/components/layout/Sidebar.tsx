@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { PAGES, type PageKey } from "@/app/pages";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -6,7 +6,7 @@ import { usePageText } from "./usePage";
 import { Avatar } from "./Avatar";
 
 // Navy gradient sidebar: logo, menu with icon tiles (gold tile on the current page), the person at the foot.
-export function Sidebar({ menu, userName, roleName, onSignOut }: { menu: PageKey[]; userName: string; roleName: string; onSignOut: () => void }) {
+export function Sidebar({ menu, userName, roleName, avatarUrl, onSignOut }: { menu: PageKey[]; userName: string; roleName: string; avatarUrl: string | null; onSignOut: () => void }) {
   const { t } = useLanguage();
   const text = usePageText();
   return (
@@ -40,11 +40,13 @@ export function Sidebar({ menu, userName, roleName, onSignOut }: { menu: PageKey
         ))}
       </nav>
       <div className="relative z-[1] mt-1.5 flex items-center gap-2.5 rounded-tile border border-white/[.08] bg-white/[.06] p-2.5">
-        <Avatar text={userName} />
-        <span className="min-w-0 flex-1 leading-tight">
-          <b className="block truncate text-[13.5px]">{userName}</b>
-          <small className="text-xs text-navy-200">{roleName}</small>
-        </span>
+        <Link to="/profile" title={t("myAccount")} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] hover:opacity-90">
+          <Avatar text={userName} url={avatarUrl} />
+          <span className="min-w-0 flex-1 leading-tight">
+            <b className="block truncate text-[13.5px]">{userName}</b>
+            <small className="text-xs text-navy-200">{roleName}</small>
+          </span>
+        </Link>
         <button onClick={onSignOut} title={t("signOut")} aria-label={t("signOut")}
           className="transition-soft grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] bg-white/[.07] text-[#d7e1ec] hover:bg-white/[.14] hover:text-white">
           <Icon name="signOut" className="h-[17px] w-[17px]" />

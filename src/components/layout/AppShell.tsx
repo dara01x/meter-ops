@@ -27,11 +27,11 @@ export function AppShell() {
   return (
     <div className="grid h-full md:grid-cols-[260px_minmax(0,1fr)]">
       <div className="hidden min-h-0 md:flex md:flex-col">
-        <Sidebar menu={r.menu} userName={person.name} roleName={roleName} onSignOut={signOut} />
+        <Sidebar menu={r.menu} userName={person.name} roleName={roleName} avatarUrl={person.avatarUrl} onSignOut={signOut} />
       </div>
       <div className="flex min-h-0 min-w-0 flex-col">
         <div className="md:hidden">
-          <PhoneHeader userName={person.name}
+          <PhoneHeader userName={person.name} avatarUrl={person.avatarUrl}
             heading={isFirst ? `${t(greetingKey())}${comma}${firstName(person.name)}` : title}
             sub={isFirst ? iraqDate(lang) : roleName} />
         </div>
