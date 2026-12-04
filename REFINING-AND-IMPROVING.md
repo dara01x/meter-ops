@@ -35,6 +35,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-04 · Phone lists: grouped and calm, not stacked cards and chips
+- **What I did:** on the phone Lists page, stacked: big icon tabs, search, scrolling filter chips, a full-width add button, then one floating card per item with chips.
+- **What Dara said:** "I don't like the phone design make it more organized".
+- **Rule for next time:** on a phone, lists are **grouped**: a small section title, then one white card holding the rows (icon, name, one grey line of details, chevron), hidden items in their own group. Tabs are a compact segmented control (text + count, no icons). The add action is one small button in the header, not a full-width bar. No filter chips when sections can group the items instead. Edit sheets are a grey sheet with white cards per part.
+- **How to check:** on the phone screen, is every row in a grouped card under a title, and is there only one control per line above the list?
+
 ### 2026-12-04 · Don't add figure boxes nobody asked for
 - **What I did:** put four big figure boxes (all accounts, active, switched off, roles in use) above the users list.
 - **What Dara said:** "I DONT THINK WE NEED ALL OF THESE BOXES, A SMALL INDICATOR OF THE NUMBER OF USERS IS ENOUGH".

@@ -304,36 +304,67 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 [dir=rtl] .toast{transform:translateX(50%)}
 .phone .toast{inset-block-end:96px}
 
-/* phone */
-.phone .ltabs button{flex-direction:column;gap:2px;padding:7px 4px;font-size:12.5px}
-.phone .ltabs button .n{font-size:11px;padding:0 7px}
-.phone .tools{margin-bottom:12px}
-.phone .search{min-width:0}
-.phone .addrow{margin-bottom:12px}
-.phone .addrow .btn{width:100%;padding:12px}
-.phone .fchips{flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;padding-bottom:2px}
-.prow2{display:flex;align-items:center;gap:12px;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;text-align:start;cursor:pointer;box-shadow:var(--shadow)}
-.prow2 .ti{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
-.prow2 .ti svg{width:21px;height:21px}
-.prow2 .ti.tm{background:#e7f0fa;color:#2563a8}
-.prow2 .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.prow2 .tt b{font-size:15px}
-.prow2 .tt .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.prow2.off .tt b{color:var(--muted)}
-.prow2 .go{color:var(--muted);flex:none}
-.prow2 .go svg{width:17px;height:17px}
-[dir=rtl] .prow2 .go svg{transform:scaleX(-1)}
-.psheet{position:absolute;inset:auto 0 0 0;max-height:92%;background:var(--paper);border-radius:26px 26px 0 0;z-index:6;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(3,20,42,.2)}
-.psheet .handle{width:40px;height:4px;border-radius:4px;background:var(--line);margin:8px auto 4px;flex:none}
-.psheet .dhead{flex-direction:column;text-align:center;gap:8px;padding:4px 16px 14px;position:relative}
-.psheet .dhead .ti{width:56px;height:56px;border-radius:17px}
-.psheet .dhead .dname{width:100%}
-.psheet .dhead .x{position:absolute;inset-block-start:0;inset-inline-end:14px}
-.psheet .dbody{padding:14px 16px;gap:16px}
-.psheet .fld input,.psheet .fld select{background:var(--app-bg);border-color:transparent;padding:12px}
-.psheet .del{flex-direction:column;align-items:stretch;text-align:center}
-.psheet .dfoot{padding:12px 16px 16px;box-shadow:0 -8px 18px -14px rgba(3,20,42,.4)}
-.psheet .dfoot .btn{padding:13px}
+/* phone (v2: organized): segmented tabs, search, grouped lists with section titles, + in the header */
+.phone .greet{display:flex;align-items:center;gap:12px}
+.phone .greet .gt{flex:1;min-width:0}
+.phone .greet .gt b{display:block;font-size:19px;line-height:1.3}
+.phone .greet .gt span{font-size:12.5px;color:#c9d6e4}
+.addfab{width:44px;height:44px;border-radius:14px;border:0;background:var(--gold);color:var(--navy);display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 8px 18px -8px rgba(212,152,54,.8)}
+.addfab svg{width:22px;height:22px}
+.pseg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:14px;background:#e6ebf2;margin-bottom:12px}
+.pseg button{border:0;background:transparent;border-radius:11px;padding:8px 4px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.pseg button .n{font-size:11px;font-weight:600;color:var(--muted)}
+.pseg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 2px 6px -2px rgba(5,30,57,.25)}
+.pseg button[aria-pressed=true] .n{color:var(--gold-700)}
+.phone .search{min-width:0;margin-bottom:16px}
+.gtitle{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;margin:0 0 7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.gtitle span{font-weight:500}
+.group{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.grow{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-top:1px solid var(--line);padding:11px 12px;text-align:start;cursor:pointer}
+.grow:first-child{border-top:0}
+.grow .ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.grow .ti svg{width:19px;height:19px}
+.grow .tt{flex:1;min-width:0}
+.grow .tt b{display:block;font-size:15px;line-height:1.35}
+.grow .tt small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow .go{color:#b3bfcc;flex:none}
+.grow .go svg{width:16px;height:16px}
+[dir=rtl] .grow .go svg{transform:scaleX(-1)}
+.group.off .grow .tt b{color:var(--muted)}
+.group.off .grow .ti{filter:grayscale(1);opacity:.7}
+/* phone sheet */
+.psheet{position:absolute;inset:auto 0 0 0;max-height:92%;background:var(--app-bg);border-radius:26px 26px 0 0;z-index:6;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(3,20,42,.2)}
+.psheet .handle{width:40px;height:4px;border-radius:4px;background:#cfd7e2;margin:8px auto 2px;flex:none}
+.shead{display:flex;align-items:center;gap:10px;padding:6px 14px 12px;flex:none}
+.shead .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.shead .ti svg{width:20px;height:20px}
+.shead .sn{flex:1;min-width:0}
+.shead .sn b{display:block;font-size:16px;line-height:1.3}
+.shead .sn small{display:block;font-size:12.5px;color:var(--muted)}
+.shead .x{width:34px;height:34px;border-radius:50%;border:0;background:#e1e7ef;display:grid;place-items:center;cursor:pointer;flex:none}
+.shead .x svg{width:15px;height:15px}
+.sbody{flex:1;overflow:auto;padding:2px 14px 14px;display:flex;flex-direction:column;gap:14px}
+.scard{background:var(--paper);border-radius:16px;padding:14px;border:1px solid var(--line)}
+.scard > label,.scard > .lab{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.scard input,.scard select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:15px;background:var(--app-bg);outline:none}
+.scard input:focus,.scard select:focus{border-color:var(--navy-500);background:var(--paper)}
+.scard .hint{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+.scard .sp{height:12px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.srow b{display:block;font-size:14.5px}.srow span{font-size:12.5px;color:var(--muted)}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats2 div{background:var(--app-bg);border-radius:12px;padding:10px 12px}
+.stats2 b{display:block;font-size:20px;line-height:1.2}
+.stats2 span{font-size:12px;color:var(--muted)}
+.shist div{font-size:13px;padding:9px 0;border-top:1px solid var(--line)}
+.shist div:first-child{border-top:0;padding-top:0}
+.shist span{display:block;font-size:11.5px;color:var(--muted)}
+.sdel{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;background:var(--paper);border-radius:16px;padding:13px;font:inherit;font-size:14.5px;font-weight:600;color:#a4402c;cursor:pointer;border:1px solid var(--line)}
+.sdel svg{width:17px;height:17px}
+.sdel[disabled]{color:#c9b2ac;cursor:not-allowed}
+.sdelnote{font-size:12px;color:var(--muted);text-align:center;margin-top:-6px}
+.sfoot{display:flex;gap:10px;padding:12px 14px 16px;background:var(--paper);border-top:1px solid var(--line);flex:none}
+.sfoot .btn{flex:1;padding:13px}
 .app input:focus-visible,.app select:focus-visible{outline:none}
 </style>
 
@@ -442,6 +473,7 @@ const T = {
     renameOther:'عند تغيير الاسم تبقى التركيبات القديمة بالاسم الذي سُجّلت به.',
     hist:'السجل',h1:'غيّر الاسم من «Team 1» إلى «Team 01»',h1b:'دارا مصطفى · 04/12/2026 11:20',h2:'أضاف الفريق',h2b:'دارا مصطفى · 30/11/2026 22:40',
     delT:'حذف',delOk:'لم يُستخدم بعد، يمكن حذفه.',delNo:'لا يمكن حذفه لأنه مستخدم. أخفِه بدلاً من ذلك.',
+    shownTeams:'الفرق',shownFeeders:'المغذيات',hiddenG:'مخفية',pplL:'أشخاص في الفريق',recL:'تركيبات',trsL:'محولات',
     save:'حفظ',add:'إضافة',cancel:'إلغاء',saved:'تم الحفظ',
     flow:'كيف يعمل',data:'ما الذي يُحفظ ومن يراه',scope:'في هذه المرحلة',
     flowItems:['المسؤول يفتح «القوائم»: ثلاث تبويبات، الفرق والمغذيات والمحولات، مع عدد كل منها.','يضغط «فريق جديد» (أو مغذٍّ أو محولة): يكتب الاسم، وللمحولة يختار مغذّيها. يظهر فوراً في الاختيارات.','يضغط على عنصر: يغيّر اسمه، أو يخفيه، ويرى أين يُستخدم (كم شخصاً، كم محولة، كم تركيباً) وسجل تغييراته.','المخفي لا يظهر في الاختيارات الجديدة، لكن السجلات القديمة تبقى كما هي. والحذف مسموح فقط لعنصر لم يُستخدم أبداً.','المحولات تُعرض حسب المغذي: اختر مغذياً من الشرائح لترى محولاته فقط.'],
@@ -473,6 +505,7 @@ const T = {
     renameOther:'Old installations keep the name they were saved with.',
     hist:'History',h1:'Renamed from "Team 1" to "Team 01"',h1b:'Dara Mustafa · 04/12/2026 11:20',h2:'Added the team',h2b:'Dara Mustafa · 30/11/2026 22:40',
     delT:'Delete',delOk:'Never used, so it can be deleted.',delNo:'Cannot be deleted because it is in use. Hide it instead.',
+    shownTeams:'Teams',shownFeeders:'Feeders',hiddenG:'Hidden',pplL:'people in the team',recL:'installations',trsL:'transformers',
     save:'Save',add:'Add',cancel:'Cancel',saved:'Saved',
     flow:'How it works',data:'What is saved and who can see it',scope:'In this phase',
     flowItems:['The administrator opens "Lists": three tabs, teams, feeders and transformers, each with its count.','They press "New team" (or feeder, or transformer): type the name, and for a transformer pick its feeder. It is offered in the pickers at once.','They tap an item: rename it, hide it, see where it is used (how many people, transformers, installations) and its history.','A hidden item is not offered in new pickers, but old records keep it. Deleting is allowed only for an item never used.','Transformers are shown by feeder: pick a feeder chip to see only its transformers.'],
@@ -528,12 +561,6 @@ function trRows(){
   return `<div class="list"><div class="row head"><span>${t.hName}</span><span>${t.hFeeder}</span><span>${t.hRecs}</span><span>${t.hStatus}</span><span></span></div>
   ${list.map(([x,i])=>`<div class="row ${x.on?'':'off'}"><span class="nm"><span class="ti tx">${svg('tx')}</span><b><bdi>${x.n}</bdi></b></span><span><span class="mini tr" dir="ltr">${FEEDERS[x.f].n}</span></span><span class="muted">${t.recs(x.rec)}</span><span>${stp(x.on)}</span><span><button class="edit" data-edit="${i}" aria-label="${t.editTr}: ${x.n}">${svg('pencil')}</button></span></div>`).join('')}</div>`;
 }
-function phoneRows(){
-  const t=L();
-  if (S.tab==='teams') return TEAMS.map((x,i)=>`<button class="prow2 ${x.on?'':'off'}" data-edit="${i}"><span class="ti tm">${svg('teams')}</span><span class="tt"><b><bdi>${x.n}</bdi></b><span class="meta"><span class="mini">${t.people(x.ppl.length)}</span><span class="mini">${t.recs(x.rec)}</span>${x.on?'':`<span class="stp off">${t.hidden}</span>`}</span></span><span class="go">${svg('arrow')}</span></button>`).join('');
-  if (S.tab==='feeders') return FEEDERS.map((x,i)=>`<button class="prow2 ${x.on?'':'off'}" data-edit="${i}"><span class="ti fd" style="background:#e2f4f1;color:#0f8077">${svg('feeder')}</span><span class="tt"><b><bdi>${x.n}</bdi></b><span class="meta"><span class="mini tr">${t.trsN(x.tr)}</span><span class="mini">${t.recs(x.rec)}</span>${x.on?'':`<span class="stp off">${t.hidden}</span>`}</span></span><span class="go">${svg('arrow')}</span></button>`).join('');
-  return TRS.map((x,i)=>[x,i]).filter(([x])=>S.fchip<0||x.f===S.fchip).map(([x,i])=>`<button class="prow2 ${x.on?'':'off'}" data-edit="${i}"><span class="ti tx" style="background:#fbf1de;color:#b07a1e">${svg('tx')}</span><span class="tt"><b><bdi>${x.n}</bdi></b><span class="meta"><span class="mini tr" dir="ltr">${FEEDERS[x.f].n}</span><span class="mini">${t.recs(x.rec)}</span>${x.on?'':`<span class="stp off">${t.hidden}</span>`}</span></span><span class="go">${svg('arrow')}</span></button>`).join('');
-}
 function item(){ return S.isNew?null:({teams:TEAMS,feeders:FEEDERS,trs:TRS})[S.tab][S.edit]; }
 function editor(){
   const t=L(), x=item(), tab=S.tab;
@@ -564,16 +591,59 @@ function desk(){
       ${open?`<div class="dim" data-close></div><div class="drawer">${editor()}</div>`:''}
       ${S.toast?`<div class="toast">${t.saved}</div>`:''}</div></div>`;
 }
+function grouped(rows, title, count, off){
+  if (!rows.length) return '';
+  return `<div class="gtitle">${title}${count!==undefined?`<span>${count}</span>`:''}</div><div class="group ${off?'off':''}">${rows.join('')}</div>`;
+}
+function growHtml(i, icon, style, name, sub){
+  return `<button class="grow" data-edit="${i}"><span class="ti" style="${style}">${svg(icon)}</span><span class="tt"><b><bdi>${name}</bdi></b><small>${sub}</small></span><span class="go">${svg('arrow')}</span></button>`;
+}
+const STY = {teams:'background:#e7f0fa;color:#2563a8', feeders:'background:#e2f4f1;color:#0f8077', trs:'background:#fbf1de;color:#b07a1e'};
+function phoneRows(){
+  const t=L(), dot=' · ';
+  if (S.tab==='teams'){
+    const r=(on)=>TEAMS.map((x,i)=>[x,i]).filter(([x])=>x.on===on).map(([x,i])=>growHtml(i,'teams',STY.teams,x.n,t.people(x.ppl.length)+dot+t.recs(x.rec)));
+    return grouped(r(true), t.shownTeams) + grouped(r(false), t.hiddenG, undefined, true);
+  }
+  if (S.tab==='feeders'){
+    const r=(on)=>FEEDERS.map((x,i)=>[x,i]).filter(([x])=>x.on===on).map(([x,i])=>growHtml(i,'feeder',STY.feeders,x.n,t.trsN(x.tr)+dot+t.recs(x.rec)));
+    return grouped(r(true), t.shownFeeders) + grouped(r(false), t.hiddenG, undefined, true);
+  }
+  // transformers: one group per feeder
+  return FEEDERS.map((f,fi)=>{
+    const rows = TRS.map((x,i)=>[x,i]).filter(([x])=>x.f===fi).map(([x,i])=>growHtml(i,'tx',STY.trs,x.n,t.recs(x.rec)+(x.on?'':dot+t.hidden)));
+    return grouped(rows, `<bdi>${f.n}</bdi>`, t.trsN(rows.length));
+  }).join('');
+}
+function phoneEditor(){
+  const t=L(), x=item(), tab=S.tab;
+  const icon = tab==='teams'?'teams':tab==='feeders'?'feeder':'tx';
+  const title = S.isNew ? ({teams:t.newTeam,feeders:t.newFeeder,trs:t.newTr})[tab] : ({teams:t.editTeam,feeders:t.editFeeder,trs:t.editTr})[tab];
+  const used = x ? (tab==='teams' ? x.ppl.length+x.rec : tab==='feeders' ? x.tr+x.rec : x.rec) : 0;
+  const stats = !x ? '' : tab==='teams' ? [[x.ppl.length,t.pplL],[x.rec,t.recL]] : tab==='feeders' ? [[x.tr,t.trsL],[x.rec,t.recL]] : [[x.rec,t.recL]];
+  const noun = S.lang==='ar'?({teams:'الفريق',feeders:'المغذي',trs:'المحولة'})[tab]:({teams:'team',feeders:'feeder',trs:'transformer'})[tab];
+  return `<div class="shead"><span class="ti" style="${STY[tab]}">${svg(icon)}</span><div class="sn"><b>${title}</b>${x?`<small><bdi>${x.n}</bdi></small>`:''}</div><button class="x" data-close aria-label="${t.cancel}">${svg('x')}</button></div>
+  <div class="sbody">
+    <div class="scard"><label>${t.name}</label><input dir="ltr" value="${x?x.n:''}" placeholder="${tab==='teams'?'Team 05':tab==='feeders'?'Feeder 5':'Tr030'}"><div class="hint">${t.nameHint}${x?' '+(tab==='teams'?t.renameTeam:t.renameOther):''}</div>
+      ${tab==='trs'?`<div class="sp"></div><label style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px">${t.feederOf}</label><select dir="ltr">${S.isNew?`<option>${t.pickFeeder}</option>`:''}${FEEDERS.filter(f=>f.on).map((f,i)=>`<option ${x&&x.f===i?'selected':''}>${f.n}</option>`).join('')}</select>`:''}</div>
+    ${x?`<div class="scard"><div class="srow"><div><b>${t.showT}</b><span>${S.on?t.showOn:t.showOff}</span></div><button class="sw" role="switch" data-sw aria-checked="${S.on}" aria-label="${t.showT}"></button></div></div>
+    <div class="scard"><span class="lab">${t.useT}</span><div class="stats2" style="${stats.length===1?'grid-template-columns:1fr':''}">${stats.map(([n,l])=>`<div><b><bdi>${n}</bdi></b><span>${l}</span></div>`).join('')}</div></div>
+    <div class="scard"><span class="lab">${t.hist}</span><div class="shist">${tab==='teams'&&S.edit===0?`<div><b>${t.h1}</b><span>${t.h1b}</span></div>`:''}<div><b>${t.h2.replace(S.lang==='ar'?'الفريق':'team', noun)}</b><span>${t.h2b}</span></div></div></div>
+    <button class="sdel" ${used?'disabled':''}>${svg('trash')}${t.delT}</button><div class="sdelnote">${used?t.delNo:t.delOk}</div>`:''}
+  </div>
+  <div class="sfoot"><button class="btn" data-save>${x?t.save:t.add}</button><button class="btn ghost" data-close>${t.cancel}</button></div>`;
+}
 function phone(){
   const t=L(), open = S.edit!==null||S.isNew;
   const tabsP = [['home','home'],['users','teams'],['lists','lists'],['more','more']];
   return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
     <div class="ptop"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><b>${t.app}</b><button class="lng" data-lang>${t.lang}</button><span class="av">${t.me.charAt(0)}</span></div>
-      <div class="greet"><b>${t.pTitle}</b><span>${t.admin}</span></div></div>
-    <div class="pbody"><div style="margin-bottom:12px">${tabs()}</div><div class="tools">${search()}</div>${S.tab==='trs'?feederChips():''}
-      <div class="addrow"><button class="btn" data-new>${svg('plus')}${addLabel()}</button></div>${phoneRows()}</div>
+      <div class="greet"><div class="gt"><b>${t.pTitle}</b><span>${t.admin}</span></div><button class="addfab" data-new aria-label="${addLabel()}">${svg('plus')}</button></div></div>
+    <div class="pbody"><div class="pseg" role="group">${TABS.map(([k])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${t[k]}<span class="n">${counts[k]}</span></button>`).join('')}</div>
+      <label class="search">${svg('search')}<input placeholder="${searchLabel()}" aria-label="${searchLabel()}"></label>
+      ${phoneRows()}</div>
     <nav class="tabs" style="grid-template-columns:repeat(4,1fr)">${tabsP.map(([k,ic])=>`<button ${k==='lists'?'aria-current="page"':''}><span class="ic">${svg(ic)}</span>${t.nav[k]}</button>`).join('')}</nav>
-    ${open?`<div class="scrim" data-close style="z-index:5"></div><div class="psheet"><div class="handle"></div>${editor()}</div>`:''}
+    ${open?`<div class="scrim" data-close style="z-index:5"></div><div class="psheet"><div class="handle"></div>${phoneEditor()}</div>`:''}
     ${S.toast?`<div class="toast">${t.saved}</div>`:''}
   </div></div></div>`;
 }
