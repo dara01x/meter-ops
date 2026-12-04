@@ -58,7 +58,7 @@ export async function fetchMyProfile(userId: string): Promise<DbProfile | null> 
 
 /** Team names for the sign-up form (readable before sign-in; nothing else is). */
 export async function listTeams(): Promise<string[]> {
-  const { data, error } = await supabase.from("lookup_options").select("value").eq("kind", "team").order("value");
+  const { data, error } = await supabase.from("lookup_options").select("value").eq("kind", "team").eq("active", true).order("value");
   if (error) return [];
   return (data ?? []).map((r) => r.value as string);
 }

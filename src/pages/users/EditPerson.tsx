@@ -99,7 +99,7 @@ export function EditPerson({ user, photo, isMe, teams, names, onClose, onSaved, 
             <select value={team} disabled={isMe} onChange={(e) => setTeam(e.target.value)}
               className="w-full rounded-ctl border border-transparent bg-paper-2 px-3 py-3 text-sm disabled:opacity-55 md:border-line md:bg-paper md:py-2.5">
               <option value="">{t("noTeam")}</option>
-              {teams.map((x) => <option key={x} value={x}>{x}</option>)}
+              {(user.team && !teams.includes(user.team) ? [user.team, ...teams] : teams).map((x) => <option key={x} value={x}>{x}</option>)}
             </select>
           </section>
           <div className="flex items-center justify-between gap-3 rounded-tile border border-line px-3.5 py-3">

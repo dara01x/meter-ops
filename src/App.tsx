@@ -10,6 +10,7 @@ import { SignInPage } from "@/pages/auth/SignInPage";
 import { LockedPage } from "@/pages/LockedPage";
 import { AccountPage } from "@/pages/AccountPage";
 import { UsersPage } from "@/pages/users/UsersPage";
+import { ListsPage } from "@/pages/lists/ListsPage";
 
 function PageRoute() {
   const { page } = useParams();
@@ -22,6 +23,7 @@ function PageRoute() {
   if (page === "profile") return <AccountPage />;
   if (!menu.includes(page)) return <LockedPage page={page} />;
   if (page === "users") return <UsersPage />;
+  if (page === "lists") return <ListsPage />;
   if (page === menu[0]) return <HomePage page={page} />;
   return <PlaceholderPage page={page} />;
 }

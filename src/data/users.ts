@@ -76,6 +76,6 @@ export async function removePhoto(userId: string, path: string | null): Promise<
 
 /** Team names for the team picker. */
 export async function listTeamNames(): Promise<string[]> {
-  const { data } = await supabase.from("lookup_options").select("value").eq("kind", "team").order("value");
+  const { data } = await supabase.from("lookup_options").select("value").eq("kind", "team").eq("active", true).order("value");
   return (data ?? []).map((r) => r.value as string);
 }
