@@ -285,6 +285,25 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .done p{margin:0 auto 14px;color:var(--muted);max-width:460px}
 .done .res{justify-content:center;margin-bottom:16px}
 
+/* loaded / notes / empty */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lrow.note2{font-size:13.5px}
+.emptyc{max-width:600px;margin:10px auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:28px 24px;box-shadow:var(--shadow)}
+.emptyc > .ti{width:64px;height:64px;border-radius:20px;background:#e2f4f1;color:#0f8077;display:grid;place-items:center;margin:0 auto 12px}
+.emptyc > .ti svg{width:30px;height:30px}
+.emptyc h3{margin:0 0 6px;font-size:19px}
+.emptyc p{margin:0 auto 18px;color:var(--muted);max-width:460px;font-size:14px}
+.want{text-align:start;border-top:1px solid var(--line);padding-top:14px}
+.want > b{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.wrow{display:flex;align-items:center;gap:12px;padding:9px 0}
+.wrow .ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.wrow .ti svg{width:19px;height:19px}
+.wrow > span:nth-child(2){flex:1;min-width:0}
+.wrow b{display:block;font-size:14px}.wrow small{font-size:12px;color:var(--muted)}
+.phone .emptyc{margin:0;padding:22px 16px}
+.phone .wrow{flex-wrap:wrap}
 /* phone */
 .phone .greet{display:flex;align-items:center;gap:12px}
 .phone .greet .gt{flex:1;min-width:0}
@@ -387,9 +406,9 @@ const LV = [['sub','c-sub','sub'],['fd','c-fd','feeder'],['tr','c-tr','tx'],['hs
 const COUNTS = {sub:3, fd:9, tr:142, hs:'4,860'};
 
 const T = {
-  ar:{eyebrow:'المرحلة 6 من 30 · بيانات الشبكة',title:'بيانات الشبكة: الجداول والاستيراد',
-    lead:'مسؤول النظام يستورد بيانات الشركة (Excel أو Google Earth): المحطات والمغذيات والمحولات والبيوت مع مواقعها. النظام يفحص كل صف قبل الحفظ ويعطي تقريراً بما سيُضاف وما فيه مشكلة.',
-    desk:'حاسوب',phone:'هاتف',screen:'الشاشة:',sHome:'الشبكة',s1:'١ الملف',s2:'٢ الأعمدة',s3:'٣ الفحص',s4:'٤ تم',
+  ar:{eyebrow:'المرحلة 6 من 30 · بيانات الشبكة',title:'بيانات الشبكة: نحمّلها نحن، جاهزة للشركة',
+    lead:'الشركة ترسل ملفاتها (Excel أو Google Earth)، ونحن نفحصها وننظفها ونحمّلها في النظام: المحطات والمغذيات والمحولات والبيوت مع مواقعها. الشركة لا تستورد شيئاً؛ تفتح التطبيق وتجد الشبكة جاهزة.',
+    desk:'حاسوب',phone:'هاتف',screen:'الشاشة:',sEmpty:'قبل وصول البيانات',sHome:'بعد التحميل',s1:'١ الملف',s2:'٢ الأعمدة',s3:'٣ الفحص',s4:'٤ تم',
     sample:'تجريبي',samplenote:'الأرقام والأسماء أمثلة؛ البيانات الحقيقية تأتي من الشركة.',
     app:'نظام العدادات الذكية',sub:'نوافذ الإعمار',lang:'English',menu:'القائمة',
     nav:{home:'الرئيسية',users:'المستخدمون',lists:'القوائم',network:'الشبكة',stock:'المخزن',settings:'الإعدادات',more:'المزيد'},
@@ -398,7 +417,7 @@ const T = {
     lv:{sub:'محطات',fd:'مغذيات',tr:'محولات',hs:'بيوت'},
     lv1:{sub:'المحطات',fd:'المغذيات',tr:'المحولات',hs:'البيوت'},
     lvHint:{sub:'الاسم، الرمز، الموقع',fd:'الاسم، المحطة، الفولتية',tr:'الرقم، المغذي، السعة، الموقع',hs:'رقم الحساب، المحولة، الموقع'},
-    whatIn:'ما الذي في الشبكة الآن',import:'استيراد بيانات',imports:'عمليات الاستيراد',last:'آخر 10',
+    whatIn:'ما الذي في الشبكة الآن',loadsT:'البيانات المحمّلة',loadsS:'حمّلها فريق التطوير',notesT:'تحتاج جواب الشركة',notesS:'أرسلناها إلى مهندس الشركة',wait:'بانتظار الشركة',fixed:'تم الحل',emptyT:'بانتظار بيانات الشبكة من الشركة',emptyP:'عندما ترسل الشركة ملفات المحطات والمغذيات والمحولات والبيوت، نفحصها ونحمّلها هنا. لا شيء مطلوب منك الآن.',emptyList:'ما ننتظره',want:[['المحطات والمغذيات','Excel'],['المحولات مع مواقعها','Excel أو Google Earth'],['البيوت (رقم الحساب، المحولة، الموقع)','Excel أو Google Earth']],import:'استيراد بيانات',imports:'عمليات الاستيراد',last:'آخر 10',
     hFile:'الملف',hWhat:'المحتوى',hRes:'النتيجة',hWho:'من ومتى',
     added:(n)=>`${n} أُضيف`,updated:(n)=>`${n} حُدِّث`,skipped:(n)=>`${n} تُرك`,warn:(n)=>`${n} تنبيه`,err:(n)=>`${n} خطأ`,ready:(n)=>`${n} جاهز`,
     rows:(n)=>`${n} صفاً`,undo:'تراجع',
@@ -415,15 +434,15 @@ const T = {
     skipErr:'استيراد الصفوف الجاهزة، وترك صفوف الأخطاء',skipErrP:'يمكنك تصحيح الأخطاء في الملف واستيراده مرة أخرى؛ الموجود يُحدَّث ولا يتكرر.',
     next:'التالي',back:'رجوع',importN:(n)=>`استيراد ${n} صفاً`,cancel:'إلغاء',
     doneT:'تم الاستيراد',doneP:'أُضيفت المحولات إلى الشبكة، وظهرت أسماؤها في القوائم لتُختار في المهام والاستمارة.',backNet:'العودة إلى الشبكة',dlReport:'تنزيل تقرير الأخطاء',
-    imp:[['transformers-feeder2.xlsx','x','tr','46','2','0','2','دارا مصطفى · اليوم 11:40'],['houses-tr0400-0420.kml','k','hs','598','0','9','5','دارا مصطفى · أمس 16:05'],['substations-feeders.xlsx','x','fd','12','0','0','0','دارا مصطفى · 02/12/2026']],
+    loads:[['substations-feeders.xlsx','x','3 محطات · 9 مغذيات','02/12/2026'],['transformers-all.xlsx','x','142 محولة','03/12/2026'],['houses-baqubah.kml','k','4,860 بيتاً','04/12/2026']],notes:[['3 محولات بدون موقع: <bdi dir="ltr">TR-0451, TR-0466, TR-0470</bdi>','wait'],['المغذي «Feeder 12» في ملف المحولات غير موجود في ملف المغذيات','wait'],['رقم المحولة <bdi dir="ltr">TR-0417</bdi> مكرر لمحولتين مختلفتين','fixed']],
     flow:'كيف يعمل',data:'ما الذي يُحفظ ومن يراه',scope:'في هذه المرحلة',
-    flowItems:['المسؤول يفتح «الشبكة»: يرى ما في الشبكة الآن (محطات ← مغذيات ← محولات ← بيوت) وآخر عمليات الاستيراد.','يضغط «استيراد بيانات» ويختار ملف Excel أو Google Earth. النظام يتعرف على محتواه (محولات مثلاً) ويمكن تغييره.','يطابق أعمدة الملف مع الحقول؛ أغلبها يُطابق تلقائياً من العناوين العربية أو الإنجليزية.','النظام يفحص كل صف ويعطي تقريراً: جاهز، تنبيه (يُستورد)، خطأ (يُترك مع السبب).','يضغط «استيراد»: يُضاف الجديد ويُحدَّث الموجود (بالرقم أو الاسم) دون تكرار. الترتيب: المحطات ثم المغذيات ثم المحولات ثم البيوت.','كل عملية استيراد تُسجّل، ويمكن التراجع عن آخرها إذا كان الملف خاطئاً (ما لم تُستخدم بياناته بعد).'],
-    dataItems:['<b>جداول جديدة للشبكة:</b> المحطات، المغذيات (على محطة)، المحولات (على مغذٍّ، مع السعة)، البيوت/الحسابات (على محولة، مع رقم الحساب والاسم والمنطقة ورقم العداد القديم إن وُجد). لكل منها موقع على الخريطة (PostGIS).','<b>القوائم تبقى كما هي:</b> كل مغذٍّ ومحولة مستوردة تُضاف إلى «القوائم» باسمها (أو تُربط بالموجود)، فتظهر في الاختيارات.','<b>سجل الاستيراد:</b> الملف، المحتوى، النتيجة، التقرير، من ومتى. الملف نفسه لا يُخزَّن.','<b>من يستطيع:</b> المسؤول فقط يستورد ويتراجع. المخطط والمراجع وغرفة السيطرة والمهندس والمدير يقرؤون الشبكة (تُعرض في المرحلتين 7 و 8). المشرف الميداني يرى بيوت مهامه فقط (لاحقاً).','<b>البيانات ملك الشركة</b> وتبقى في قاعدة بياناتها.'],
-    scopeItems:['<b>نعم:</b> جداول الشبكة، صفحة «الشبكة» مع الملخص وسجل الاستيراد، الاستيراد بأربع خطوات من Excel و Google Earth، تقرير الفحص، التحديث دون تكرار، التراجع عن آخر استيراد.','<b>لا:</b> تصفح الشبكة والبحث فيها (المرحلة 7)، الخريطة (المرحلة 8)، تعديل عنصر واحد يدوياً (المرحلة 7).','<b>ننتظر من الشركة:</b> ملفات المغذيات والمحولات والبيوت. عند وصولها أطابق أعمدتها الحقيقية، وأستوردها معك.'],
+    flowItems:['الشركة ترسل ملفاتها كما هي عندها (Excel أو Google Earth).','نحن نفحص كل صف: المكرر، الناقص (بدون موقع مثلاً)، والأسماء التي لا تتطابق بين الملفات.','نرسل قائمة المشاكل إلى مهندس الشركة، فيصححها أو يجيب عنها.','نحمّل البيانات في النظام بالترتيب: المحطات ثم المغذيات ثم المحولات ثم البيوت. المغذيات والمحولات تظهر في «القوائم» فوراً.','الشركة تفتح «الشبكة» وتجد ما حُمّل: الأعداد، الملفات ومتى حُمّلت، وما بقي ينتظر جوابها.','إذا تغيّرت البيانات لاحقاً، ترسل الشركة الملف الجديد فنحدّث الموجود دون تكرار.'],
+    dataItems:['<b>جداول جديدة للشبكة:</b> المحطات، المغذيات (على محطة)، المحولات (على مغذٍّ، مع السعة)، البيوت/الحسابات (على محولة، مع رقم الحساب والاسم والمنطقة ورقم العداد القديم إن وُجد). لكل منها موقع على الخريطة (PostGIS).','<b>القوائم تبقى كما هي:</b> كل مغذٍّ ومحولة مستوردة تُضاف إلى «القوائم» باسمها (أو تُربط بالموجود)، فتظهر في الاختيارات.','<b>سجل التحميل:</b> كل ملف حمّلناه، ومتى، وكم عنصراً. وملاحظات الفحص التي تنتظر جواب الشركة.','<b>من يستطيع:</b> لا أحد في التطبيق يحمّل أو يحذف بيانات الشبكة؛ نحن نحمّلها من جهتنا. المسؤول يرى صفحة «الشبكة». المخطط والمراجع وغرفة السيطرة والمهندس والمدير يقرؤون الشبكة (تُعرض في المرحلتين 7 و 8).','<b>البيانات ملك الشركة</b> وتبقى في قاعدة بياناتها.'],
+    scopeItems:['<b>نعم:</b> جداول الشبكة، أداة التحميل عندنا (فحص وتنظيف وتحميل وتحديث دون تكرار)، صفحة «الشبكة» بحالتيها: قبل وصول البيانات وبعد التحميل.','<b>لا:</b> شاشة استيراد للشركة، تصفح الشبكة والبحث فيها (المرحلة 7)، الخريطة (المرحلة 8).','<b>ننتظر من الشركة:</b> ملفات المحطات والمغذيات والمحولات والبيوت. نبني الجداول الآن، ونحمّل البيانات يوم تصل.'],
     ask:'<b>ملاحظاتك:</b> اترك تعليقاً على أي جزء. بعد موافقتك أبني المرحلة وأطبّق تغييرات قاعدة البيانات.'},
-  en:{eyebrow:'Phase 6 of 30 · Network data',title:'Network data: tables and import',
-    lead:'The administrator imports the company’s data (Excel or Google Earth): substations, feeders, transformers and houses with their locations. Every row is checked before saving, with a report of what will be added and what has a problem.',
-    desk:'Computer',phone:'Phone',screen:'Screen:',sHome:'Network',s1:'1 File',s2:'2 Columns',s3:'3 Check',s4:'4 Done',
+  en:{eyebrow:'Phase 6 of 30 · Network data',title:'Network data: we load it, ready for the company',
+    lead:'The company sends its files (Excel or Google Earth); we check them, clean them and load them into the system: substations, feeders, transformers and houses with their locations. The company imports nothing: it opens the app and finds the network ready.',
+    desk:'Computer',phone:'Phone',screen:'Screen:',sEmpty:'Before the data',sHome:'After loading',s1:'1 File',s2:'2 Columns',s3:'3 Check',s4:'4 Done',
     sample:'Sample',samplenote:'Numbers and names are examples; the real data comes from the company.',
     app:'Smart Meter Operations',sub:'Nawafith Al-Emaar',lang:'عربي',menu:'Menu',
     nav:{home:'Home',users:'Users',lists:'Lists',network:'Network',stock:'Stock',settings:'Settings',more:'More'},
@@ -432,7 +451,7 @@ const T = {
     lv:{sub:'substations',fd:'feeders',tr:'transformers',hs:'houses'},
     lv1:{sub:'Substations',fd:'Feeders',tr:'Transformers',hs:'Houses'},
     lvHint:{sub:'Name, code, location',fd:'Name, substation, voltage',tr:'Number, feeder, capacity, location',hs:'Account no., transformer, location'},
-    whatIn:'What is in the network now',import:'Import data',imports:'Imports',last:'Last 10',
+    whatIn:'What is in the network now',loadsT:'Data loaded',loadsS:'Loaded by the development team',notesT:'Needs the company’s answer',notesS:'Sent to the company’s engineer',wait:'Waiting for the company',fixed:'Solved',emptyT:'Waiting for the network data from the company',emptyP:'When the company sends the substation, feeder, transformer and house files, we check them and load them here. Nothing is needed from you now.',emptyList:'What we are waiting for',want:[['Substations and feeders','Excel'],['Transformers with their locations','Excel or Google Earth'],['Houses (account no., transformer, location)','Excel or Google Earth']],import:'Import data',imports:'Imports',last:'Last 10',
     hFile:'File',hWhat:'Contains',hRes:'Result',hWho:'Who and when',
     added:(n)=>`${n} added`,updated:(n)=>`${n} updated`,skipped:(n)=>`${n} skipped`,warn:(n)=>`${n} warnings`,err:(n)=>`${n} errors`,ready:(n)=>`${n} ready`,
     rows:(n)=>`${n} rows`,undo:'Undo',
@@ -449,14 +468,14 @@ const T = {
     skipErr:'Import the ready rows and leave the error rows',skipErrP:'You can fix the errors in the file and import it again; what exists is updated, never doubled.',
     next:'Next',back:'Back',importN:(n)=>`Import ${n} rows`,cancel:'Cancel',
     doneT:'Import finished',doneP:'The transformers were added to the network, and their names appear in the lists to be picked in tasks and the form.',backNet:'Back to the network',dlReport:'Download the error report',
-    imp:[['transformers-feeder2.xlsx','x','tr','46','2','0','2','Dara Mustafa · today 11:40'],['houses-tr0400-0420.kml','k','hs','598','0','9','5','Dara Mustafa · yesterday 16:05'],['substations-feeders.xlsx','x','fd','12','0','0','0','Dara Mustafa · 02/12/2026']],
+    loads:[['substations-feeders.xlsx','x','3 substations · 9 feeders','02/12/2026'],['transformers-all.xlsx','x','142 transformers','03/12/2026'],['houses-baqubah.kml','k','4,860 houses','04/12/2026']],notes:[['3 transformers have no location (TR-0451, TR-0466, TR-0470)','wait'],['Feeder "Feeder 12" in the transformers file is not in the feeders file','wait'],['Transformer number TR-0417 is used for two different transformers','fixed']],
     flow:'How it works',data:'What is saved and who can see it',scope:'In this phase',
-    flowItems:['The administrator opens "Network": what is in the network now (substations → feeders → transformers → houses) and the latest imports.','They press "Import data" and choose an Excel or Google Earth file. The system recognises what it holds (transformers, say), which can be changed.','They match the file’s columns to the fields; most match automatically from Arabic or English headings.','The system checks every row and gives a report: ready, warning (imported), error (left out, with the reason).','They press "Import": new items are added and existing ones updated (by number or name), never doubled. Order: substations, then feeders, transformers, houses.','Every import is logged, and the last one can be undone if the file was wrong (unless its data is already in use).'],
-    dataItems:['<b>New network tables:</b> substations, feeders (on a substation), transformers (on a feeder, with capacity), houses / accounts (on a transformer, with account number, name, area and old meter serial if any). Each has a location on the map (PostGIS).','<b>The lists stay:</b> every imported feeder and transformer is added to "Lists" by name (or linked to the one there), so it appears in the pickers.','<b>Import log:</b> file name, contents, result, report, who and when. The file itself is not stored.','<b>Who can:</b> only the administrator imports and undoes. Planner, reviewer, control room, engineer and manager read the network (shown in phases 7 and 8). The field supervisor sees only the houses of their tasks (later).','<b>The data belongs to the company</b> and stays in its database.'],
-    scopeItems:['<b>Yes:</b> the network tables, the "Network" page with the summary and import log, a 4-step import from Excel and Google Earth, the check report, updating without doubling, undoing the last import.','<b>No:</b> browsing and searching the network (phase 7), the map (phase 8), editing one item by hand (phase 7).','<b>Waiting for the company:</b> the feeder, transformer and house files. When they arrive I match their real columns and import them with you.'],
+    flowItems:['The company sends its files as they have them (Excel or Google Earth).','We check every row: repeated, missing (no location, say), and names that do not match between files.','We send the list of problems to the company’s engineer, who fixes or answers them.','We load the data into the system in order: substations, feeders, transformers, houses. Feeders and transformers appear in "Lists" at once.','The company opens "Network" and finds what was loaded: the counts, the files and when, and what still waits for their answer.','If the data changes later, the company sends the new file and we update what exists, never doubled.'],
+    dataItems:['<b>New network tables:</b> substations, feeders (on a substation), transformers (on a feeder, with capacity), houses / accounts (on a transformer, with account number, name, area and old meter serial if any). Each has a location on the map (PostGIS).','<b>The lists stay:</b> every imported feeder and transformer is added to "Lists" by name (or linked to the one there), so it appears in the pickers.','<b>Load log:</b> every file we loaded, when, and how many items. And the check notes waiting for the company’s answer.','<b>Who can:</b> nobody in the app loads or deletes network data; we load it on our side. The administrator sees the "Network" page. Planner, reviewer, control room, engineer and manager read the network (shown in phases 7 and 8).','<b>The data belongs to the company</b> and stays in its database.'],
+    scopeItems:['<b>Yes:</b> the network tables, our loading tool (check, clean, load, update without doubling), the "Network" page in both states: before the data arrives and after loading.','<b>No:</b> an import screen for the company, browsing and searching the network (phase 7), the map (phase 8).','<b>Waiting for the company:</b> the substation, feeder, transformer and house files. We build the tables now and load the data the day it arrives.'],
     ask:'<b>Your notes:</b> leave a comment on any part. Once you approve, I build the phase and apply the database changes.'}
 };
-let S = {lang:'ar', view:'desk', screen:'home', kind:'tr', rtab:'all', toast:false};
+let S = {lang:'ar', view:'desk', screen:'empty', kind:'tr', rtab:'all', toast:false};
 try{ const l = localStorage.getItem('mo-lang'); if(l==='ar'||l==='en') S.lang=l; }catch(e){}
 if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) S.view='phone';
 const $ = (id)=>document.getElementById(id);
@@ -483,11 +502,17 @@ function resPills(r){
 function home(){
   const t=L();
   return `<div class="sec-t"><b>${t.whatIn}</b></div>${chain()}
-    <div class="sec-t"><b>${t.imports}</b><span>${t.last}</span></div>
-    <div class="list"><div class="irow head"><span>${t.hFile}</span><span>${t.hWhat}</span><span>${t.hRes}</span><span>${t.hWho}</span></div>
-    ${t.imp.map((r,i)=>`<div class="irow"><span class="file"><span class="ic ${r[1]}">${r[1]==='x'?'XLS':'KML'}</span><span style="min-width:0"><b dir="ltr" style="text-align:start">${r[0]}</b><small>${t.rows(+r[3]+ +r[4]+ +r[6])}</small></span></span>
-      <span><span class="pill p-gr">${t.lv1[r[2]]}</span></span>${resPills([r[3],r[4],r[5],r[6]])}
-      <span class="muted" style="display:flex;align-items:center;justify-content:space-between;gap:8px">${r[7]}${i===0?`<button class="btn ghost" style="padding:6px 10px;font-size:12.5px">${svg('undo')}${t.undo}</button>`:''}</span></div>`).join('')}</div>`;
+    <div class="two">
+      <section><div class="sec-t"><b>${t.loadsT}</b><span>${t.loadsS}</span></div>
+        <div class="list">${t.loads.map(r=>`<div class="lrow"><span class="file"><span class="ic ${r[1]}">${r[1]==='x'?'XLS':'KML'}</span><span style="min-width:0"><b><bdi>${r[0]}</bdi></b><small>${r[2]}</small></span></span><span class="muted"><bdi>${r[3]}</bdi></span></div>`).join('')}</div></section>
+      <section><div class="sec-t"><b>${t.notesT}</b><span>${t.notesS}</span></div>
+        <div class="list">${t.notes.map(n=>`<div class="lrow note2"><span>${n[0]}</span><span class="pill ${n[1]==='wait'?'p-wr':'p-ok'}">${n[1]==='wait'?t.wait:t.fixed}</span></div>`).join('')}</div></section>
+    </div>`;
+}
+function empty(){
+  const t=L();
+  return `<div class="emptyc"><span class="ti">${svg('network')}</span><h3>${t.emptyT}</h3><p>${t.emptyP}</p>
+    <div class="want"><b>${t.emptyList}</b>${t.want.map((w,i)=>`<div class="wrow"><span class="ti ${['c-fd','c-tr','c-hs'][i]}">${svg(['feeder','tx','house'][i])}</span><span><b>${w[0]}</b><small><bdi>${w[1]}</bdi></small></span><span class="pill p-wr">${t.wait}</span></div>`).join('')}</div></div>`;
 }
 function stepsBar(){
   const t=L(), s=step();
@@ -528,16 +553,17 @@ function wizFootBtns(){
   return `${s>1?`<button class="btn ghost" data-go="f${s-1}">${t.back}</button>`:`<button class="btn ghost" data-screen="home">${t.cancel}</button>`}<span class="sp"></span><button class="btn" data-go="f${s+1}">${nxt}</button>`;
 }
 function desk(){
-  const t=L(), wiz=step()>0;
+  const t=L();
   return `<div class="app desk" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">${sidebar()}
-    <div class="main"><div class="bar"><div class="ttl"><h2>${wiz?t.import:t.pTitle}</h2><div class="crumb">${t.crumb}${wiz?' · '+t.import:''}</div></div><button class="chip" data-lang>${svg('globe')}${t.lang}</button></div>
-      <div class="content">${wiz?`<div class="wiz">${stepsBar()}<div class="wbody">${wizBody()}</div>${step()<4?`<div class="wfoot">${wizFootBtns()}</div>`:''}</div>`:
-        `<div class="tbar"><span class="sp"></span><button class="btn" data-go="f1">${svg('upload')}${t.import}</button></div>${home()}`}</div></div></div>`;
+    <div class="main"><div class="bar"><div class="ttl"><h2>${t.pTitle}</h2><div class="crumb">${t.crumb}</div></div><button class="chip" data-lang>${svg('globe')}${t.lang}</button></div>
+      <div class="content">${S.screen==='empty'?empty():home()}</div></div></div>`;
 }
 function phoneHome(){
   const t=L();
-  return `<div class="gtitle">${t.whatIn}</div><div class="group">${LV.map(([k])=>`<div class="grow"><span class="ti ${lvStyle(k)}">${svg(lvIcon(k))}</span><span class="tt"><b>${t.lv1[k]}</b><small>${t.lvHint[k]}</small></span><span class="num">${COUNTS[k]}</span></div>`).join('')}</div>
-  <div class="gtitle">${t.imports}<span>${t.last}</span></div><div class="group">${t.imp.map(r=>`<div class="grow"><span class="ti ${r[1]==='x'?'':''}" style="${r[1]==='x'?'background:#e5f3ea;color:#2c8650':'background:#e7f0fa;color:#2563a8'}">${r[1]==='x'?'XLS':'KML'}</span><span class="tt"><b dir="ltr" style="text-align:start">${r[0]}</b><small>${t.lv1[r[2]]} · ${r[7]}</small>${resPills([r[3],r[4],r[5],r[6]])}</span></div>`).join('')}</div>`;
+  if (S.screen==='empty') return empty();
+  return `<div class="gtitle">${t.whatIn}</div><div class="group">${LV.map(([k])=>`<div class="grow"><span class="ti ${lvStyle(k)}">${svg(lvIcon(k))}</span><span class="tt"><b>${t.lv1[k]}</b></span><span class="num">${COUNTS[k]}</span></div>`).join('')}</div>
+  <div class="gtitle">${t.loadsT}</div><div class="group">${t.loads.map(r=>`<div class="grow"><span class="ti" style="${r[1]==='x'?'background:#e5f3ea;color:#2c8650':'background:#e7f0fa;color:#2563a8'}">${r[1]==='x'?'XLS':'KML'}</span><span class="tt"><b><bdi>${r[0]}</bdi></b><small>${r[2]} · <bdi>${r[3]}</bdi></small></span></div>`).join('')}</div>
+  <div class="gtitle">${t.notesT}</div><div class="group">${t.notes.map(n=>`<div class="grow"><span class="tt"><b style="white-space:normal;font-size:14px">${n[0]}</b><span class="res" style="margin-top:6px"><span class="pill ${n[1]==='wait'?'p-wr':'p-ok'}">${n[1]==='wait'?t.wait:t.fixed}</span></span></span></div>`).join('')}</div>`;
 }
 function phoneWizard(){
   const t=L(), s=step();
@@ -547,14 +573,13 @@ function phoneWizard(){
     ${s<4?`<div class="pwf">${s>1?`<button class="btn ghost" data-go="f${s-1}">${t.back}</button>`:''}<button class="btn" data-go="f${s+1}">${s===3?t.importN(209):t.next}</button></div>`:''}</div>`;
 }
 function phone(){
-  const t=L(), wiz=step()>0;
+  const t=L();
   const tabsP = [['home','home'],['users','teams'],['lists','lists'],['more','more']];
   return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
     <div class="ptop"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><b>${t.app}</b><button class="lng" data-lang>${t.lang}</button><span class="av">${t.me.charAt(0)}</span></div>
-      <div class="greet"><div class="gt"><b>${t.pTitle}</b><span>${t.admin}</span></div><button class="addfab" data-go="f1" aria-label="${t.import}">${svg('upload')}</button></div></div>
+      <div class="greet"><div class="gt"><b>${t.pTitle}</b><span>${t.admin}</span></div></div></div>
     <div class="pbody">${phoneHome()}</div>
     <nav class="tabs" style="grid-template-columns:repeat(4,1fr)">${tabsP.map(([k,ic])=>`<button><span class="ic">${svg(ic)}</span>${t.nav[k]}</button>`).join('')}</nav>
-    ${wiz?phoneWizard():''}
   </div></div></div>`;
 }
 function render(){
@@ -565,7 +590,7 @@ function render(){
   $('v-desk').textContent = t.desk; $('v-phone').textContent = t.phone;
   $('v-desk').setAttribute('aria-pressed', S.view==='desk'); $('v-phone').setAttribute('aria-pressed', S.view==='phone');
   $('l-ar').setAttribute('aria-pressed', ar); $('l-en').setAttribute('aria-pressed', !ar);
-  $('screens').innerHTML = [['home',t.sHome],['f1',t.s1],['f2',t.s2],['f3',t.s3],['f4',t.s4]].map(([k,l])=>`<button data-screen="${k}" aria-pressed="${S.screen===k}">${l}</button>`).join('');
+  $('screens').innerHTML = [['empty',t.sEmpty],['home',t.sHome]].map(([k,l])=>`<button data-screen="${k}" aria-pressed="${S.screen===k}">${l}</button>`).join('');
   $('flow').innerHTML = t.flowItems.map(x=>`<li>${x}</li>`).join('');
   $('data').innerHTML = t.dataItems.map(x=>`<li>${x}</li>`).join('');
   $('scope').innerHTML = t.scopeItems.map(x=>`<li>${x}</li>`).join('');

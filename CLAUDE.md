@@ -108,12 +108,13 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
 - 2026-12-04: **Phases 1-5 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks, the administrator's Users page, My account with profile photo). Dara is administrator. 6 accounts (Dara + 5 who signed up; a second "Dara Mustafa SALEEM" supervisor account appeared at 12:19 on 4 Dec, not made by the tests).
-- Fix migration `20261204130000_switch_off_date` (approved by Dara): a switched-off person is now told so at sign-in. **Phase 5 (Lists) built** (https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH approved). **Phase 6 (network data and import) artifact shown**: https://claude.ai/artifact/BBXHsDEtpYQjy1o1umQhse, waiting for Dara.
+- Fix migration `20261204130000_switch_off_date` (approved by Dara): a switched-off person is now told so at sign-in. **Phase 5 (Lists) built** (https://claude.ai/artifact/PV2qwQmp5YVsUfKGTFpDaH approved). **Phase 6 (network data) artifact v2 shown — we load the company's data ourselves, no import screen**: https://claude.ai/artifact/BBXHsDEtpYQjy1o1umQhse, waiting for Dara.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
 ## Instructions from Dara
 *(Dara gives these before a phase. Copy them here word for word, with the date, then follow them. Newest first.)*
+- 2026-12-04 · "THe think is i think we should import these data and make it ready for the compnay to use" → the company's network data is checked and loaded by us (developers), not imported by the company in the app.
 - 2026-12-04 · "i have to accept each atabse edit now, whih i dont want, i gave you the full access during development on the database no need for me to accets the edit or sibmits" → `.claude/settings.json` allows every Supabase tool without asking. Data changes and checks may run without asking him; **migration files still need his approval before a push** (they change the live database through GitHub). Before handover, remove this rule.
 - 2026-12-01 · **Few questions: build the phase's artifact with the best choices and let Dara comment on it.** Ask first only when it is very important (full words in `PLAN.md` section 7).
 - 2026-12-01 · **Phases are small slices, each approved by an artifact before building** (full words in `PLAN.md` section 7). Never build a phase before Dara approves its artifact.
