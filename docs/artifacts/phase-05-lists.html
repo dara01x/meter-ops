@@ -309,6 +309,13 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .phone .greet .gt{flex:1;min-width:0}
 .phone .greet .gt b{display:block;font-size:19px;line-height:1.3}
 .phone .greet .gt span{font-size:12.5px;color:#c9d6e4}
+.ptop.slim{padding:12px 14px 14px;border-radius:0 0 22px 22px}
+.ptop.slim .prow{gap:8px}
+.ptop.slim .pt{flex:1;min-width:0;line-height:1.25}
+.ptop.slim .pt b{display:block;font-size:17px;flex:none}
+.ptop.slim .pt small{display:block;font-size:12px;color:#c9d6e4}
+.ptop.slim .addfab{width:38px;height:38px;border-radius:12px}
+.ptop.slim .addfab svg{width:20px;height:20px}
 .addfab{width:44px;height:44px;border-radius:14px;border:0;background:var(--gold);color:var(--navy);display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 8px 18px -8px rgba(212,152,54,.8)}
 .addfab svg{width:22px;height:22px}
 .pseg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:14px;background:#e6ebf2;margin-bottom:12px}
@@ -637,8 +644,7 @@ function phone(){
   const t=L(), open = S.edit!==null||S.isNew;
   const tabsP = [['home','home'],['users','teams'],['lists','lists'],['more','more']];
   return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
-    <div class="ptop"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><b>${t.app}</b><button class="lng" data-lang>${t.lang}</button><span class="av">${t.me.charAt(0)}</span></div>
-      <div class="greet"><div class="gt"><b>${t.pTitle}</b><span>${t.admin}</span></div><button class="addfab" data-new aria-label="${addLabel()}">${svg('plus')}</button></div></div>
+    <div class="ptop slim"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><span class="pt"><b>${t.pTitle}</b><small>${t.admin}</small></span><button class="lng" data-lang>${t.lang}</button><button class="addfab" data-new aria-label="${addLabel()}">${svg('plus')}</button></div></div>
     <div class="pbody"><div class="pseg" role="group">${TABS.map(([k])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${t[k]}<span class="n">${counts[k]}</span></button>`).join('')}</div>
       <label class="search">${svg('search')}<input placeholder="${searchLabel()}" aria-label="${searchLabel()}"></label>
       ${phoneRows()}</div>

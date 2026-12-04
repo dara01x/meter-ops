@@ -40,6 +40,7 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 - **What Dara said:** "I don't like the phone design make it more organized".
 - **Rule for next time:** on a phone, lists are **grouped**: a small section title, then one white card holding the rows (icon, name, one grey line of details, chevron), hidden items in their own group. Tabs are a compact segmented control (text + count, no icons). The add action is one small button in the header, not a full-width bar. No filter chips when sections can group the items instead. Edit sheets are a grey sheet with white cards per part.
 - **How to check:** on the phone screen, is every row in a grouped card under a title, and is there only one control per line above the list?
+- **Also (same day):** "this element is taking too much space from the phone's screen" (the two-row navy header). Phone headers are one slim row (logo, title + role, language, one action); the content starts high on the screen.
 
 ### 2026-12-04 · Don't add figure boxes nobody asked for
 - **What I did:** put four big figure boxes (all accounts, active, switched off, roles in use) above the users list.
