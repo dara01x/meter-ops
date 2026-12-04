@@ -35,6 +35,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-04 · Every screen must be organized on a phone, not just fit
+- **What I did:** built the My account page for the computer (three detail boxes side by side) and let the phone squeeze the same layout; the email was cut and the boxes were cramped.
+- **What Dara said:** "THE MY ACCOUNT PAGE ON MOBILE IS NOT ORGANIZED OR RESPONSIVE".
+- **Rule for next time:** design the phone layout of every screen on purpose: one column, centred headers where it helps, full-width rows, nothing cut off (long values like emails get their own full row), buttons full width. Screenshot every screen of an artifact at phone size before publishing, not only the main one.
+- **How to check:** is any text cut with "…", any box squeezed, or any row in two columns on a 360-400 px screen? Then it is not done.
+
 ### 2026-12-01 · Make the look modern, like Gulsher; Arabic in Rudaw
 - **What I did:** built the shell flat and sharp (2-3 px corners, thin borders, no colour on cards), copying the website's style, with IBM Plex Sans Arabic.
 - **What Dara said:** "it is ok but the design looks old and not modern, and i dont like the arabic font, you can take notes from gulsher hr repo about design and arabic".
