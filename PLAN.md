@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1, 2 and 3 done. Next: phase 4 (admin: users).
+- **Phase:** 1, 2 and 3 done. Phase 4 (admin: users) artifact shown, waiting for Dara.
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** publish the phase 4 artifact (the administrator's users page: list, change role and team, switch someone off). The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
+- **Next:** after approval, build phase 4 (its database changes: email/last sign-in copies, active flag, history table, admin-only rules; switching off blocks sign-in). The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on); the migration history is unchanged.
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -109,7 +109,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 1 | Skeleton and shell | Empty branded app live on its own link: logo, colours, fonts, Arabic/English switch, right to left, header, sidebar (computer), bottom bar (phone) | **done** | approved v3, then v4 modern redesign approved 2026-12-01 ("i love it") · https://claude.ai/artifact/UxSzKenxDjv3Up2Q983iHf ( 2026-12-01; copy in `docs/artifacts/phase-01-shell.html`; edits: English font Poppins, top bar less crowded). Choices: navy sidebar, bottom tab bar on phone, name «نظام العدادات الذكية» / Smart Meter Operations, Arabic first remembered per device |
 | 2 | Sign-in | Sign-in and sign-up with the team code in the new app (same live users), sign out, stays signed in, wrong-password messages | **done** (approved 2026-12-01) | https://claude.ai/artifact/Jt9pPdwwwa882gGFRF3jLS (v2, 2026-12-01; copy in `docs/artifacts/phase-02-signin.html`; edits: field focus fits the rounded box; team list readable in dark mode). Choices: email + password, «Sign in / New account» tabs, team code for new accounts, no email reset (admin changes it), old roles shown as field supervisor / office reviewer / administrator until phase 3 |
 | 3 | Roles and home screens | Each of the 7 roles gets its own menu and home screen; a person cannot open another role's pages | **done** (approved 2026-12-04) | https://claude.ai/artifact/JFeSxdpYMGnUg3knsYJ7oh (v1, 2026-12-02; copy in `docs/artifacts/phase-03-roles.html`). Includes the database change (7 roles allowed, `private.has_role`, Dara → admin) for approval |
-| 4 | Admin: users | List users, change role and team, switch someone off | planned | |
+| 4 | Admin: users | List users, change role and team, switch someone off | artifact shown | https://claude.ai/artifact/8NB8pUiHqLv557XCopJQof (v1, 2026-12-04; copy in `docs/artifacts/phase-04-users.html`). Also: admin sets a new password, history of changes, *My account* page for everyone (change own password) |
 | 5 | Admin: lists | Teams, feeders and transformers lists the office can edit | planned | |
 | 6 | Network data: tables and import | Substations, feeders, transformers, houses (service points) tables; import the client's Excel/Google Earth data with a check report | planned | |
 | 7 | Network browse | Browse and search the network (substation to feeder to transformer to houses) | planned | |
@@ -164,6 +164,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-04 · Phase 4 artifact published (users list with figures, search and filters; edit drawer: 7 roles, team, active switch, new password, history; My account with password change; phone list + sheet).
 - 2026-12-04 · **Phase 3 built** (approved): migration `seven_roles` pushed and applied by the GitHub link (checked in `supabase_migrations.schema_migrations`); Dara set to `admin`; `roleFromDb` for all 7 roles; journey + your-part on every home; `LockedPage` for another role's pages. Tested on the live database with a temporary account as supervisor and as control room (computer and phone, lock page, unknown address); account deleted. Security advisor: only the Auth password setting (known).
 - 2026-12-02 · Dara said "Build" for phase 3; the artifact came first because phase 3 changes the database (rule: Dara approves migrations before they go live). Artifact: journey of the meter with the role's steps in gold, a "your part" card per role, a locked-page screen, the SQL.
 - 2026-12-01 · **Phase 2 built** (approved v3): `src/data/auth.ts`, real `SessionProvider` with `roleFromDb`, `SignInPage` (one form for both sizes), sign-out in the sidebar and under More, preview bar removed, `profile` page moved to phase 4. Tested on the live database with a temporary account (wrong password, wrong team code, new account, reload keeps you signed in, sign out on phone and computer, upper-case email); the account was deleted afterwards (2 real accounts remain). No database change.

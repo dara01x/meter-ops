@@ -107,7 +107,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 
 ## Where we are now
 *(Keep this section up to date at the end of every step.)*
-- 2026-12-04: **Phases 1-3 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks). Dara is administrator. 5 accounts (Dara + 4 supervisors who signed up). Next: **phase 4 (admin: users)** artifact.
+- 2026-12-04: **Phases 1-3 done**: live at https://meter-ops-alpha.vercel.app (modern shell, sign-in, the 7 roles with their homes and page locks). Dara is administrator. 5 accounts (Dara + 4 supervisors who signed up). **Phase 4 (admin: users) artifact shown**: https://claude.ai/artifact/8NB8pUiHqLv557XCopJQof, waiting for Dara.
 - Client engineer already has an account on the mini form (supervisor role); to be made office staff when Dara confirms.
 - Waiting on the client: network data (feeders, transformers, houses per transformer) and the real feeder/transformer lists.
 
