@@ -74,3 +74,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - **Board columns on a phone:** a default status tab may hide the item a test waits for; wait for any card, then switch tabs.
 - **Offline opening:** supabase-js retries a failed request for several seconds; check `navigator.onLine` first and use what the phone saved, or the app sits on the loading screen.
 - **Service worker testing:** in Playwright, load the page twice online (the first load only installs the worker), then `context.setOffline(true)` and reload.
+- **Letting a trigger-guarded status change through from another trigger:** the function that should be allowed sets `set_config('app.field_work','on', true)` and the guard checks `current_setting('app.field_work', true)`; clients cannot call `set_config` through the API (phase 13, like `app.team_rename` in phase 5).
+- **Idempotent insert with a phone-made id:** a BEFORE INSERT trigger that `return null`s when the same id already exists makes a resend quiet (no error, no second row) — the trigger's own checks run before the primary key, so without it a resend fails with the wrong message.
+- **Geolocation in Playwright:** `newContext({ geolocation, permissions: ['geolocation'] })` for an allowed location; a context without the permission behaves as refused.
+- **Test data needs a feeder and transformer:** the live Lists have only teams until the company's data comes; add `TMP …` items for a test and delete them (and their `list_changes`) after.
