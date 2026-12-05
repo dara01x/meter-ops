@@ -35,11 +35,11 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
-### 2026-12-05 · Don't make it look AI generated: calm colours, normal weights
-- **What I did:** the board (v2) used a coloured bar and coloured count badge per column, bold Poppins for titles, names and numbers, gold avatars on every card, priority badges, and "meters" in bold on every card.
-- **What Dara said:** "i dont like the design of this page, it looks ai generated, colors, bold fonts and text, and a lot of other stuff".
-- **Rule for next time:** working screens are quiet: font weights 400 and 500 (600 only for the page title), text 12-14 px; greys plus navy for the one main button and the selected thing; colour only as a small dot (status, urgent), never as filled badges or bars; avatars grey; no shadows on cards, thin borders; no repeated bold numbers; say each thing once. White page, light grey column backgrounds. Look at Linear, Notion, GitHub Projects for the feel.
-- **How to check:** count the colours on the screen (more than navy + greys + small status dots = too many) and the bold words (more than the page title and card titles = too many).
+### 2026-12-05 · A "calm" redesign was reverted: keep the approved look
+- **What I did:** after Dara said the board "looks ai generated, colors, bold fonts", I made v3 very plain (greys only, weights 400/500, small dots instead of badges, grey avatars).
+- **What Dara said:** "Revert back to the design before this" → v2 (coloured column tops, count badges, gold avatars, bold titles) is kept.
+- **Rule for next time:** don't strip the brand look (navy, gold, coloured status, Poppins weights) to fix a vague "looks AI generated"; change one thing at a time and ask with the question tool which part bothers him (colours, fonts, cards, controls) before redoing a whole screen.
+- **How to check:** is my fix a full restyle answering a vague comment? Then ask which part first.
 
 ### 2026-12-05 · Work screens must look like a professional tool
 - **What I did:** the daily board had three rows of controls (views, day, team chips) plus a summary line, cards that each looked different (some with a big dashed Assign button, some with progress), and the by-team view as big cards.
