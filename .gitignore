@@ -3,3 +3,7 @@ dist
 .env
 .env.local
 *.local
+
+# Company data files (names and phones): never commit
+*.kmz
+*.kml
