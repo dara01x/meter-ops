@@ -148,9 +148,9 @@ export function TasksPage() {
         return (
           <section key={s} className="overflow-hidden rounded-tile border border-line bg-paper" style={{ borderTop: `3px solid ${STATUS_COLOR[s]}` }}>
             <div className="flex items-center gap-2 border-b border-line px-3.5 py-3">
-              <b className="text-sm">{t(ST_KEY[s])}</b>
+              <b className="whitespace-nowrap text-sm">{t(s === "waiting" ? "stShortWaiting" : ST_KEY[s])}</b>
               <span className="rounded-full px-2 text-xs font-bold" style={{ color: STATUS_COLOR[s], background: `${STATUS_COLOR[s]}1f` }}>{col.length}</span>
-              <span className="ms-auto text-xs text-muted">{countText(lang, meters, "meters")}</span>
+              <span className="ms-auto whitespace-nowrap text-xs text-muted">{countText(lang, meters, "meters")}</span>
             </div>
             <div className="flex min-h-[240px] flex-col gap-2.5 bg-[#f7f9fb] p-2.5">
               {col.length ? col.map((x) => <Card key={x.id} x={x} />) : <div className="rounded-ctl border-[1.5px] border-dashed border-line p-4 text-center text-[12.5px] text-muted">{t("boardEmpty")}</div>}
@@ -176,13 +176,13 @@ export function TasksPage() {
         <tbody>
           {teamRows.map(({ tm, xs, meters, people }) => (
             <tr key={tm.id} className="border-t border-line">
-              <td className="px-3.5 py-3"><span className="flex items-center gap-2.5"><span className="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-[#e7f0fa] text-[#2563a8]"><Icon name="teams" className="h-[17px] w-[17px]" /></span><b><bdi>{tm.value}</bdi></b></span></td>
+              <td className="px-3.5 py-3"><span className="flex items-center gap-2.5"><span className="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-[#e7f0fa] text-[#2563a8]"><Icon name="teams" className="h-[17px] w-[17px]" /></span><b className="whitespace-nowrap"><bdi>{tm.value}</bdi></b></span></td>
               <td className="px-3.5 py-3"><span className="flex items-center gap-1.5">{people.map((p) => <Avatar key={p.id} text={p.full_name} size={24} />)}<span className="text-[12.5px] text-muted">{people.map((p) => p.full_name).join(lang === "ar" ? "، " : ", ") || "—"}</span></span></td>
               <td className="px-3.5 py-3"><b>{xs.length}</b></td>
               <td className="px-3.5 py-3"><b>{meters}</b></td>
               <td className="px-3.5 py-3">
                 <span className="flex flex-wrap gap-1">
-                  {BOARD.map((s) => { const n = xs.filter((x) => x.status === s).length; return n ? <span key={s} className="rounded-full px-2 text-[11.5px] font-semibold" style={{ color: STATUS_COLOR[s], background: `${STATUS_COLOR[s]}1f` }}>{n} {t(ST_SHORT[s])}</span> : null; })}
+                  {BOARD.map((s) => { const n = xs.filter((x) => x.status === s).length; return n ? <span key={s} className="whitespace-nowrap rounded-full px-2 text-[11.5px] font-semibold" style={{ color: STATUS_COLOR[s], background: `${STATUS_COLOR[s]}1f` }}>{n} {t(ST_SHORT[s])}</span> : null; })}
                   {!xs.length && <span className="text-xs text-muted">—</span>}
                 </span>
               </td>

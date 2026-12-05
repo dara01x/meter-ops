@@ -70,3 +70,5 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - **Supabase connector prompts:** a long test script (many CREATE statements) makes the connector ask Dara to confirm; when he is not watching, the call times out after ~4 minutes and nothing runs. Tell him to watch for the prompt (or set Always allow), then run again.
 - **Cascade deletes and history triggers:** a BEFORE DELETE trigger on a child table that looks up its parent finds nothing when the parent is being deleted (cascade) — guard for "parent not found". Cleaning up test data: `set local session_replication_role = replica` inside a transaction skips triggers.
 - **Reset counters after tests** so the client's first real record gets number 1 (`alter sequence ... restart with 1`).
+- **Sequences are not rolled back:** a test inside `begin … rollback` still uses up sequence numbers (the first live task became T-0002). Reset the sequence after testing.
+- **Board columns on a phone:** a default status tab may hide the item a test waits for; wait for any card, then switch tabs.
