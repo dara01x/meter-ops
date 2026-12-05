@@ -35,6 +35,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-05 · Work screens must look like a professional tool
+- **What I did:** the daily board had three rows of controls (views, day, team chips) plus a summary line, cards that each looked different (some with a big dashed Assign button, some with progress), and the by-team view as big cards.
+- **What Dara said:** "the design is not really profianlly organized".
+- **Rule for next time:** follow the tools people know (Linear, Jira, Asana): **one control row** (day, filter as a dropdown, view switch, main action); **every card has the same structure** (code + priority on top, title, one muted meta line, the same footer); counts live in column headers, not in extra lines; overviews are **tables**, not big cards; a choice list is grouped under small headings; actions are small links, not big dashed buttons.
+- **How to check:** how many rows of controls are above the content (more than one = redo)? Do all cards in a column line up the same? Is any number shown twice?
+
 ### 2026-12-04 · Phone lists: grouped and calm, not stacked cards and chips
 - **What I did:** on the phone Lists page, stacked: big icon tabs, search, scrolling filter chips, a full-width add button, then one floating card per item with chips.
 - **What Dara said:** "I don't like the phone design make it more organized".

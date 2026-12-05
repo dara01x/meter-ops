@@ -189,98 +189,105 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .app .phone .journey{display:none}
 @media (prefers-reduced-motion:reduce){.card,.arrow{transition:none}.card:hover{transform:none}}
 
-/* ===== phase 10: assign and daily board ===== */
+/* ===== phase 10 v2: assign and daily board (cleaner, one control row, uniform cards) ===== */
 .app{color-scheme:light}
-.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer;white-space:nowrap}
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:9px 15px;font-size:14px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer;white-space:nowrap}
 .app .btn svg{width:17px;height:17px;flex:none}
 .app .btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
-.app .btn.sm{padding:6px 11px;font-size:12.5px;border-radius:10px}
-.app .btn.sm svg{width:15px;height:15px}
-.muted{color:var(--muted);font-size:13px}
-.tbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.tbar .sp{flex:1}
-.seg2{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
-.seg2 button{border:0;background:transparent;border-radius:10px;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
-.seg2 button svg{width:16px;height:16px}
-.seg2 button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:600}
-.daynav{display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 6px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
-.daynav button{width:32px;height:32px;border-radius:10px;border:0;background:var(--app-bg);cursor:pointer;display:grid;place-items:center}
-.daynav button svg{width:16px;height:16px}
-[dir=rtl] .daynav button svg{transform:scaleX(-1)}
-.daynav span{padding:0 6px;white-space:nowrap}
-.sumline{font-size:13px;color:var(--muted);margin:0 2px 14px}
-.sumline b{color:var(--ink)}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip2{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
-.chip2[aria-pressed=true]{background:#e7f0fa;border-color:#b8cfe8;color:#1f4f86;font-weight:600}
+.muted{color:var(--muted)}
+/* one control row */
+.ctl{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ctl .sp{flex:1}
+.day{display:flex;align-items:center;gap:2px;height:40px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 4px}
+.day button{width:30px;height:30px;border:0;background:transparent;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.day button:hover{background:var(--app-bg)}
+.day button svg{width:16px;height:16px}
+[dir=rtl] .day button svg{transform:scaleX(-1)}
+.day b{font-size:14px;padding:0 8px;white-space:nowrap}
+.sel{height:40px;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:13.5px;color:var(--ink)}
+.sel svg{width:15px;height:15px;color:var(--muted)}
+.views{display:flex;height:40px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.views button{border:0;background:transparent;border-radius:9px;padding:0 11px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.views button svg{width:16px;height:16px}
+.views button[aria-pressed=true]{background:var(--navy-50);color:var(--navy);font-weight:600}
 /* board */
-.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
-.col{background:#eaeef4;border-radius:18px;padding:10px;min-height:200px}
-.colh{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;font-size:13.5px;font-weight:700}
-.colh i{width:9px;height:9px;border-radius:50%}
-.colh .n{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--muted);background:#fff;border-radius:999px;padding:1px 8px}
-.kc{display:block;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;text-align:start;cursor:pointer;box-shadow:var(--shadow)}
-.kc:hover{box-shadow:var(--lift)}
-.kc .r1{display:flex;align-items:center;gap:8px}
-.kc .r1 b{font-size:14.5px}
-.kc .r1 .pill{margin-inline-start:auto}
-.kc .ar{font-size:13px;margin-top:2px}
-.kc .fd{font-size:12px;color:var(--muted);margin-top:4px}
-.asg{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px}
-.asg .av{width:26px;height:26px;font-size:11px;flex:none}
-.asg b{display:block;font-size:12.5px;line-height:1.3}.asg small{display:block;font-size:11.5px;color:var(--muted)}
-.prog{margin-top:9px}
-.prog .pb{height:6px;border-radius:6px;background:var(--app-bg);overflow:hidden}
-.prog .pb i{display:block;height:100%;border-radius:6px;background:var(--gold)}
-.prog .pb i.full{background:#2c8650}
-.prog .tx{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px}
-.prog .tx b{color:var(--ink)}
-.assignbtn{margin-top:10px;width:100%;border:1.5px dashed #b8cfe8;background:#f4f8fd;color:#1f4f86;border-radius:12px;padding:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.assignbtn svg{width:15px;height:15px}
-.pill{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.pr-n{background:var(--app-bg);color:var(--muted)}.pr-h{background:#fbf1de;color:#8a5f13}.pr-u{background:#fbe9e3;color:#a4402c}
-.s-w{background:#eeedfb;color:#5a52b5}.s-a{background:#e7f0fa;color:#2563a8}.s-p{background:#fbf1de;color:#8a5f13}.s-d{background:#e5f3ea;color:#2c8650}
-/* by team */
-.teams{display:flex;flex-direction:column;gap:12px}
-.trow{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-.trh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#e7f0fa,#f6f9fd)}
-.trh .ti{width:38px;height:38px;border-radius:12px;background:#fff;color:#2563a8;display:grid;place-items:center}
-.trh .ti svg{width:19px;height:19px}
-.trh b{font-size:15px}.trh small{display:block;font-size:12px;color:var(--muted)}
-.trh .tot{margin-inline-start:auto;text-align:end;font-size:12.5px;color:var(--muted)}
-.trh .tot b{display:block;font-size:16px;color:var(--ink)}
-.trb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:10px}
-.trb .kc{margin:0;box-shadow:none}
-.free{font-size:12.5px;color:var(--muted);padding:12px 14px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.colh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:3px solid var(--c);border-bottom:1px solid var(--line)}
+.colh b{font-size:14px}
+.colh .n{font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:999px;padding:1px 8px}
+.colh .m{margin-inline-start:auto;font-size:12px;color:var(--muted)}
+.colb{padding:10px;display:flex;flex-direction:column;gap:10px;background:#f7f9fb;min-height:240px}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;font-size:12.5px;color:var(--muted)}
+.kc{display:block;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:start;cursor:pointer;box-shadow:0 1px 2px rgba(5,30,57,.05)}
+.kc:hover{border-color:#c5d1de;box-shadow:0 6px 16px -10px rgba(5,30,57,.35)}
+.kc .r1{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.kc .cd{font-weight:600;letter-spacing:.2px}
+.prd{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600}
+.prd i{width:7px;height:7px;border-radius:50%}
+.prd.n{color:var(--muted)}.prd.n i{background:#a6b2c0}
+.prd.h{color:#8a5f13}.prd.h i{background:#d49836}
+.prd.u{color:#a4402c}.prd.u i{background:#d0553c}
+.kc .ar{display:block;font-size:14.5px;font-weight:600;margin:5px 0 2px}
+.kc .mt{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .pg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.kc .pg .tr{flex:1;height:5px;border-radius:5px;background:var(--app-bg);overflow:hidden}
+.kc .pg .tr i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.kc .pg .tr i.full{background:#2c8650}
+.kc .ft{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.kc .ft .av{width:24px;height:24px;font-size:10.5px;flex:none}
+.kc .ft .nm{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .ft .tg{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.kc .ft .tg b{color:var(--ink);font-size:13.5px}
+.una{display:flex;align-items:center;gap:6px;flex:1;font-size:12.5px;color:var(--muted)}
+.una i{width:24px;height:24px;border-radius:50%;border:1.5px dashed #b6c3d1;flex:none}
+.app .alink{border:0;background:transparent;color:var(--gold-700);font-weight:700;font-size:12.5px;cursor:pointer;padding:0}
+/* by team table */
+.tt{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tt table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tt th{background:var(--app-bg);color:var(--muted);font-size:12px;font-weight:600;text-align:start;padding:10px 14px}
+.tt td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:middle}
+.tt .tm{display:flex;align-items:center;gap:10px}
+.tt .tm .ti{width:34px;height:34px;border-radius:10px;background:#e7f0fa;color:#2563a8;display:grid;place-items:center}
+.tt .tm .ti svg{width:17px;height:17px}
+.avs{display:flex;align-items:center;gap:6px}
+.avs .av{width:24px;height:24px;font-size:10.5px}
+.bar2{display:flex;align-items:center;gap:8px;min-width:140px}
+.bar2 .tr{flex:1;height:6px;border-radius:6px;background:var(--app-bg);overflow:hidden}
+.bar2 .tr i{display:block;height:100%;background:var(--gold)}
+.dots{display:flex;gap:4px}
+.dots span{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px}
+.d-w{background:#eeedfb;color:#5a52b5}.d-a{background:#e7f0fa;color:#2563a8}.d-p{background:#fbf1de;color:#8a5f13}.d-d{background:#e5f3ea;color:#2c8650}
 /* assign panel */
 .mainwrap{position:relative;min-height:0;display:flex;flex-direction:column}
 .dim{position:absolute;inset:0;background:rgba(3,20,42,.35);z-index:5}
-.drawer{position:absolute;inset-block:0;inset-inline-end:0;width:440px;max-width:100%;background:var(--app-bg);z-index:6;display:flex;flex-direction:column;box-shadow:-18px 0 40px -20px rgba(3,20,42,.4)}
+.drawer{position:absolute;inset-block:0;inset-inline-end:0;width:430px;max-width:100%;background:var(--paper);z-index:6;display:flex;flex-direction:column;box-shadow:-18px 0 40px -20px rgba(3,20,42,.4)}
 [dir=rtl] .drawer{box-shadow:18px 0 40px -20px rgba(3,20,42,.4)}
-.dhead{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--paper);border-bottom:1px solid var(--line)}
-.dhead .ti{width:44px;height:44px;border-radius:13px;background:#e7f0fa;color:#2563a8;display:grid;place-items:center;flex:none}
-.dhead .ti svg{width:22px;height:22px}
-.dhead .dn{flex:1;min-width:0}.dhead b{display:block;font-size:17px}.dhead small{font-size:12.5px;color:var(--muted)}
-.dhead .x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center;flex:none}
-.dhead .x svg{width:16px;height:16px}
-.dbody{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.scard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}
-.lab{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
-.tsum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
-.tsum .tr{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#fbf1de;color:#8a5f13}
-.tpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.tpick button{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 6px;font-size:13.5px;cursor:pointer}
-.tpick button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
-.sup{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px;margin-bottom:6px;cursor:pointer;text-align:start}
-.sup .av{width:36px;height:36px;font-size:14px;flex:none}
-.sup .tt{flex:1;min-width:0}.sup b{display:block;font-size:14px}.sup small{font-size:12px;color:var(--muted)}
-.sup .rd{width:20px;height:20px;border-radius:50%;border:2px solid #b6c3d1;flex:none}
-.sup[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 3px rgba(5,30,57,.1)}
-.sup[aria-pressed=true] .rd{border:6px solid var(--navy)}
-.busy{font-size:11.5px;font-weight:600;color:#8a5f13;background:#fbf1de;border-radius:999px;padding:1px 8px;margin-inline-start:6px}
-.note{font-size:12.5px;color:var(--muted);margin:0}
-.dfoot{display:flex;gap:10px;padding:12px 16px;background:var(--paper);border-top:1px solid var(--line)}
-.dfoot .btn{flex:1;padding:12px}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.dh .dn{flex:1;min-width:0}
+.dh .dn small{display:block;font-size:12px;color:var(--muted)}
+.dh .dn b{display:block;font-size:17px;margin:2px 0}
+.dh .dn span{font-size:12.5px;color:var(--muted)}
+.dh .x{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center;flex:none}
+.dh .x svg{width:15px;height:15px}
+.db{flex:1;overflow:auto;padding:14px 18px}
+.lab{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.grp{margin-bottom:14px}
+.grp h5{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.sup{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;text-align:start}
+.sup:hover{background:#fafbfd}
+.sup .av{width:34px;height:34px;font-size:13px;flex:none}
+.sup .t2{flex:1;min-width:0}
+.sup b{display:block;font-size:14px}
+.sup .ld{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.sup .ld .tr{width:70px;height:4px;border-radius:4px;background:var(--app-bg);overflow:hidden}
+.sup .ld .tr i{display:block;height:100%;background:#8aa3bd}
+.sup .rd{width:18px;height:18px;border-radius:50%;border:2px solid #b6c3d1;flex:none}
+.sup[aria-pressed=true]{border-color:var(--navy);background:var(--navy-50)}
+.sup[aria-pressed=true] .rd{border:5px solid var(--navy)}
+.hint{font-size:12px;color:var(--muted);background:var(--app-bg);border-radius:10px;padding:9px 11px;margin:4px 0 0}
+.df{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+.df .btn{flex:1;padding:11px}
 .toast{position:absolute;inset-block-end:18px;inset-inline-start:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px;z-index:7;white-space:nowrap}
 [dir=rtl] .toast{transform:translateX(50%)}
 .phone .toast{inset-block-end:96px}
@@ -289,22 +296,27 @@ h1{font-size:27px;line-height:1.25;margin:2px 0 6px;text-wrap:balance}
 .phone .greet .gt{flex:1;min-width:0}
 .phone .greet .gt b{display:block;font-size:19px;line-height:1.3}
 .phone .greet .gt span{font-size:12.5px;color:#c9d6e4}
-.pday{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:10px;font-size:14px;font-weight:600}
-.pday button{width:34px;height:34px;border-radius:10px;border:0;background:var(--app-bg);display:grid;place-items:center}
-.pday button svg{width:16px;height:16px}
-[dir=rtl] .pday button svg{transform:scaleX(-1)}
-.pst{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border-radius:14px;background:#e6ebf2;margin-bottom:12px}
-.pst button{border:0;background:transparent;border-radius:11px;padding:7px 2px;font-size:12px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}
-.pst button b{font-size:15px;color:var(--ink)}
-.pst button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 2px 6px -2px rgba(5,30,57,.25)}
-.phone .kc{border-radius:18px}
-.pw{position:absolute;inset:0;background:var(--app-bg);z-index:6;display:flex;flex-direction:column}
-.pwh{display:flex;align-items:center;gap:10px;padding:14px;background:var(--paper);border-bottom:1px solid var(--line)}
-.pwh .x{width:34px;height:34px;border-radius:50%;border:0;background:#e1e7ef;display:grid;place-items:center;cursor:pointer;flex:none}
-.pwh .x svg{width:15px;height:15px}
-.pwh .tt{flex:1;min-width:0}.pwh .tt b{display:block;font-size:16px}.pwh .tt span{font-size:12.5px;color:var(--muted)}
-.pwb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
-.pwf{display:flex;gap:10px;padding:12px 14px 16px;background:var(--paper);border-top:1px solid var(--line)}
+.prow3{display:flex;gap:8px;margin-bottom:10px}
+.prow3 .day{flex:1;justify-content:space-between}
+.vbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;color:var(--navy)}
+.vbtn svg{width:18px;height:18px}
+.utabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);margin:0 -14px 12px;padding:0 6px;background:var(--app-bg)}
+.utabs button{border:0;background:transparent;padding:10px 2px 9px;font-size:12.5px;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.utabs button b{font-size:11.5px;font-weight:700;background:#e1e7ef;color:var(--muted);border-radius:999px;padding:0 6px}
+.utabs button[aria-pressed=true]{color:var(--navy);font-weight:700;border-bottom-color:var(--gold)}
+.utabs button[aria-pressed=true] b{background:var(--navy);color:#fff}
+.plist{display:flex;flex-direction:column;gap:10px}
+.tcards{display:flex;flex-direction:column;gap:10px}
+.tcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tcard .h{display:flex;align-items:center;gap:10px}
+.tcard .h .ti{width:34px;height:34px;border-radius:10px;background:#e7f0fa;color:#2563a8;display:grid;place-items:center}
+.tcard .h .ti svg{width:17px;height:17px}
+.tcard .h b{flex:1;font-size:15px}
+.tcard .h span{font-size:12.5px;color:var(--muted)}
+.tcard .s{font-size:12.5px;color:var(--muted);margin-top:8px}
+.pw{position:absolute;inset:0;background:var(--paper);z-index:6;display:flex;flex-direction:column}
+.pw .dh{padding-top:14px}
+.pwf{display:flex;padding:12px 14px 16px;border-top:1px solid var(--line)}
 .pwf .btn{flex:1;padding:13px}
 </style>
 
@@ -384,7 +396,7 @@ const T = {
     app:'نظام العدادات الذكية',sub:'نوافذ الإعمار',lang:'English',menu:'القائمة',
     nav:{home:'الرئيسية',tasks:'المهام',teams:'الفرق',network:'الشبكة',map:'الخريطة',more:'المزيد'},
     me:'علي حسن',role:'المخطط',pTitle:'المهام',crumb:'نظام العدادات الذكية · المهام',
-    vList:'قائمة',vBoard:'لوحة',vTeams:'حسب الفريق',day:'اليوم · السبت 5/12',dayS:'السبت 5/12',
+    vList:'قائمة',vBoard:'لوحة',vTeams:'الفرق',notAssigned:'غير معيّنة',supsL:'المشرفون',colTeam:'الفريق',colTasks:'المهام',colMeters:'العدادات',colProg:'التقدم',colSt:'الحالات',pickSup:'اختر المشرف',assignT:'تعيين',day:'اليوم · السبت 5/12',dayS:'السبت 5/12',
     sum:'<b>6 مهام</b> · <b>160</b> عداداً مطلوباً · <b>38</b> رُكّب حتى الآن',
     st:{w:'بانتظار التعيين',a:'معيّنة',p:'قيد التنفيذ',d:'منجزة'},stS:{w:'بانتظار',a:'معيّنة',p:'جارية',d:'منجزة'},
     pr:{n:'عادية',h:'مهمة',u:'عاجلة'},allTeams:'كل الفرق',
@@ -392,10 +404,10 @@ const T = {
     teamOf:(n)=>n,supTasks:(n,m)=>n?`${n===1?'مهمة واحدة':n===2?'مهمتان':n+' مهام'} اليوم · ${m} عداداً`:'لا مهام اليوم',
     free:'لا مهام لهذا الفريق اليوم.',tasksN:(n)=>n===1?'مهمة واحدة':n===2?'مهمتان':n+' مهام',
     aTitle:'تعيين المهمة',task:'المهمة',teamL:'الفريق',supL:'المشرف',busy:'لديه مهام اليوم',
-    aNote:'المشرف يرى المهمة في تطبيقه فوراً. يمكن تغيير التعيين ما لم يبدأ العمل.',
+    aNote:'اختيار المشرف يحدد الفريق. يرى المشرف المهمة في تطبيقه فوراً، ويمكن تغيير التعيين ما لم يبدأ العمل.',
     save:'تعيين',cancel:'إلغاء',saved:'عُيّنت T-0016 إلى صلاح الدين مشير',
     flow:'كيف يعمل',data:'ما الذي يُحفظ ومن يراه',scope:'في هذه المرحلة',
-    flowItems:['المخطط يفتح «المهام» ويختار عرض «لوحة»: يوم واحد (يتنقل بالأسهم)، وأربعة أعمدة بالحالة، وسطر صغير بالمجموع.','على كل مهمة بانتظار التعيين زر «تعيين»: يختار الفريق، ثم مشرفاً من مشرفي هذا الفريق (يرى كم مهمة لديه اليوم).','تنتقل المهمة إلى «معيّنة» ويراها المشرف في تطبيقه (المرحلة 11).','حين يضغط المشرف «ابدأ» تصبح «قيد التنفيذ»، وحين ينهي تصبح «منجزة» (المرحلة 13). التقدم (18 من 30) يأتي من التركيبات المرسلة (المرحلة 14).','عرض «حسب الفريق»: كل فريق بمهامه وعداداته اليوم، ليرى المخطط من عنده عمل ومن هو فارغ.','يمكن تغيير الفريق أو المشرف ما لم يبدأ العمل؛ كل تغيير في سجل المهمة.'],
+    flowItems:['المخطط يفتح «المهام» ويختار «لوحة»: صف تحكم واحد (اليوم، الفريق، طريقة العرض)، وأربعة أعمدة بالحالة، في رأس كل عمود عدد المهام والعدادات.','على كل مهمة غير معيّنة رابط «تعيين»: قائمة المشرفين مرتبة حسب الفريق، مع حمل كل واحد اليوم. اختيار المشرف يحدد الفريق.','تنتقل المهمة إلى «معيّنة» ويراها المشرف في تطبيقه (المرحلة 11).','حين يضغط المشرف «ابدأ» تصبح «قيد التنفيذ»، وحين ينهي تصبح «منجزة» (المرحلة 13). التقدم (18 من 30) يأتي من التركيبات المرسلة (المرحلة 14).','عرض «الفرق»: جدول بكل فريق ومشرفيه ومهامه وعداداته وتقدمه اليوم، ليرى المخطط من عنده عمل ومن هو فارغ.','يمكن تغيير الفريق أو المشرف ما لم يبدأ العمل؛ كل تغيير في سجل المهمة.'],
     dataItems:['<b>على المهمة (لا شيء يُحذف):</b> الفريق، المشرف، من عيّن ومتى. الحالات: بانتظار التعيين، معيّنة، قيد التنفيذ، منجزة، ملغاة.','<b>السجل:</b> كل تعيين وتغيير: من ماذا إلى ماذا، من ومتى.','<b>من يستطيع:</b> المخطط والمسؤول يعيّنان ويغيّران. المشرف الميداني يرى المهام المعيّنة له فقط. المدير والمراجع وغرفة السيطرة يقرؤون كل المهام.','<b>المشرف يُختار من أصحاب دور «المشرف الميداني»</b> النشطين، مرتبين حسب فريقهم.'],
     scopeItems:['<b>نعم:</b> التعيين وتغييره، لوحة اليوم بالحالات الأربع، عرض حسب الفريق، تصفية بالفريق، الفريق والمشرف على بطاقات المهام وفي التفاصيل.','<b>لا:</b> «ابدأ / أنهِ» وتطبيق المشرف (المراحل 11-13)، عدد المركّب الحقيقي (المرحلة 14)، السحب والإفلات بين الأعمدة.','<b>إصلاح صغير:</b> خلل حذف المهمة يدوياً من المرحلة 9 يُصلح في تغيير قاعدة البيانات هذا.'],
     ask:'<b>ملاحظاتك:</b> اترك تعليقاً على أي جزء. بعد موافقتك أبني المرحلة وأطبّق تغييرات قاعدة البيانات.'},
@@ -406,7 +418,7 @@ const T = {
     app:'Smart Meter Operations',sub:'Nawafith Al-Emaar',lang:'عربي',menu:'Menu',
     nav:{home:'Home',tasks:'Tasks',teams:'Teams',network:'Network',map:'Map',more:'More'},
     me:'Ali Hassan',role:'Planner',pTitle:'Tasks',crumb:'Smart Meter Operations · Tasks',
-    vList:'List',vBoard:'Board',vTeams:'By team',day:'Today · Saturday 5/12',dayS:'Sat 5/12',
+    vList:'List',vBoard:'Board',vTeams:'Teams',notAssigned:'Not assigned',supsL:'Supervisors',colTeam:'Team',colTasks:'Tasks',colMeters:'Meters',colProg:'Progress',colSt:'Statuses',pickSup:'Choose the supervisor',assignT:'Assign',day:'Today · Saturday 5/12',dayS:'Sat 5/12',
     sum:'<b>6 tasks</b> · <b>160</b> meters planned · <b>38</b> installed so far',
     st:{w:'Waiting',a:'Assigned',p:'In progress',d:'Done'},stS:{w:'Waiting',a:'Assigned',p:'Working',d:'Done'},
     pr:{n:'Normal',h:'High',u:'Urgent'},allTeams:'All teams',
@@ -414,10 +426,10 @@ const T = {
     teamOf:(n)=>n,supTasks:(n,m)=>n?`${n===1?'1 task':n+' tasks'} today · ${m} meters`:'No tasks today',
     free:'No tasks for this team today.',tasksN:(n)=>n===1?'1 task':n+' tasks',
     aTitle:'Assign the task',task:'Task',teamL:'Team',supL:'Supervisor',busy:'has tasks today',
-    aNote:'The supervisor sees the task in their app at once. The assignment can change until work starts.',
+    aNote:'Choosing the supervisor sets the team. They see the task in their app at once; the assignment can change until work starts.',
     save:'Assign',cancel:'Cancel',saved:'T-0016 assigned to Salahaddin Mushir',
     flow:'How it works',data:'What is saved and who can see it',scope:'In this phase',
-    flowItems:['The planner opens "Tasks" and picks the "Board" view: one day (arrows to move), four columns by status, and one small line with the totals.','Each waiting task has an "Assign" button: pick the team, then one of that team’s supervisors (showing how many tasks they already have today).','The task moves to "Assigned" and the supervisor sees it in their app (phase 11).','When the supervisor presses "Start" it becomes "In progress", and "Done" when they finish (phase 13). Progress (18 of 30) comes from the installations sent (phase 14).','The "By team" view: each team with its tasks and meters today, so the planner sees who is busy and who is free.','Team or supervisor can be changed until work starts; every change is in the task’s history.'],
+    flowItems:['The planner opens "Tasks" and picks "Board": one control row (day, team, view), four columns by status, each header with its task and meter counts.','Each unassigned task has an "Assign" link: the supervisors listed by team, with each one’s load today. Choosing the supervisor sets the team.','The task moves to "Assigned" and the supervisor sees it in their app (phase 11).','When the supervisor presses "Start" it becomes "In progress", and "Done" when they finish (phase 13). Progress (18 of 30) comes from the installations sent (phase 14).','The "Teams" view: a table of each team, its supervisors, tasks, meters and progress today, so the planner sees who is busy and who is free.','Team or supervisor can be changed until work starts; every change is in the task’s history.'],
     dataItems:['<b>On the task (nothing removed):</b> team, supervisor, who assigned and when. Statuses: waiting, assigned, in progress, done, cancelled.','<b>History:</b> every assignment and change: from what to what, who and when.','<b>Who can:</b> planner and administrator assign and change. A field supervisor sees only the tasks assigned to them. Manager, reviewer and control room read all tasks.','<b>Supervisors are chosen from the active people with the "Field supervisor" role</b>, sorted by their team.'],
     scopeItems:['<b>Yes:</b> assigning and changing it, the daily board with the four statuses, the by-team view, a team filter, team and supervisor on task cards and in the details.','<b>No:</b> Start / Finish and the supervisor’s app (phases 11-13), real installed counts (phase 14), drag and drop between columns.','<b>Small fix:</b> the phase 9 fault when deleting a task by hand is fixed in this database change.'],
     ask:'<b>Your notes:</b> leave a comment on any part. Once you approve, I build the phase and apply the database changes.'}
@@ -438,62 +450,79 @@ function sidebar(){
     <nav class="nav">${items.map(([k,ic])=>`<button ${k==='tasks'?'aria-current="page"':''}><span class="ic">${svg(ic)}</span>${t.nav[k]}</button>`).join('')}</nav>
     <div class="me"><span class="av">${t.me.charAt(0)}</span><span class="who"><b>${t.me}</b><small>${t.role}</small></span><span class="out">${svg('out')}</span></div></aside>`;
 }
+const COLC = {w:'#5a52b5',a:'#2563a8',p:'#d49836',d:'#2c8650'};
+const pct = (x)=>Math.round(100*x[5]/x[4]);
 function kcard(x){
   const t=L(), s=x[7];
-  const who = x[8] ? `<div class="asg"><span class="av">${ini(x[8])}</span><span><b>${SUP[x[8]][0][li()]}</b><small><bdi>${TEAMS[SUP[x[8]][1]]}</bdi></small></span></div>` : `<button class="assignbtn" data-assign>${svg('assign')}${t.assign}</button>`;
-  const prog = (s==='p'||s==='d') ? `<div class="prog"><div class="pb"><i class="${x[5]>=x[4]?'full':''}" style="width:${Math.round(100*x[5]/x[4])}%"></i></div><div class="tx"><span><b>${x[5]}</b> ${t.of} ${x[4]} ${t.installed}</span><span>${Math.round(100*x[5]/x[4])}%</span></div></div>` : `<div class="fd" style="margin-top:6px"><b style="color:var(--ink);font-size:14px">${x[4]}</b> ${t.meters}</div>`;
-  return `<div class="kc"><div class="r1"><b><bdi>${x[0]}</bdi></b><span class="pill pr-${x[6]}">${t.pr[x[6]]}</span></div><div class="ar">${x[1][li()]}</div>
-    <div class="fd"><bdi>${x[2]}</bdi> · <bdi>${x[3].join(', ')}</bdi></div>${prog}${who}</div>`;
-}
-function topbar(){
-  const t=L();
-  return `<div class="tbar"><div class="seg2"><button>${svg('records')}${t.vList}</button><button aria-pressed="${S.screen!=='teams'}" data-screen="board">${svg('board')}${t.vBoard}</button><button aria-pressed="${S.screen==='teams'}" data-screen="teams">${svg('teams')}${t.vTeams}</button></div>
-    <div class="daynav"><button aria-label="prev">${svg('chevb')}</button><span>${t.day}</span><button aria-label="next">${svg('chev')}</button></div><span class="sp"></span>
-    <button class="btn">${svg('plus')}${S.lang==='ar'?'مهمة جديدة':'New task'}</button></div>`;
+  const pg = (s==='p'||s==='d') ? `<span class="pg"><span class="tr"><i class="${x[5]>=x[4]?'full':''}" style="width:${pct(x)}%"></i></span><bdi>${x[5]}/${x[4]}</bdi></span>` : '';
+  const who = x[8] ? `<span class="av">${ini(x[8])}</span><span class="nm">${SUP[x[8]][0][li()]}</span>` : `<span class="una"><i></i>${t.notAssigned}</span><button class="alink" data-assign>${t.assignT}</button>`;
+  return `<div class="kc"><span class="r1"><span class="cd"><bdi>${x[0]}</bdi></span><span class="prd ${x[6]}"><i></i>${t.pr[x[6]]}</span></span>
+    <span class="ar">${x[1][li()]}</span><span class="mt"><bdi>${x[2]}</bdi> · <bdi>${x[3].join(', ')}</bdi></span>${pg}
+    <span class="ft">${who}${x[8]?`<span class="tg"><b>${x[4]}</b> ${t.meters}</span>`:''}</span></div>`;
 }
 function filtered(){ return TASKS.filter(x=>S.team==='all'||(x[8]&&SUP[x[8]][1]===S.team)); }
+function controls(){
+  const t=L();
+  return `<div class="ctl"><div class="day"><button aria-label="prev">${svg('chevb')}</button><b>${t.day}</b><button aria-label="next">${svg('chev')}</button></div>
+    <div class="sel">${svg('teams')}<span>${t.allTeams}</span>${svg('chev').replace('<svg','<svg style="transform:rotate(90deg)"')}</div><span class="sp"></span>
+    <div class="views"><button>${svg('records')}${t.vList}</button><button data-screen="board" aria-pressed="${S.screen!=='teams'}">${svg('board')}${t.vBoard}</button><button data-screen="teams" aria-pressed="${S.screen==='teams'}">${svg('teams')}${t.vTeams}</button></div>
+    <button class="btn">${svg('plus')}${S.lang==='ar'?'مهمة جديدة':'New task'}</button></div>`;
+}
 function boardDesk(){
   const t=L(), xs=filtered();
-  return `<p class="sumline">${t.sum}</p>
-  <div class="chips" style="margin-bottom:12px"><button class="chip2" data-team="all" aria-pressed="${S.team==='all'}">${t.allTeams}</button>${Object.entries(TEAMS).map(([k,v])=>`<button class="chip2" data-team="${k}" aria-pressed="${S.team===k}"><bdi>${v}</bdi></button>`).join('')}</div>
-  <div class="board">${ST.map(s=>{const c=xs.filter(x=>x[7]===s); const col={w:'#5a52b5',a:'#2563a8',p:'#d49836',d:'#2c8650'}[s];
-    return `<div class="col"><div class="colh"><i style="background:${col}"></i>${t.st[s]}<span class="n">${c.length}</span></div>${c.map(kcard).join('')}</div>`;}).join('')}</div>`;
+  return `<div class="board">${ST.map(s=>{const c=xs.filter(x=>x[7]===s); const m=c.reduce((a,x)=>a+x[4],0);
+    return `<section class="col" style="--c:${COLC[s]}"><div class="colh"><b>${t.st[s]}</b><span class="n">${c.length}</span><span class="m">${m} ${t.meters}</span></div><div class="colb">${c.length?c.map(kcard).join(''):`<div class="empty">—</div>`}</div></section>`;}).join('')}</div>`;
 }
 function teamsDesk(){
   const t=L();
-  return `<p class="sumline">${t.sum}</p><div class="teams">${Object.entries(TEAMS).map(([k,v])=>{const xs=TASKS.filter(x=>x[8]&&SUP[x[8]][1]===k); const m=xs.reduce((a,x)=>a+x[4],0);
-    const sups=Object.values(SUP).filter(s=>s[1]===k).map(s=>s[0][li()]).join(S.lang==='ar'?'، ':', ');
-    return `<div class="trow"><div class="trh"><span class="ti">${svg('teams')}</span><span><b><bdi>${v}</bdi></b><small>${sups}</small></span><span class="tot"><b>${m} ${t.meters}</b>${t.tasksN(xs.length)}</span></div>
-      ${xs.length?`<div class="trb">${xs.map(kcard).join('')}</div>`:`<div class="free">${t.free}</div>`}</div>`;}).join('')}</div>`;
+  return `<div class="tt"><table><thead><tr><th>${t.colTeam}</th><th>${t.supsL}</th><th>${t.colTasks}</th><th>${t.colMeters}</th><th>${t.colProg}</th><th>${t.colSt}</th></tr></thead><tbody>
+    ${Object.entries(TEAMS).map(([k,v])=>{const xs=TASKS.filter(x=>x[8]&&SUP[x[8]][1]===k); const m=xs.reduce((a,x)=>a+x[4],0), d=xs.reduce((a,x)=>a+x[5],0);
+      const sups=Object.entries(SUP).filter(([,s])=>s[1]===k);
+      return `<tr><td><span class="tm"><span class="ti">${svg('teams')}</span><b><bdi>${v}</bdi></b></span></td>
+        <td><span class="avs">${sups.map(([sk,s])=>`<span class="av">${ini(sk)}</span>`).join('')}<span class="muted" style="font-size:12.5px">${sups.map(([,s])=>s[0][li()]).join(S.lang==='ar'?'، ':', ')}</span></span></td>
+        <td><b>${xs.length}</b></td><td><b>${m}</b></td>
+        <td><span class="bar2"><span class="tr"><i style="width:${m?Math.round(100*d/m):0}%"></i></span><span class="muted" style="font-size:12px"><bdi>${d}/${m}</bdi></span></span></td>
+        <td><span class="dots">${ST.map(s=>{const n=xs.filter(x=>x[7]===s).length;return n?`<span class="d-${s}">${n} ${t.stS[s]}</span>`:'';}).join('')||'<span class="muted" style="font-size:12px">—</span>'}</span></td></tr>`;}).join('')}
+    </tbody></table></div>`;
 }
 function assignBody(){
+  const t=L();
+  return `<p class="lab">${t.pickSup}</p>${Object.entries(TEAMS).map(([k,v])=>{const sups=Object.entries(SUP).filter(([,s])=>s[1]===k);
+    return `<div class="grp"><h5><bdi>${v}</bdi><span>${sups.length} ${S.lang==='ar'?'مشرف':'supervisors'}</span></h5>${sups.map(([sk,s])=>{const [n,m]=supLoad(sk);
+      return `<button class="sup" data-sup="${sk}" aria-pressed="${S.supSel===sk}"><span class="av">${ini(sk)}</span><span class="t2"><b>${s[0][li()]}</b><span class="ld"><span class="tr"><i style="width:${Math.min(100,m*1.5)}%"></i></span>${t.supTasks(n,m)}</span></span><span class="rd"></span></button>`;}).join('')}</div>`;}).join('')}
+    <p class="hint">${t.aNote}</p>`;
+}
+function assignHead(){
   const t=L(), x=TASKS[0];
-  return `<div class="scard"><span class="lab">${t.task}</span><div class="tsum"><b><bdi>${x[0]}</bdi> · ${x[1][li()]}</b><span class="pill pr-${x[6]}">${t.pr[x[6]]}</span></div>
-      <div class="tsum" style="margin-top:6px;color:var(--muted)"><bdi>${x[2]}</bdi> · ${x[3].map(r=>`<span class="tr"><bdi>${r}</bdi></span>`).join('')} · ${x[4]} ${t.meters}</div></div>
-    <div class="scard"><span class="lab">${t.teamL}</span><div class="tpick">${Object.entries(TEAMS).map(([k,v])=>`<button data-tsel="${k}" aria-pressed="${S.teamSel===k}"><bdi>${v}</bdi></button>`).join('')}</div></div>
-    <div class="scard"><span class="lab">${t.supL}</span>${Object.entries(SUP).filter(([,s])=>s[1]===S.teamSel).map(([k,s])=>{const [n,m]=supLoad(k);
-      return `<button class="sup" data-sup="${k}" aria-pressed="${S.supSel===k}"><span class="av">${ini(k)}</span><span class="tt"><b>${s[0][li()]}${n?`<span class="busy">${t.busy}</span>`:''}</b><small>${t.supTasks(n,m)}</small></span><span class="rd"></span></button>`;}).join('')}
-      <p class="note">${t.aNote}</p></div>`;
+  return `<div class="dh"><div class="dn"><small>${t.aTitle}</small><b><bdi>${x[0]}</bdi> · ${x[1][li()]}</b><span><bdi>${x[2]}</bdi> · <bdi>${x[3].join(', ')}</bdi> · ${x[4]} ${t.meters} · <span class="prd ${x[6]}"><i></i>${t.pr[x[6]]}</span></span></div><button class="x" data-close aria-label="${t.cancel}">${svg('x')}</button></div>`;
 }
 function desk(){
   const t=L(), open=S.screen==='assign';
   return `<div class="app desk" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">${sidebar()}
     <div class="main mainwrap"><div class="bar"><div class="ttl"><h2>${t.pTitle}</h2><div class="crumb">${t.crumb}</div></div><button class="chip" data-lang>${svg('globe')}${t.lang}</button></div>
-      <div class="content">${topbar()}${S.screen==='teams'?teamsDesk():boardDesk()}</div>
-      ${open?`<div class="dim" data-close></div><div class="drawer"><div class="dhead"><span class="ti">${svg('assign')}</span><div class="dn"><b>${t.aTitle}</b><small><bdi>T-0016</bdi></small></div><button class="x" data-close aria-label="${t.cancel}">${svg('x')}</button></div><div class="dbody">${assignBody()}</div><div class="dfoot"><button class="btn" data-save>${t.save}</button><button class="btn ghost" data-close>${t.cancel}</button></div></div>`:''}
+      <div class="content">${controls()}${S.screen==='teams'?teamsDesk():boardDesk()}</div>
+      ${open?`<div class="dim" data-close></div><div class="drawer">${assignHead()}<div class="db">${assignBody()}</div><div class="df"><button class="btn" data-save>${t.save}</button><button class="btn ghost" data-close>${t.cancel}</button></div></div>`:''}
       ${S.toast?`<div class="toast">${t.saved}</div>`:''}</div></div>`;
+}
+function phoneTeams(){
+  const t=L();
+  return `<div class="tcards">${Object.entries(TEAMS).map(([k,v])=>{const xs=TASKS.filter(x=>x[8]&&SUP[x[8]][1]===k); const m=xs.reduce((a,x)=>a+x[4],0), d=xs.reduce((a,x)=>a+x[5],0);
+    const sups=Object.entries(SUP).filter(([,s])=>s[1]===k).map(([,s])=>s[0][li()]).join(S.lang==='ar'?'، ':', ');
+    return `<div class="tcard"><div class="h"><span class="ti">${svg('teams')}</span><b><bdi>${v}</bdi></b><span>${t.tasksN(xs.length)} · ${m} ${t.meters}</span></div>
+      <div class="s">${sups}</div><div class="bar2" style="margin-top:8px"><span class="tr"><i style="width:${m?Math.round(100*d/m):0}%"></i></span><span class="muted" style="font-size:12px"><bdi>${d}/${m}</bdi></span></div></div>`;}).join('')}</div>`;
 }
 function phone(){
   const t=L(), open=S.screen==='assign';
   const tabsP = [['home','home'],['tasks','tasks'],['teams','teams'],['more','more']];
-  const body = S.screen==='teams' ? teamsDesk() : `<div class="pst">${ST.map(s=>`<button data-pst="${s}" aria-pressed="${S.pst===s}"><b>${TASKS.filter(x=>x[7]===s).length}</b>${t.stS[s]}</button>`).join('')}</div>${TASKS.filter(x=>x[7]===S.pst).map(kcard).join('')}`;
+  const isTeams = S.screen==='teams';
+  const body = isTeams ? phoneTeams() : `<div class="utabs">${ST.map(s=>`<button data-pst="${s}" aria-pressed="${S.pst===s}">${t.stS[s]}<b>${TASKS.filter(x=>x[7]===s).length}</b></button>`).join('')}</div><div class="plist">${TASKS.filter(x=>x[7]===S.pst).map(kcard).join('')}</div>`;
   return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
     <div class="ptop"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><b>${t.app}</b><button class="lng" data-lang>${t.lang}</button><span class="av">${t.me.charAt(0)}</span></div>
       <div class="greet"><div class="gt"><b>${t.pTitle}</b><span>${t.role}</span></div></div></div>
-    <div class="pbody"><div class="pst" style="grid-template-columns:repeat(3,1fr)"><button>${t.vList}</button><button data-screen="board" aria-pressed="${S.screen!=='teams'}">${t.vBoard}</button><button data-screen="teams" aria-pressed="${S.screen==='teams'}">${t.vTeams}</button></div>
-      <div class="pday"><button aria-label="prev">${svg('chevb')}</button><span>${t.day}</span><button aria-label="next">${svg('chev')}</button></div>${body}</div>
+    <div class="pbody"><div class="prow3"><div class="day"><button aria-label="prev">${svg('chevb')}</button><b>${t.day}</b><button aria-label="next">${svg('chev')}</button></div>
+      <button class="vbtn" data-screen="${isTeams?'board':'teams'}" aria-label="${isTeams?t.vBoard:t.vTeams}">${svg(isTeams?'board':'teams')}</button></div>${body}</div>
     <nav class="tabs" style="grid-template-columns:repeat(4,1fr)">${tabsP.map(([k,ic])=>`<button ${k==='tasks'?'aria-current="page"':''}><span class="ic">${svg(ic)}</span>${t.nav[k]}</button>`).join('')}</nav>
-    ${open?`<div class="pw"><div class="pwh"><button class="x" data-close aria-label="${t.cancel}">${svg('x')}</button><div class="tt"><b>${t.aTitle}</b><span><bdi>T-0016</bdi></span></div></div><div class="pwb">${assignBody()}</div><div class="pwf"><button class="btn" data-save>${t.save}</button></div></div>`:''}
+    ${open?`<div class="pw">${assignHead()}<div class="db">${assignBody()}</div><div class="pwf"><button class="btn" data-save>${t.save}</button></div></div>`:''}
     ${S.toast?`<div class="toast">${t.saved}</div>`:''}
   </div></div></div>`;
 }
@@ -505,7 +534,7 @@ function render(){
   $('v-desk').textContent = t.desk; $('v-phone').textContent = t.phone;
   $('v-desk').setAttribute('aria-pressed', S.view==='desk'); $('v-phone').setAttribute('aria-pressed', S.view==='phone');
   $('l-ar').setAttribute('aria-pressed', ar); $('l-en').setAttribute('aria-pressed', !ar);
-  $('screens').innerHTML = [['board',t.sBoard],['teams',t.sTeams],['assign',t.sAssign]].map(([k,l])=>`<button data-screen="${k}" aria-pressed="${S.screen===k}">${l}</button>`).join('');
+  $('screens').innerHTML = [['board',t.sBoard],['teams',t.vTeams],['assign',t.sAssign]].map(([k,l])=>`<button data-screen="${k}" aria-pressed="${S.screen===k}">${l}</button>`).join('');
   $('flow').innerHTML = t.flowItems.map(x=>`<li>${x}</li>`).join('');
   $('data').innerHTML = t.dataItems.map(x=>`<li>${x}</li>`).join('');
   $('scope').innerHTML = t.scopeItems.map(x=>`<li>${x}</li>`).join('');
