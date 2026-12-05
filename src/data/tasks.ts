@@ -10,7 +10,7 @@ export type Task = {
   created_by: string | null; created_at: string; transformer_ids: number[];
   supervisor_id: string | null; team_id: number | null;
 };
-export type TaskEvent = { id: number; action: "create" | "edit" | "add_transformer" | "remove_transformer" | "cancel" | "assign" | "unassign"; field: string | null; old_value: string | null; new_value: string | null; changed_by: string | null; created_at: string };
+export type TaskEvent = { id: number; action: "create" | "edit" | "add_transformer" | "remove_transformer" | "cancel" | "assign" | "unassign" | "start" | "stop" | "finish"; field: string | null; old_value: string | null; new_value: string | null; changed_by: string | null; created_at: string };
 export type Option = { id: number; value: string; feeder_id: number | null };
 export type TaskInput = { id: string | null; task_date: string; area: string; feeder_id: number; target: number; priority: Priority; notes: string; transformer_ids: number[] };
 
@@ -20,6 +20,17 @@ const COLS = "id, code, task_date, area, feeder_id, target, priority, notes, sta
 export async function listTasks(from: string, to: string): Promise<Task[]> {
   const { data, error } = await supabase.from("tasks").select(COLS).gte("task_date", from).lte("task_date", to)
     .order("task_date").order("code");
+  if (error) throw error;
+  return (data ?? []).map((r) => {
+    const { task_transformers, ...rest } = r as unknown as Omit<Task, "transformer_ids"> & { task_transformers: { transformer_id: number }[] };
+    return { ...rest, transformer_ids: task_transformers.map((x) => x.transformer_id) };
+  });
+}
+
+/** This supervisor's tasks from earlier days that are not finished yet (still assigned or in progress). */
+export async function listMyEarlierOpenTasks(userId: string, before: string): Promise<Task[]> {
+  const { data, error } = await supabase.from("tasks").select(COLS).eq("supervisor_id", userId).lt("task_date", before)
+    .in("status", ["assigned", "in_progress"]).order("task_date").order("code");
   if (error) throw error;
   return (data ?? []).map((r) => {
     const { task_transformers, ...rest } = r as unknown as Omit<Task, "transformer_ids"> & { task_transformers: { transformer_id: number }[] };

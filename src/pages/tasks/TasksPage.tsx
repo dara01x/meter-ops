@@ -11,6 +11,8 @@ import { personNames } from "@/data/lists";
 import { listNetworkOptions, listSupervisors, listTasks, type Option, type Supervisor, type Task, type TaskStatus } from "@/data/tasks";
 import { Toast } from "@/pages/users/Toast";
 import { PriorityDot, PriorityPill, STATUS_COLOR, StatusPill } from "./TaskBits";
+import { listSessions, workedMinutes, type WorkSession } from "@/data/work";
+import { clockOf, durText } from "@/pages/field/WorkTimes";
 import { TaskPanel } from "./TaskPanel";
 import { AssignPanel } from "./AssignPanel";
 
@@ -45,9 +47,27 @@ export function TasksPage() {
 
   const today = iraqDay(0), tomorrow = iraqDay(1);
   const [from, to] = view !== "list" ? [day, day] : range === "today" ? [today, today] : range === "tomorrow" ? [tomorrow, tomorrow] : [today, iraqDay(6)];
+  const [sessions, setSessions] = useState<WorkSession[]>([]);
   const load = useCallback(async () => {
-    try { setTasks(await listTasks(from, to)); setFailed(false); } catch { setFailed(true); }
+    try {
+      const list = await listTasks(from, to);
+      setTasks(list); setFailed(false);
+      const started = list.filter((x) => x.status === "in_progress" || x.status === "done").map((x) => x.id);
+      setSessions(await listSessions(started).catch(() => []));
+    } catch { setFailed(true); }
   }, [from, to]);
+  // The board follows the field work: refresh every minute while the page is shown.
+  useEffect(() => {
+    const id = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000);
+    return () => clearInterval(id);
+  }, [load]);
+  const sessionsOf = (id: string) => sessions.filter((s) => s.task_id === id);
+  const workLine = (x: Task) => {
+    if (x.status !== "in_progress") return null;
+    const ss = sessionsOf(x.id), open = ss.find((s) => !s.stopped_at);
+    const d = durText(t, workedMinutes(ss));
+    return open ? t("wkBoardSince").replace("{t}", clockOf(open.started_at)).replace("{d}", d) : t("wkBoardBreak").replace("{d}", d);
+  };
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     listNetworkOptions().then(setOpts).catch(() => {});
@@ -92,6 +112,7 @@ export function TasksPage() {
       <span className="flex items-center justify-between gap-2 text-xs text-muted"><span className="font-semibold"><bdi>{x.code}</bdi></span><PriorityDot p={x.priority} /></span>
       <span className="mb-0.5 mt-1.5 block truncate text-[14.5px] font-semibold">{x.area}</span>
       <span className="block truncate text-xs text-muted"><bdi>{name(x.feeder_id)}</bdi> · <bdi>{x.transformer_ids.map(name).join(", ")}</bdi></span>
+      {workLine(x) && <span className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#8a5f13]"><i className={`h-2 w-2 flex-none rounded-full ${sessionsOf(x.id).some((s) => !s.stopped_at) ? "bg-gold" : "bg-[#c9b48a]"}`} />{workLine(x)}</span>}
       <span className="mt-2.5 flex items-center gap-2 border-t border-line pt-2.5">
         {x.supervisor_id ? (
           <>
@@ -314,7 +335,7 @@ export function TasksPage() {
       {open && (
         <TaskPanel key={open.task?.id ?? "new"} task={open.task} startEditing={!open.task} canEdit={canEdit}
           feeders={opts.feeders} transformers={opts.transformers} names={opts.all}
-          supervisorName={open.task ? supName(open.task.supervisor_id) : ""} teamName={open.task ? name(open.task.team_id) : ""}
+          supervisorName={open.task ? supName(open.task.supervisor_id) : ""} sessions={open.task ? sessionsOf(open.task.id) : []} teamName={open.task ? name(open.task.team_id) : ""}
           onAssign={open.task ? () => { const tk = open.task!; setOpen(null); setAssigning(tk); } : undefined}
           onClose={() => setOpen(null)} onDone={afterChange} />
       )}

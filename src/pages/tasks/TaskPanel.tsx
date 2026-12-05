@@ -7,11 +7,13 @@ import { dayLabel, iraqDay } from "@/lib/dates";
 import { personNames } from "@/data/lists";
 import { cancelTask, saveTask, taskHistory, type Option, type Priority, type Task, type TaskEvent } from "@/data/tasks";
 import { PriorityPill, StatusPill } from "./TaskBits";
+import type { WorkSession } from "@/data/work";
+import { WorkTimes } from "@/pages/field/WorkTimes";
 
 type Props = {
   task: Task | null; startEditing: boolean; canEdit: boolean;
   feeders: Option[]; transformers: Option[]; names: Map<number, string>;
-  supervisorName?: string; teamName?: string; onAssign?: () => void;
+  supervisorName?: string; teamName?: string; onAssign?: () => void; sessions?: WorkSession[];
   onClose: () => void; onDone: (msg: string) => void;
 };
 
@@ -21,7 +23,7 @@ const PR_ON: Record<Priority, string> = { normal: "border-navy bg-navy text-whit
 const toDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
 // One panel for a task: new, details, edit. Computer: a side panel. Phone: a full screen with the button pinned at the foot.
-export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, supervisorName, teamName, onAssign, onClose, onDone }: Props) {
+export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, supervisorName, teamName, onAssign, sessions = [], onClose, onDone }: Props) {
   const { lang, t } = useLanguage();
   const [editing, setEditing] = useState(startEditing || !task);
   const [day, setDay] = useState(task?.task_date ?? iraqDay(1));
@@ -65,6 +67,9 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
     if (e.action === "remove_transformer") return fill("thRemoveTr", e.old_value, null);
     if (e.action === "assign") return fill(e.old_value ? "thReassign" : "thAssign", e.old_value, e.new_value);
     if (e.action === "unassign") return fill("thUnassign", e.old_value, null);
+    if (e.action === "start") return t("thStart");
+    if (e.action === "stop") return t("thStop");
+    if (e.action === "finish") return t("thFinish");
     const k: Record<string, StringKey> = { date: "thDate", area: "thArea", feeder: "thFeeder", target: "thTarget", priority: "thPriority", notes: "thNotes" };
     if (e.field === "priority") return fill("thPriority", prName(e.old_value), prName(e.new_value));
     return fill(k[e.field ?? "notes"] ?? "thNotes", e.old_value, e.new_value);
@@ -230,6 +235,7 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
                   </div>
                 )}
               </div>
+              <WorkTimes sessions={sessions} />
               <div className={card}>
                 <span className={lab}>{t("history")}</span>
                 {hist === null ? <p className="m-0 text-[13px] text-muted">{t("loading")}</p> : (
