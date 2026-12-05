@@ -12,6 +12,7 @@ import { AccountPage } from "@/pages/AccountPage";
 import { UsersPage } from "@/pages/users/UsersPage";
 import { ListsPage } from "@/pages/lists/ListsPage";
 import { TasksPage } from "@/pages/tasks/TasksPage";
+import { TodayPage } from "@/pages/field/TodayPage";
 
 function PageRoute() {
   const { page } = useParams();
@@ -26,6 +27,7 @@ function PageRoute() {
   if (page === "users") return <UsersPage />;
   if (page === "lists") return <ListsPage />;
   if (page === "tasks") return <TasksPage />;
+  if (page === "today") return <TodayPage />;
   if (page === menu[0]) return <HomePage page={page} />;
   return <PlaceholderPage page={page} />;
 }

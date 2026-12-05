@@ -72,3 +72,5 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - **Reset counters after tests** so the client's first real record gets number 1 (`alter sequence ... restart with 1`).
 - **Sequences are not rolled back:** a test inside `begin … rollback` still uses up sequence numbers (the first live task became T-0002). Reset the sequence after testing.
 - **Board columns on a phone:** a default status tab may hide the item a test waits for; wait for any card, then switch tabs.
+- **Offline opening:** supabase-js retries a failed request for several seconds; check `navigator.onLine` first and use what the phone saved, or the app sits on the loading screen.
+- **Service worker testing:** in Playwright, load the page twice online (the first load only installs the worker), then `context.setOffline(true)` and reload.

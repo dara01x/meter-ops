@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-5, 9 and 10 done; 6-8 on hold.
+- **Phase:** 1-5 and 9-11 done; 6-8 on hold.
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phases 9 and 10 done. Phase 11 artifact shown (https://claude.ai/artifact/UA2AUfegPnwuGDmGxnRUfa), waiting for Dara. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
+- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phases 9-11 done. Next: phase 12 (task detail with map and houses) needs the network data — decide with Dara (skip to 13 or build it with Lists). The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -42,6 +42,7 @@ meter-ops/
     main.tsx  App.tsx                 start, routes (/ → first page of the role, /:page)
     app/                              pages.ts (all pages + their phase), roles.ts (7 roles + menus, roleFromDb), hues.ts, session.tsx (signed-in person)
     pages/auth/                       SignInPage, Field
+    pages/field/                      TodayPage, InstallBar (phase 11)
     pages/tasks/                      TasksPage (list · board · teams), TaskPanel, AssignPanel, TaskBits (phases 9-10)
     pages/lists/                      ListsPage, EditItem (phase 5)
     pages/users/                      UsersPage, EditPerson, RoleChip, Toast (phase 4); pages/AccountPage.tsx
@@ -123,7 +124,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 |---|---|---|---|---|
 | 9 | Planner: create a task | Form and list: date, area, feeder, transformers, task type, target, priority | done (2026-12-05) | https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV (v1, 2026-12-04; copy in `docs/artifacts/phase-09-tasks.html`). Plan: Tasks page (week / today / tomorrow, search, a card per task), New task in three parts (when · where · what), feeder and transformers from Lists until the network data arrives, one task type (smart meter installation), priority normal/high/urgent, number T-0001…, edit and cancel with reason, history |
 | 10 | Planner: assign and daily board | Assign team and supervisor; daily board with task statuses | done (2026-12-06) | https://claude.ai/artifact/PBx4FtFp8F3n6tTdszDLez (v4 = v2 design, 2026-12-05; copy in `docs/artifacts/phase-10-assign-board.html`; edits: v2 — "the design is not really profianlly organized" → one control row, uniform cards, Teams as a table, supervisors grouped by team; v3 calm style tried and reverted — Dara: "Revert back to the design before this"). Plan: Tasks page gets List · Board · By team views and a day picker; board columns Waiting · Assigned · In progress · Done with a small totals line and a team filter; Assign panel (team, then one of its supervisors with their load today); supervisors see only their own tasks; statuses in progress / done come from the field app later; fix of the phase 9 delete fault |
-| 11 | Field: install and today's tasks | Phone install (PWA), sign in, list of today's tasks | artifact shown | https://claude.ai/artifact/UA2AUfegPnwuGDmGxnRUfa (v1, 2026-12-06; copy in `docs/artifacts/phase-11-field-today.html`). Plan: install bar + step guide (Android button / iPhone Share → Add to Home Screen), "Meters" icon and logo splash, Today's tasks (summary line, today's cards by priority, tomorrow), task details with the planner's note (Start work disabled until phase 13), no-tasks state, last list kept on the phone for no internet; no new tables |
+| 11 | Field: install and today's tasks | Phone install (PWA), sign in, list of today's tasks | done (2026-12-06) | https://claude.ai/artifact/UA2AUfegPnwuGDmGxnRUfa (v1, 2026-12-06; copy in `docs/artifacts/phase-11-field-today.html`). Plan: install bar + step guide (Android button / iPhone Share → Add to Home Screen), "Meters" icon and logo splash, Today's tasks (summary line, today's cards by priority, tomorrow), task details with the planner's note (Start work disabled until phase 13), no-tasks state, last list kept on the phone for no internet; no new tables |
 | 12 | Field: task detail | Task with map and house list | planned | |
 | 13 | Field: Start and Stop work | Buttons with automatic time and GPS | planned | |
 | 14 | Field: installation form | All fields, checks, barcode scan | planned | |
@@ -167,6 +168,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-06 · **Phase 11 built** (approved v1): PWA (manifest, icons, service worker), install bar and guide, Today's tasks, task details, offline opening with the saved account and list. Tested live on a phone size (incl. offline); test data deleted.
 - 2026-12-06 · **Phase 10 built** (approved v2 design): migration `assign_board` (tested rolled back, pushed after Dara's yes), board / teams / list views, assign panel. 11 rule checks and screens (ar/en, computer/phone) tested live with temporary accounts; all deleted, counter reset.
 - 2026-12-05 · **Phase 9 built** (approved v1): migration `tasks` (tested in a rolled-back transaction, pushed after Dara's yes), Tasks page and task panel. 13 rule checks and the screens tested live with temporary accounts; all deleted, code counter reset.
 - 2026-12-04 · **Phase 5 built** (approved v2): migration `lists` (pushed with Dara's go-ahead), Lists page with team cards / tables / grouped phone lists, edit panel and sheet, header + action, plural counts. Rules tested live with temporary accounts and items, all deleted afterwards.

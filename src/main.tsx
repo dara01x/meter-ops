@@ -5,6 +5,10 @@ import { App } from "./App";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { SessionProvider } from "@/app/session";
 import "./index.css";
+import { registerServiceWorker, watchInstallPrompt } from "@/lib/install";
+
+registerServiceWorker();
+watchInstallPrompt();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

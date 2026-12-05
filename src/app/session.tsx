@@ -17,11 +17,24 @@ type State =
 type SessionValue = State & { signOut: () => Promise<void>; refresh: () => Promise<void> };
 const SessionContext = createContext<SessionValue | null>(null);
 
+const ME_KEY = "mo-me";
+function readSavedPerson(userId: string): Person | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(ME_KEY) || "null") as Person | null;
+    return p && p.id === userId && roleFromDb(p.role === "reviewer" ? "office" : p.role) ? p : null;
+  } catch { return null; }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = useCallback(async (userId: string | null, email: string) => {
     if (!userId) return setState((s) => (s.status === "signedOut" ? s : { status: "signedOut" }));
+    // No internet: open at once with the account as last read on this phone (if any), instead of waiting for retries.
+    if (!navigator.onLine) {
+      const saved = readSavedPerson(userId);
+      if (saved) return setState({ status: "signedIn", person: saved });
+    }
     try {
       const p = await fetchMyProfile(userId);
       const role = roleFromDb(p?.role);
@@ -29,17 +42,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await doSignOut();
         return setState({ status: "signedOut", notice: p && !p.active ? "switchedOff" : "noAccess" });
       }
-      const urls = p.avatar_path ? await photoUrls([p.avatar_path]) : {};
-      setState({
-        status: "signedIn",
-        person: {
-          id: p.id, email: p.email ?? email, name: p.full_name || email, role, team: p.team,
-          avatarPath: p.avatar_path, avatarUrl: p.avatar_path ? urls[p.avatar_path] ?? null : null, joined: p.created_at,
-        },
-      });
+      const urls = p.avatar_path ? await photoUrls([p.avatar_path]).catch(() => ({} as Record<string, string>)) : {};
+      const person: Person = {
+        id: p.id, email: p.email ?? email, name: p.full_name || email, role, team: p.team,
+        avatarPath: p.avatar_path, avatarUrl: p.avatar_path ? urls[p.avatar_path] ?? null : null, joined: p.created_at,
+      };
+      try { localStorage.setItem(ME_KEY, JSON.stringify({ ...person, avatarUrl: null })); } catch { /* ignore */ }
+      setState({ status: "signedIn", person });
     } catch {
-      // The account row could not be read (no internet): keep the person out rather than guess a role.
-      setState({ status: "signedOut" });
+      // The account row could not be read (no internet). A phone that signed in before keeps working with the
+      // account as it was last read (the database still checks every request when the internet is back);
+      // anyone else stays out rather than guess a role.
+      const saved = readSavedPerson(userId);
+      setState(saved ? { status: "signedIn", person: saved } : { status: "signedOut" });
     }
   }, []);
 

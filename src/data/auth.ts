@@ -47,6 +47,8 @@ export async function signUp(p: { name: string; email: string; password: string;
 }
 
 export async function signOut(): Promise<void> {
+  // The task list kept on the phone for no internet goes with the person.
+  try { Object.keys(localStorage).filter((k) => k.startsWith("mo-today-") || k === "mo-me").forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
   await supabase.auth.signOut();
 }
 
