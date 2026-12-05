@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { Avatar } from "@/components/layout/Avatar";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { dayLabel, iraqDay } from "@/lib/dates";
@@ -10,6 +11,7 @@ import { PriorityPill, StatusPill } from "./TaskBits";
 type Props = {
   task: Task | null; startEditing: boolean; canEdit: boolean;
   feeders: Option[]; transformers: Option[]; names: Map<number, string>;
+  supervisorName?: string; teamName?: string; onAssign?: () => void;
   onClose: () => void; onDone: (msg: string) => void;
 };
 
@@ -19,7 +21,7 @@ const PR_ON: Record<Priority, string> = { normal: "border-navy bg-navy text-whit
 const toDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
 // One panel for a task: new, details, edit. Computer: a side panel. Phone: a full screen with the button pinned at the foot.
-export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, onClose, onDone }: Props) {
+export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, supervisorName, teamName, onAssign, onClose, onDone }: Props) {
   const { lang, t } = useLanguage();
   const [editing, setEditing] = useState(startEditing || !task);
   const [day, setDay] = useState(task?.task_date ?? iraqDay(1));
@@ -61,6 +63,8 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
     if (e.action === "cancel") return fill("thCancel", null, e.new_value);
     if (e.action === "add_transformer") return fill("thAddTr", null, e.new_value);
     if (e.action === "remove_transformer") return fill("thRemoveTr", e.old_value, null);
+    if (e.action === "assign") return fill(e.old_value ? "thReassign" : "thAssign", e.old_value, e.new_value);
+    if (e.action === "unassign") return fill("thUnassign", e.old_value, null);
     const k: Record<string, StringKey> = { date: "thDate", area: "thArea", feeder: "thFeeder", target: "thTarget", priority: "thPriority", notes: "thNotes" };
     if (e.field === "priority") return fill("thPriority", prName(e.old_value), prName(e.new_value));
     return fill(k[e.field ?? "notes"] ?? "thNotes", e.old_value, e.new_value);
@@ -211,6 +215,22 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
                 <div className="mt-3 flex flex-wrap items-center gap-2"><StatusPill s={task.status} />{task.cancel_reason && <span className="text-[12.5px] text-muted">{t("tkCancelledWhy").replace("{r}", task.cancel_reason)}</span>}</div>
               </div>
               <div className={card}>
+                <span className={lab}>{t("tkWho")}</span>
+                {task.supervisor_id ? (
+                  <div className="flex items-center gap-2.5">
+                    <Avatar text={supervisorName || "—"} size={34} />
+                    <span className="min-w-0 flex-1"><b className="block truncate text-sm">{supervisorName || "—"}</b><small className="text-[12px] text-muted"><bdi>{teamName || "—"}</bdi></small></span>
+                    {canEdit && onAssign && (task.status === "assigned") && <button onClick={onAssign} className="rounded-[10px] border border-line px-3 py-1.5 text-[12.5px] font-semibold">{t("tkChange")}</button>}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2.5">
+                    <i className="h-[34px] w-[34px] flex-none rounded-full border-[1.5px] border-dashed border-[#b6c3d1]" />
+                    <span className="flex-1 text-[13px] text-muted">{t("notAssigned")}</span>
+                    {canEdit && onAssign && task.status === "waiting" && <button onClick={onAssign} className="rounded-[10px] bg-navy px-3 py-1.5 text-[12.5px] font-semibold text-white">{t("assignLink")}</button>}
+                  </div>
+                )}
+              </div>
+              <div className={card}>
                 <span className={lab}>{t("history")}</span>
                 {hist === null ? <p className="m-0 text-[13px] text-muted">{t("loading")}</p> : (
                   <ol className="m-0 flex list-none flex-col p-0">
@@ -223,7 +243,7 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
                   </ol>
                 )}
               </div>
-              {canEdit && task.status !== "cancelled" && (
+              {canEdit && (task.status === "waiting" || task.status === "assigned") && (
                 cancelling ? (
                   <div className={card}>
                     <label className={lab} htmlFor="tk-reason">{t("tkCancelReason")}</label>
