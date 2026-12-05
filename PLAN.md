@@ -13,7 +13,7 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 *(Replace at the end of every step.)*
 - **Phase:** 1-5, 9 and 10 done; 6-8 on hold.
 - **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phases 9 and 10 done. Next: phase 11 (field: install and today's tasks) artifact. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
+- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phases 9 and 10 done. Phase 11 artifact shown (https://claude.ai/artifact/UA2AUfegPnwuGDmGxnRUfa), waiting for Dara. The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
 - **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
 
 ## 2. Architecture (planned)
@@ -123,7 +123,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 |---|---|---|---|---|
 | 9 | Planner: create a task | Form and list: date, area, feeder, transformers, task type, target, priority | done (2026-12-05) | https://claude.ai/artifact/AemSW1qMfnJ56jXhBCRDBV (v1, 2026-12-04; copy in `docs/artifacts/phase-09-tasks.html`). Plan: Tasks page (week / today / tomorrow, search, a card per task), New task in three parts (when · where · what), feeder and transformers from Lists until the network data arrives, one task type (smart meter installation), priority normal/high/urgent, number T-0001…, edit and cancel with reason, history |
 | 10 | Planner: assign and daily board | Assign team and supervisor; daily board with task statuses | done (2026-12-06) | https://claude.ai/artifact/PBx4FtFp8F3n6tTdszDLez (v4 = v2 design, 2026-12-05; copy in `docs/artifacts/phase-10-assign-board.html`; edits: v2 — "the design is not really profianlly organized" → one control row, uniform cards, Teams as a table, supervisors grouped by team; v3 calm style tried and reverted — Dara: "Revert back to the design before this"). Plan: Tasks page gets List · Board · By team views and a day picker; board columns Waiting · Assigned · In progress · Done with a small totals line and a team filter; Assign panel (team, then one of its supervisors with their load today); supervisors see only their own tasks; statuses in progress / done come from the field app later; fix of the phase 9 delete fault |
-| 11 | Field: install and today's tasks | Phone install (PWA), sign in, list of today's tasks | planned | |
+| 11 | Field: install and today's tasks | Phone install (PWA), sign in, list of today's tasks | artifact shown | https://claude.ai/artifact/UA2AUfegPnwuGDmGxnRUfa (v1, 2026-12-06; copy in `docs/artifacts/phase-11-field-today.html`). Plan: install bar + step guide (Android button / iPhone Share → Add to Home Screen), "Meters" icon and logo splash, Today's tasks (summary line, today's cards by priority, tomorrow), task details with the planner's note (Start work disabled until phase 13), no-tasks state, last list kept on the phone for no internet; no new tables |
 | 12 | Field: task detail | Task with map and house list | planned | |
 | 13 | Field: Start and Stop work | Buttons with automatic time and GPS | planned | |
 | 14 | Field: installation form | All fields, checks, barcode scan | planned | |
