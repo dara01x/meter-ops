@@ -82,7 +82,7 @@ A temporary plain-JavaScript page so supervisors can enter data while this app i
   (role `supervisor`, team chosen at sign-up). "Confirm email" is off. Users made in the Supabase dashboard with "Add user"
   carry no code and are refused: use the app's sign-up, or insert with the code in the metadata.
 - The office role is given by hand (`update public.profiles set role = 'office' ...`).
-- **Client's edits (2026-12-06)**: no typed task ID — each new record gets **INS-0001…** from `private.installation_code_seq` (trigger `private.installation_code`, only when none is sent; old records keep theirs); three optional photos `photo_seal_bottom`, `photo_seal_top`, `photo_coupon` (bottom seal, top seal, coupon/قسيمة numbers — photo only, Dara's choice); the new meter's initial reading is no longer asked (`new_reading` nullable). Migrations `20261206120000_mini_form_auto_id_seal_photos`, `20261206130000_mini_form_new_reading_optional`. More client edits to discuss one by one.
+- **Client's edits (2026-12-06)**: no typed task ID — each new record gets **INS-0001…** from `private.installation_code_seq` (trigger `private.installation_code`, only when none is sent; old records keep theirs); three photos `photo_seal_bottom`, `photo_seal_top`, `photo_coupon` (bottom seal, top seal, coupon/قسيمة numbers — photo only, Dara's choice; required by the form since later the same day, columns stay nullable for old records); the new meter's initial reading is no longer asked (`new_reading` nullable). Migrations `20261206120000_mini_form_auto_id_seal_photos`, `20261206130000_mini_form_new_reading_optional`. More client edits to discuss one by one.
 - Phase 2 moves these records into the new app's schema; keep them.
 
 ## Rules for the code
@@ -127,7 +127,7 @@ The plan is **30 small phases in 4 blocks** (foundation, planning and field app,
 - 2026-11-30: Supabase Auth with email + password; open sign-up locked by a team code (supervisors are the client's own staff, link shared only with the team).
 - 2026-12-01: New repository `meter-ops` for the full app; the mini form stays in `smart-meter-ops` until supervisors move over.
 - 2026-12-01: Stack Vite + React + TypeScript + Tailwind (same as Gulsher).
-- 2026-12-06: Mini form edits for the client, discussed one at a time (Dara): automatic number INS-0001 instead of the typed task ID; seal and coupon as optional photos only; new meter's initial reading removed. Phase 6 on hold until these edits are done.
+- 2026-12-06: Mini form edits for the client, discussed one at a time (Dara): automatic number INS-0001 instead of the typed task ID; seal and coupon as photos only, required in the form; new meter's initial reading removed. Phase 6 on hold until these edits are done.
 - 2026-12-06: The engineer's KMZ is handled as phase 6 (Dara chose "Design the import"): feeders and transformers go into Lists (+ a transformer details card), customers into a new table, lines and poles as map layers; the file never goes into the repo (names and phones).
 - 2026-12-06: Phase 13 approved and built: time from the server, GPS from the phone with accuracy, start without location allowed (marked), Stop = break or finished, one open session per supervisor, status in progress/done only through Start/Stop, needs internet until phase 16.
 - 2026-12-06: Phase 12 (map and houses) waits for the company's house data; skipped to phase 13 (Dara's choice).
