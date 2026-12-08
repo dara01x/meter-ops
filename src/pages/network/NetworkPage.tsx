@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { BrowseNetwork } from "./BrowseNetwork";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { listLoads, listQuestions, networkCounts, type NetworkCounts, type NetworkLoad, type NetworkQuestion } from "@/data/network";
@@ -10,6 +12,23 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Baghdad" });
 
 export function NetworkPage() {
+  const { t } = useLanguage();
+  const [sp, setSp] = useSearchParams();
+  const browse = sp.get("tab") === "browse";
+  return (
+    <div className="mx-auto max-w-[1100px]">
+      <div className="mb-3.5 inline-flex gap-[3px] rounded-[14px] bg-[#e6ebf2] p-[3px]" role="group">
+        {([["overview", "nwTabOverview"], ["browse", "nwTabBrowse"]] as const).map(([k, l]) => (
+          <button key={k} onClick={() => setSp(k === "browse" ? { tab: "browse" } : {})} aria-pressed={(k === "browse") === browse}
+            className={`rounded-[11px] px-4 py-2 text-[13.5px] ${(k === "browse") === browse ? "bg-paper font-semibold shadow-[0_2px_6px_-2px_rgba(5,30,57,.25)]" : "text-muted"}`}>{t(l)}</button>
+        ))}
+      </div>
+      {browse ? <BrowseNetwork /> : <Overview />}
+    </div>
+  );
+}
+
+function Overview() {
   const { lang, t } = useLanguage();
   const [counts, setCounts] = useState<NetworkCounts | null>(null);
   const [loads, setLoads] = useState<NetworkLoad[]>([]);
@@ -41,7 +60,7 @@ export function NetworkPage() {
   ];
   const waiting = qs.filter((q) => q.status === "waiting").length;
   return (
-    <div className="mx-auto max-w-[1100px]">
+    <div>
       <div className="mb-3.5 flex items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-[13px] bg-[#e2f4f1] text-[#0f8077]"><Icon name="map" className="h-[21px] w-[21px]" /></span>
         <div><b className="block text-lg">{area}</b><span className="text-[12.5px] text-muted">{t("nwAreaSub")}</span></div>
