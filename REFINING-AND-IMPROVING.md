@@ -29,11 +29,17 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 2. Do I really need to ask? Before a phase, **show the artifact instead** unless it is very important. If I ask: the **multiple-choice question tool**, recommended option first.
 3. Does it look **modern** (Gulsher-style: rounded, soft colour, soft shadows, Rudaw for Arabic) and **like a real, finished thing** (a real contract, a real app) and not like an AI draft or an "agent artifact"?
 4. Is every name **clear**: says exactly what it is, no underscores in file names, no vague labels?
-5. Did I do **only what was asked**, in the order asked, and wait where Dara said to wait?
+5. Did I do **only what was asked**, in the order asked, and wait where Dara said to wait? A question ("how would we…") gets an answer, **not a change**.
 6. Did I **test it** (and clean up my test data) before saying it works?
 7. Did I **update** `CLAUDE.md`, `MEMORY.md`, `PLAN.md` and this file?
 
 ## Entries (newest first)
+
+### 2026-12-09 · "How would we change it" means discuss, not change
+- **What I did:** Dara asked how to cut token use; I went ahead and rewrote `CLAUDE.md` and moved its details into `docs/`.
+- **What Dara said:** "I did not mean to change it. I meant to discuss how would we change it… So don't do any changes. Just tell me what to do".
+- **Rule for next time:** when Dara asks "how would we…", "what do you think…" or "let's talk about it", only explain the options and wait. Change nothing (files, code, database, notes) until he clearly says to do it.
+- **How to check:** did Dara say "do it", "build", "apply", "update" or similar? If not, I am only answering.
 
 ### 2026-12-05 · A "calm" redesign was reverted: keep the approved look
 - **What I did:** after Dara said the board "looks ai generated, colors, bold fonts", I made v3 very plain (greys only, weights 400/500, small dots instead of badges, grey avatars).
