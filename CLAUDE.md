@@ -19,7 +19,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Opus:** designing a phase and its artifact; database work (tables, RLS, triggers, migrations); loading or moving real data (network, phase 17); bugs with an unclear cause; review before a big push.
 - **Sonnet:** building screens from an approved artifact; small mini-form edits; text, colour and layout fixes; updating notes; live tests and cleanup.
 - Plan with Opus, build with Sonnet. If Sonnet gets stuck or a result looks wrong, switch back to Opus for that step.
-- **Before starting any task**, say which model it needs. If this session is on the other one, tell Dara to switch (`/model`) and wait for him before starting.
+- **Before starting any task**, say which model and which effort it needs (medium for routine work: tests, building from an approved artifact, small edits, notes; high for database design, tricky bugs, loading real data and designing a phase). If this session is on the other one, tell Dara to switch (`/model`) and wait for him before starting.
 
 ## Where things live
 | Thing | Where |
@@ -57,6 +57,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** test phase 7's screens live, then phase 8 (map) or 14 (installation form).
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-09 · "when saying wich agent please tell me the effort as well" → see *Which model*: name the model and the effort.
 - 2026-12-09 · "before you start, you tell me to change to Opus or change to Sonnet" → see *Which model*: name the model first, wait if a switch is needed.
 - 2026-12-09 · "add the Sonnet and Opus rules to the notes" → see *Which model* above. Gulsher HR and Deutschland POS are no longer opened with this project (meter-ops has its own skills).
 - 2026-12-04 · "THe think is i think we should import these data and make it ready for the compnay to use" → we load the company's data ourselves; no import screen.
