@@ -13,7 +13,12 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Every phase:** design artifact first → Dara approves → build → test live with temporary accounts → delete test data → push → update the notes.
 - Push only when Dara says so, and **never push a migration file he has not approved** (the GitHub link applies it to the live database).
 - Client-facing material: no prices, no build durations.
-- Save tokens: short screenshots, reuse scripts, keep these notes short.
+- Save tokens: short screenshots, reuse scripts, keep these notes short. Sessions open only `meter-ops` and `smart-meter-ops`.
+
+## Which model
+- **Opus:** designing a phase and its artifact; database work (tables, RLS, triggers, migrations); loading or moving real data (network, phase 17); bugs with an unclear cause; review before a big push.
+- **Sonnet:** building screens from an approved artifact; small mini-form edits; text, colour and layout fixes; updating notes; live tests and cleanup.
+- Plan with Opus, build with Sonnet. If Sonnet gets stuck or a result looks wrong, switch back to Opus for that step.
 
 ## Where things live
 | Thing | Where |
@@ -51,16 +56,17 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** test phase 7's screens live, then phase 8 (map) or 14 (installation form).
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-09 · "add the Sonnet and Opus rules to the notes" → see *Which model* above. Gulsher HR and Deutschland POS are no longer opened with this project (meter-ops has its own skills).
 - 2026-12-04 · "THe think is i think we should import these data and make it ready for the compnay to use" → we load the company's data ourselves; no import screen.
 - 2026-12-04 · "i gave you the full access during development on the database no need for me to accets the edit or sibmits" → Supabase tools allowed without asking (remove before handover); migration files still need his approval before a push.
 - 2026-12-01 · Few questions: build the artifact with the best choices and let Dara comment.
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-09: Opus for design, database, real data and hard bugs; Sonnet for building from an approved artifact and routine work. Sessions open only meter-ops and smart-meter-ops.
 - 2026-12-09: CLAUDE.md shortened; details moved to `docs/` (save tokens).
 - 2026-12-08: Phase 7 approved and built (browse and search the network, no new tables).
 - 2026-12-08: Phase 6 "Build now, load with marks": load everything, mark what is unclear, fix after the engineer answers.
-- 2026-12-08: Mini form: reviewer can edit typed details (no history); new look in the company's brand; date and meter type filters.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
