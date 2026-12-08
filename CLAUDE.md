@@ -54,7 +54,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work).
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 8 questions wait for the engineer (Network page).
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
-- **Next:** test phase 7's screens live, then phase 8 (map) or 14 (installation form).
+- **Next:** phase 8 (map) or 14 (installation form). Phase 7's screens were tested live on 2026-12-09 (one paging bug fixed, waiting to be pushed).
 
 ## Instructions from Dara (word for word, newest first)
 - 2026-12-09 · "when saying wich agent please tell me the effort as well" → see *Which model*: name the model and the effort.

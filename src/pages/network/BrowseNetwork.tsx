@@ -162,9 +162,13 @@ function CustomerList({ tr }: { tr: TransformerRow }) {
   const { t } = useLanguage();
   const [kind, setKind] = useState<CustomerKind>("all");
   const [typed, setTyped] = useState(""), [q, setQ] = useState("");
-  const [rows, setRows] = useState<Customer[] | null>(null), [total, setTotal] = useState(0), [page, setPage] = useState(0), [failed, setFailed] = useState(false);
+  const [rows, setRows] = useState<Customer[] | null>(null), [total, setTotal] = useState(0), [failed, setFailed] = useState(false);
+  // the page belongs to the filter it was asked for, so a new filter always starts at page 0
+  const sig = `${tr.id}|${kind}|${q}`;
+  const [pg, setPg] = useState({ sig, page: 0 });
+  const page = pg.sig === sig ? pg.page : 0;
   useEffect(() => { const id = setTimeout(() => setQ(typed), 350); return () => clearTimeout(id); }, [typed]);
-  useEffect(() => { setRows(null); setPage(0); }, [kind, q, tr.id]);
+  useEffect(() => { setRows(null); }, [sig]);
   useEffect(() => {
     let on = true;
     listCustomers(tr.id, kind, q, page).then((r) => { if (!on) return; setTotal(r.total); setRows((old) => (page === 0 || !old ? r.rows : [...old, ...r.rows])); }).catch(() => on && setFailed(true));
@@ -199,7 +203,7 @@ function CustomerList({ tr }: { tr: TransformerRow }) {
               </div>
             ))}
           </div>
-          {rows.length < total && <button onClick={() => setPage((p) => p + 1)} className="mt-2.5 w-full rounded-ctl border border-line bg-paper py-2.5 text-[13px] font-semibold">{t("nbMore").replace("{n}", String(rows.length)).replace("{t}", fmt(total))}</button>}
+          {rows.length < total && <button onClick={() => setPg({ sig, page: page + 1 })} className="mt-2.5 w-full rounded-ctl border border-line bg-paper py-2.5 text-[13px] font-semibold">{t("nbMore").replace("{n}", String(rows.length)).replace("{t}", fmt(total))}</button>}
         </>
       )}
     </div>
