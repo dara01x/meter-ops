@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-09: Before every task Claude names the model it needs and, if a switch is needed, waits for Dara to switch.
 - 2026-12-09: Which model: Opus for designing phases, database work, loading real data, unclear bugs and reviews; Sonnet for building from an approved artifact, small edits, notes and live tests. Sessions open only meter-ops and smart-meter-ops (Gulsher HR and Deutschland POS loaded large instructions every turn; meter-ops has its own skills).
 - 2026-12-09: CLAUDE.md shortened to the essentials; each built part's notes moved to `docs/system/`, the contract to `docs/contract.md`, this log here (Dara asked how to use fewer tokens).
 - 2026-12-08: Phase 7 approved and built: browse and search the network with two count views and folded-Arabic search keys; no new tables.
