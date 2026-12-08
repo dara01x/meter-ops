@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { readAll, supabase } from "./supabase";
 
 // The Lists page: teams, feeders and transformers (table lookup_options, shared with the temporary form).
 
@@ -13,12 +13,11 @@ export type ListError = "nameTaken" | "inUse" | "unknown";
 /** Every item (the administrator also sees hidden ones) with where it is used. */
 export async function listItems(): Promise<ListItem[]> {
   const [items, usage] = await Promise.all([
-    supabase.from("lookup_options").select("id, kind, value, active, feeder_id").order("value"),
-    supabase.from("list_usage").select("id, people, installations, transformers"),
+    readAll((a, b) => supabase.from("lookup_options").select("id, kind, value, active, feeder_id").order("value").order("id").range(a, b)),
+    readAll((a, b) => supabase.from("list_usage").select("id, people, installations, transformers").order("id").range(a, b)),
   ]);
-  if (items.error) throw items.error;
-  const use = new Map((usage.data ?? []).map((u) => [u.id as number, u]));
-  return (items.data ?? []).map((r) => {
+  const use = new Map(usage.map((u) => [u.id as number, u]));
+  return items.map((r) => {
     const u = use.get(r.id as number);
     return { ...(r as Omit<ListItem, "people" | "installations" | "transformers">), people: u?.people ?? 0, installations: u?.installations ?? 0, transformers: u?.transformers ?? 0 };
   });

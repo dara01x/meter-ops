@@ -13,7 +13,7 @@ export const PAGES: Record<PageKey, PageInfo> = {
   home: { hue: "blue", icon: "home", phase: 3, ar: ["الرئيسية", "ملخص عملك اليوم حسب دورك."], en: ["Home", "A summary of your work today, by role."] },
   tasks: { hue: "blue", icon: "tasks", phase: 9, ar: ["المهام", "إنشاء مهام التركيب اليومية وتوزيعها على الفرق."], en: ["Tasks", "Create the daily installation tasks and give them to teams."] },
   teams: { hue: "violet", icon: "teams", phase: 5, ar: ["الفرق", "الفرق والمشرفون."], en: ["Teams", "Teams and their supervisors."] },
-  network: { hue: "teal", icon: "network", phase: 7, ar: ["الشبكة", "المحطات والمغذيات والمحولات والبيوت."], en: ["Network", "Substations, feeders, transformers and houses."] },
+  network: { hue: "teal", icon: "network", phase: 6, ar: ["الشبكة", "المحطات والمغذيات والمحولات والبيوت."], en: ["Network", "Substations, feeders, transformers and houses."] },
   map: { hue: "green", icon: "map", phase: 8, ar: ["الخريطة", "الشبكة والعدادات على الخريطة."], en: ["Map", "The network and meters on the map."] },
   today: { hue: "blue", icon: "today", phase: 11, ar: ["مهام اليوم", "مهامك لهذا اليوم وبيوتها."], en: ["Today's tasks", "Your tasks for today and their houses."] },
   mine: { hue: "gold", icon: "records", phase: 14, ar: ["سجلاتي", "التركيبات التي أرسلتها وحالتها."], en: ["My records", "The installations you sent and their status."] },

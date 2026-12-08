@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { readAll, supabase } from "./supabase";
 
 // The planner's installation tasks (phase 9). Screens call these, never Supabase directly.
 
@@ -40,9 +40,8 @@ export async function listMyEarlierOpenTasks(userId: string, before: string): Pr
 
 /** Feeders and transformers offered in the form (shown items of the Lists). */
 export async function listNetworkOptions(): Promise<{ feeders: Option[]; transformers: Option[]; teams: Option[]; all: Map<number, string> }> {
-  const { data, error } = await supabase.from("lookup_options").select("id, kind, value, feeder_id, active").in("kind", ["feeder", "transformer", "team"]).order("value");
-  if (error) throw error;
-  const rows = (data ?? []) as (Option & { kind: string; active: boolean })[];
+  const data = await readAll((a, b) => supabase.from("lookup_options").select("id, kind, value, feeder_id, active").in("kind", ["feeder", "transformer", "team"]).order("value").order("id").range(a, b));
+  const rows = data as unknown as (Option & { kind: string; active: boolean })[];
   return {
     feeders: rows.filter((r) => r.kind === "feeder" && r.active),
     transformers: rows.filter((r) => r.kind === "transformer" && r.active),

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
+import { TransformerCard } from "./TransformerCard";
 import { addItem, deleteItem, listItemHistory, personNames, updateItem, type ListChange, type ListError, type ListItem, type ListKind } from "@/data/lists";
 
 export const KIND_LOOK: Record<ListKind, { icon: IconName; style: { background: string; color: string } }> = {
@@ -139,6 +140,7 @@ export function EditItem({ kind, item, feeders, onClose, onDone }: Props) {
                 </div>
                 {isTr && <p className="mt-2 text-[12.5px] text-muted">{t("colFeeder")}: <bdi>{feederName(item.feeder_id)}</bdi></p>}
               </div>
+              {isTr && <TransformerCard id={item.id} card={card} lab={lab} />}
               <div className={card}>
                 <span className={lab}>{t("history")}</span>
                 {hist === null ? <p className="m-0 text-[13px] text-muted">{t("loading")}</p> : hist.length === 0 ? <p className="m-0 text-[13px] text-muted">{t("noHistory")}</p> : (
