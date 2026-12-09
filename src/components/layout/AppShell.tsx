@@ -38,7 +38,8 @@ export function AppShell() {
             sub={isFirst ? iraqDate(lang) : roleName} />
         </div>
         <div className="hidden md:block"><TopBar title={title} /></div>
-        <main className="min-h-0 flex-1 overflow-auto px-3.5 pb-28 pt-4 md:px-7 md:pb-7 md:pt-2">
+        {/* The map fills the whole area (on a phone it runs under the floating tabs). */}
+        <main className={page === "map" && person.role !== "supervisor" ? "relative min-h-0 flex-1 overflow-hidden md:px-7 md:pb-7 md:pt-2" : "min-h-0 flex-1 overflow-auto px-3.5 pb-28 pt-4 md:px-7 md:pb-7 md:pt-2"}>
           <Outlet />
         </main>
         <div className="md:hidden"><BottomTabs menu={r.menu} onSignOut={signOut} /></div>

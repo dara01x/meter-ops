@@ -30,7 +30,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 | Contract summary | `docs/contract.md` (first version due 1 Jan 2027) |
 | Brand | `docs/brand.md`, `public/brand/` |
 | Decisions (full log) | `docs/decisions.md` |
-| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, mini-form) |
+| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form) |
 | Plan, phase table, build log | `PLAN.md` |
 
 ## Tech and design
@@ -51,12 +51,13 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work).
-- **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 8 questions wait for the engineer (Network page).
+- **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built and tested, waiting for Dara's OK to push** (its read functions are already in the database).
+- **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
-- **Next:** phase 8 (map) or 14 (installation form). Phase 7's screens were tested live on 2026-12-09 (one paging bug fixed, waiting to be pushed).
+- **Next:** push phase 8 after Dara's OK, then phase 14 (installation form) or 12 (supervisor's task map).
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-09 · "The map is the most important part is the map make sure it's raelly good , fast and everything in it is the best" and "Make sure everything is correct and the map has the best visuals and the best speed and performance" → see `docs/system/map.md`.
 - 2026-12-09 · "when saying wich agent please tell me the effort as well" → see *Which model*: name the model and the effort.
 - 2026-12-09 · "before you start, you tell me to change to Opus or change to Sonnet" → see *Which model*: name the model first, wait if a switch is needed.
 - 2026-12-09 · "add the Sonnet and Opus rules to the notes" → see *Which model* above. Gulsher HR and Deutschland POS are no longer opened with this project (meter-ops has its own skills).
@@ -66,10 +67,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-09: Phase 8 map built (MapLibre, OpenFreeMap streets, Esri satellite, points kept on the device). The customer → transformer link is hidden until the engineer answers question 9 (Dara chose "honest map + ask").
 - 2026-12-09: Opus for design, database, real data and hard bugs; Sonnet for building from an approved artifact and routine work. Sessions open only meter-ops and smart-meter-ops.
 - 2026-12-09: CLAUDE.md shortened; details moved to `docs/` (save tokens).
 - 2026-12-08: Phase 7 approved and built (browse and search the network, no new tables).
-- 2026-12-08: Phase 6 "Build now, load with marks": load everything, mark what is unclear, fix after the engineer answers.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.

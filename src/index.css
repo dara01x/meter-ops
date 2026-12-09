@@ -23,3 +23,10 @@ body { @apply bg-paper-2 text-ink font-sans antialiased; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
   .hover-lift:hover { transform: none !important; }
 }
+
+/* The map (phase 8): base map choices in the layers card */
+.map-swatch-streets { background: linear-gradient(135deg, #f2f3f0 0 38%, #ffffff 38% 45%, #f2f3f0 45% 68%, #c2c8ca 68%); }
+.map-swatch-sat { background: linear-gradient(135deg, #6b6650 0 34%, #7d7458 34% 54%, #55603f 54% 72%, #2c4650 72%); }
+/* MapLibre's own credit button, in the app's font and corners */
+.maplibregl-ctrl-attrib { font-family: "Poppins", system-ui, sans-serif; font-size: 10.5px; }
+.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { z-index: 5; }

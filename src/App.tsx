@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { isPageKey } from "@/app/pages";
@@ -15,6 +16,9 @@ import { TasksPage } from "@/pages/tasks/TasksPage";
 import { TodayPage } from "@/pages/field/TodayPage";
 import { NetworkPage } from "@/pages/network/NetworkPage";
 
+// The map and its library load only when the map is opened (keeps the rest of the app light).
+const MapPage = lazy(() => import("@/pages/map/MapPage"));
+
 function PageRoute() {
   const { page } = useParams();
   const { role } = usePerson();
@@ -30,6 +34,8 @@ function PageRoute() {
   if (page === "tasks") return <TasksPage />;
   if (page === "today") return <TodayPage />;
   if (page === "network") return <NetworkPage />;
+  // The field supervisor's map comes with their tasks (phase 12); the network is not theirs to read yet.
+  if (page === "map" && role !== "supervisor") return <Suspense fallback={<div className="h-full animate-pulse rounded-card bg-paper-3" />}><MapPage /></Suspense>;
   if (page === menu[0]) return <HomePage page={page} />;
   return <PlaceholderPage page={page} />;
 }

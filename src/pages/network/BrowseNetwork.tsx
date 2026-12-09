@@ -178,6 +178,10 @@ function CustomerList({ tr }: { tr: TransformerRow }) {
   if (!tr.customers) return <div className={`${card} p-6 text-center text-sm text-muted`}>{t("nbNoCustomersTr")}</div>;
   return (
     <div className="min-w-0">
+      {/* The engineer's file links customers to a number that is not this transformer (question 9). */}
+      <p role="note" className="mb-2.5 flex items-start gap-2 rounded-ctl border border-gold/40 bg-gold-50 px-3 py-2 text-[12.5px] text-gold-700">
+        <Icon name="alert" className="mt-0.5 h-4 w-4 flex-none" />{t("nbLinkCheck")}
+      </p>
       <div className="mb-2.5 flex flex-wrap items-center gap-2">
         <label className="flex min-w-[180px] flex-1 items-center gap-2 rounded-[12px] border border-line bg-paper px-3 py-2">
           <Icon name="search" className="h-4 w-4 text-muted" /><input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t("nbFindCustomer")} aria-label={t("nbFindCustomer")} className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" />

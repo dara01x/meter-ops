@@ -1,6 +1,9 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-09: Phase 8 (map) approved with "make sure everything is correct … best visuals … best speed". Built with MapLibre GL, OpenFreeMap Positron streets and Esri satellite (both free), three read-only database functions, points kept on the device, tiles kept by the service worker.
+- 2026-12-09: The map showed the customer → transformer link from the engineer's file is wrong (0 of 807 customers near their linked transformer). Dara chose "honest map + ask": the link is not shown anywhere on the map, Browse gets a "to check" note, question 9 added for the engineer, no data changed.
+- 2026-12-09: Installation colours on the map only for roles that may read the mini form's records (admin, office); other roles colour customers by kind.
 - 2026-12-09: Mini form: Previous / Next buttons in the task window so the reviewer need not close it to open another task (Next goes down the list as shown).
 - 2026-12-09: Claude names the effort (medium or high) together with the model before each task.
 - 2026-12-09: Before every task Claude names the model it needs and, if a switch is needed, waits for Dara to switch.

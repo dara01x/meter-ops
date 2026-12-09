@@ -15,6 +15,9 @@ export default {
         ok: "#1b7f4b",
         warn: "#b26a00",
         bad: "#b3261e",
+        // The map's colours (phase 8): points by installation, by kind, and one colour per feeder.
+        map: { reg: "#2f6db3", enc: "#e07a5f", ok: "#1f9254", wait: "#d49836", back: "#c8372d", not: "#97a4b3", link: "#051e39", me: "#1a73e8" },
+        feeder: { 0: "#2563a8", 1: "#0f8077", 2: "#b0701a", 3: "#7a4fb5", 4: "#c2410c", 5: "#4d7c0f", 6: "#be185d", 7: "#0e7490", 8: "#a16207", 9: "#6d28d9", 10: "#15803d", 11: "#b91c1c" },
       },
       fontFamily: {
         // English letters and numbers in Poppins; Arabic letters in Rudaw (its @font-face covers Arabic script only).
