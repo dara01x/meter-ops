@@ -57,6 +57,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** phase 14 (installation form) or 12 (supervisor's task map). The engineer's answer to question 9 decides how customers link to transformers.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-09 · "Yes, the technician name should be typed and it is required." → mini form (see `docs/system/mini-form.md`).
 - 2026-12-09 · "The map is the most important part is the map make sure it's raelly good , fast and everything in it is the best" and "Make sure everything is correct and the map has the best visuals and the best speed and performance" → see `docs/system/map.md`.
 - 2026-12-09 · "when saying wich agent please tell me the effort as well" → see *Which model*: name the model and the effort.
 - 2026-12-09 · "before you start, you tell me to change to Opus or change to Sonnet" → see *Which model*: name the model first, wait if a switch is needed.

@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-09: Mini form: technician name added (typed, required, Dara's choice), top seal before bottom seal, number keypad for number-only boxes. The encroachment payments idea (462,500 IQD in 1-3 instalments, phone number, separate payments page) waits for the client's answers.
 - 2026-12-09: Phase 8 (map) approved with "make sure everything is correct … best visuals … best speed". Built with MapLibre GL, OpenFreeMap Positron streets and Esri satellite (both free), three read-only database functions, points kept on the device, tiles kept by the service worker.
 - 2026-12-09: The map showed the customer → transformer link from the engineer's file is wrong (0 of 807 customers near their linked transformer). Dara chose "honest map + ask": the link is not shown anywhere on the map, Browse gets a "to check" note, question 9 added for the engineer, no data changed.
 - 2026-12-09: Installation colours on the map only for roles that may read the mini form's records (admin, office); other roles colour customers by kind.
