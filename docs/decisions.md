@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-09: Mini form: Previous / Next buttons in the task window so the reviewer need not close it to open another task (Next goes down the list as shown).
 - 2026-12-09: Claude names the effort (medium or high) together with the model before each task.
 - 2026-12-09: Before every task Claude names the model it needs and, if a switch is needed, waits for Dara to switch.
 - 2026-12-09: Which model: Opus for designing phases, database work, loading real data, unclear bugs and reviews; Sonnet for building from an approved artifact, small edits, notes and live tests. Sessions open only meter-ops and smart-meter-ops (Gulsher HR and Deutschland POS loaded large instructions every turn; meter-ops has its own skills).
