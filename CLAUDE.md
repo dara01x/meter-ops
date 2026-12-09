@@ -51,10 +51,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built and tested, waiting for Dara's OK to push** (its read functions are already in the database).
+- **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built, tested and pushed (2026-12-09).**
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
-- **Next:** push phase 8 after Dara's OK, then phase 14 (installation form) or 12 (supervisor's task map).
+- **Next:** phase 14 (installation form) or 12 (supervisor's task map). The engineer's answer to question 9 decides how customers link to transformers.
 
 ## Instructions from Dara (word for word, newest first)
 - 2026-12-09 · "The map is the most important part is the map make sure it's raelly good , fast and everything in it is the best" and "Make sure everything is correct and the map has the best visuals and the best speed and performance" → see `docs/system/map.md`.
