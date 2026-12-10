@@ -91,3 +91,6 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - **Headless screenshots of WebGL lie (2026-12-09):** Chromium headless showed grey blank patches on the map that were not there (`gl.readPixels` gave the right colour). Don't "fix" what only a screenshot shows; check the pixel. An hour went into this.
 - **A stale `dist/`:** `vite preview` serves the last build; files in `public/` (like `sw.js`) change only after `npm run build`.
 - **Applying a migration's functions for testing before the push:** write it with `create or replace` so the GitHub link can run the file again later without failing.
+- **A flex column that scrolls squashes its children (2026-12-10):** in a `flex-col overflow-auto` panel, cards shrink once the content is taller than the panel (the running-work card became a thin strip). Add `[&>*]:shrink-0`.
+- **Testing a barcode scanner:** a fake camera (canvas stream) works; draw the barcode on a white/light picture, because ZXing fails on a flat dark-grey one. Check with `bwip-js` + `@zxing/library` in node before blaming the app.
+- **Database tests that need a started task:** create the task, set the supervisor, then `set_config('app.field_work','on',true)` before setting `in_progress`; `session_replication_role` is not allowed in the SQL tool. Reset `private.task_code_seq` afterwards (`setval(..., 1, false)`).

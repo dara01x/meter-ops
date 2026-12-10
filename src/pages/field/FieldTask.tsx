@@ -8,6 +8,9 @@ import type { Task, TaskStatus } from "@/data/tasks";
 import { startWork, stopWork, workedMinutes, WorkFailed, type Fix, type WorkSession } from "@/data/work";
 import { PriorityDot } from "@/pages/tasks/TaskBits";
 import { WorkTimes, clockOf, durText, stopwatch } from "./WorkTimes";
+import { InstallForm } from "./InstallForm";
+import { listTaskInstallations, type TaskInstallation } from "@/data/install";
+import { usePerson } from "@/app/session";
 
 export const FIELD_ST: Partial<Record<TaskStatus, [StringKey, string]>> = {
   assigned: ["stAssigned", "bg-[#e7f0fa] text-[#2563a8]"], in_progress: ["stInProgress", "bg-[#fbf1de] text-[#8a5f13]"], done: ["stDone", "bg-[#e5f3ea] text-[#2c8650]"],
@@ -69,6 +72,11 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
   const [sheet, setSheet] = useState(askStop && !!here);
   const [err, setErr] = useState<StringKey | null>(null);
   const [accuracy, setAccuracy] = useState<number | null>(null);
+  const me = usePerson();
+  const [form, setForm] = useState(false);
+  const [recs, setRecs] = useState<TaskInstallation[] | null>(null);
+  const loadRecs = () => { if (navigator.onLine) listTaskInstallations(task.id).then(setRecs).catch(() => {}); };
+  useEffect(loadRecs, [task.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -135,7 +143,7 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
           <button onClick={onClose} aria-label={t("fdBack")} className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full bg-[#e1e7ef]"><Icon name="arrow" className="h-4 w-4 -scale-x-100 rtl:scale-x-100" /></button>
           <span className="min-w-0 flex-1"><b className="block truncate text-base"><bdi>{task.code}</bdi> · {task.area}</b>{st && <span className="text-[12.5px] text-muted">{here ? t("wkWorking") : t(st[0])}</span>}</span>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3 [&>*]:shrink-0">
           {offline && (here || startable) && <p className="m-0 rounded-tile bg-[#3a2a0e] px-3 py-2.5 text-[12.5px] text-[#f6e2bb]">{t("wkNeedNet")}</p>}
           {here ? <RunCard task={task} session={here} name={name} />
             : task.status === "done" ? (
@@ -145,6 +153,25 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
                 <p className="mb-0 mt-1 text-[13px] text-muted">{t("wkDoneSub").replace("{d}", durText(t, workedMinutes(sessions)))}</p>
               </div>
             ) : startable && !notYet ? locCard : null}
+          {here && (
+            <button onClick={() => setForm(true)} className="flex w-full items-center justify-center gap-2.5 rounded-[18px] bg-gold py-4 text-base font-bold text-navy shadow-[0_10px_22px_-10px_rgba(212,152,54,.8)]"><Icon name="plus" className="h-[22px] w-[22px]" />{t("ifAdd")}</button>
+          )}
+          {recs && (here || recs.length > 0) && (
+            <div className="rounded-tile border border-line bg-paper p-3.5">
+              <div className="mb-2 flex items-baseline justify-between text-[12.5px]"><span>{t("ifProgress")}</span><b className="text-[15px]" dir="ltr">{recs.length} / {task.target}</b></div>
+              <div className="mb-3 h-2 overflow-hidden rounded-full bg-paper-3"><i className="block h-full rounded-full bg-gradient-to-r from-gold to-gold-hover" style={{ width: `${Math.min(100, (recs.length / task.target) * 100)}%` }} /></div>
+              <span className="mb-1.5 block text-[12.5px] font-bold text-muted">{t("ifRecords")}</span>
+              {recs.length === 0 ? <p className="m-0 text-[13px] text-muted">{t("ifNone")}</p> : recs.map((r) => (
+                <div key={r.id} className={`mb-1.5 rounded-xl border px-3 py-2 ${r.status === "returned" ? "border-bad/30 bg-bad/5" : "border-line"}`}>
+                  <div className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px]"><bdi>{r.customer_name || r.customer_account || "—"}</bdi></b><small className="text-[11.5px] text-muted"><bdi dir="ltr">{r.new_serial}</bdi></small></span>
+                    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${r.status === "approved" ? "bg-ok/10 text-ok" : r.status === "returned" ? "bg-bad/10 text-bad" : "bg-gold-100 text-gold-700"}`}>{t(r.status === "approved" ? "ifApproved" : r.status === "returned" ? "ifReturned" : "ifPending")}</span>
+                  </div>
+                  {r.status === "returned" && r.review_note && <p className="m-0 mt-1 text-[12px] text-bad">{r.review_note}</p>}
+                </div>
+              ))}
+            </div>
+          )}
           {elsewhere && <p className="m-0 rounded-tile border border-[#ecd3a5] bg-gold-50 px-3 py-2.5 text-[13px]">{t("wkOtherOpen")}</p>}
           {err && <p className="m-0 rounded-tile border border-[#f0c4b8] bg-[#fbe9e3] px-3 py-2.5 text-[13px] text-[#a4402c]" role="alert">{t(err)}</p>}
           <div className="rounded-tile border border-line bg-paper p-3.5">
@@ -193,6 +220,8 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
             )}
           </div>
         )}
+
+        {form && here && <InstallForm task={task} userId={me.id} onClose={() => { setForm(false); loadRecs(); }} onSent={loadRecs} />}
 
         {sheet && here && (
           <>
