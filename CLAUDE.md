@@ -51,7 +51,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built, tested and pushed (2026-12-09). Phase 14 (installation form, with photos) built and tested 2026-12-10, waiting for Dara's OK to push the app.**
+- **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built, tested and pushed (2026-12-09). Phase 14 (installation form, with photos) built, tested and pushed 2026-12-10.**
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
 - **Encroachment payments (mini form):** design approved 2026-12-11; database pushed (role `payments`, `encroachment_plans`, `encroachment_payments` + log, view `encroachment_accounts`, record/cancel functions). **Next: the screens in the mini form (Sonnet, medium).**
