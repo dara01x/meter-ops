@@ -62,7 +62,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** push phase 16 screens (Dara's yes) → 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
-- 2026-12-11 · "Phase 16 approved", "Start", "Push to main" → phase 16 database built and live (see `docs/system/field-app.md`).
+- 2026-12-11 · "Phase 16 approved", "Start", "Push to main", then "start" on Sonnet → phase 16 database live; screens built (see `docs/system/field-app.md`).
 - 2026-12-11 · "I want you, moving this conversation to another cloud account that I have… update all of the .md files to have full details about the project, how we structure it, where we are right now, what we did, and what we will do" → `docs/HANDOFF.md` written; all notes brought up to date.
 - 2026-12-11 · Client on encroachment: "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part" → see `docs/system/mini-form.md`.
 - 2026-12-10 · "approved, build phase 14" → see `docs/system/field-app.md`.
