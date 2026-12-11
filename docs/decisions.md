@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-11: Encroachment payments (mini form) approved from the design https://claude.ai/artifact/9BsUXN6GzByyFcXM9T9C5e. Client: the supervisor takes the first payment (or all) at installation; the rest are tracked; a new role for one employee; these records skip Omed's review. My choices Dara accepted: monthly instalments, plan amounts in Lists (admin), name required and account optional, viewer sees them, admin sees the payments page, no SMS. Database pushed (migration 20261211090000).
 - 2026-12-10: Phase 14 approved and built: the installation form writes into the mini form's table (Omed reviews both in one place); photos (phase 15) folded in; the database makes every new record "in review" (Dara: keep for both apps).
 - 2026-12-09: Mini form: technician name added (typed, required, Dara's choice), top seal before bottom seal, number keypad for number-only boxes. The encroachment payments idea (462,500 IQD in 1-3 instalments, phone number, separate payments page) waits for the client's answers.
 - 2026-12-09: Phase 8 (map) approved with "make sure everything is correct … best visuals … best speed". Built with MapLibre GL, OpenFreeMap Positron streets and Esri satellite (both free), three read-only database functions, points kept on the device, tiles kept by the service worker.

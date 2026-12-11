@@ -54,9 +54,11 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built, tested and pushed (2026-12-09). Phase 14 (installation form, with photos) built and tested 2026-12-10, waiting for Dara's OK to push the app.**
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
-- **Next:** push phase 14, then phase 16 (offline outbox), 17 (move the mini form's records) or 12 (supervisor's task map). The engineer's answer to question 9 decides how customers link to transformers. The client's encroachment payments idea waits for their answers.
+- **Encroachment payments (mini form):** design approved 2026-12-11; database pushed (role `payments`, `encroachment_plans`, `encroachment_payments` + log, view `encroachment_accounts`, record/cancel functions). **Next: the screens in the mini form (Sonnet, medium).**
+- **Then:** phase 16 (offline outbox, design waiting for approval), 17 (move the mini form's records) or 12 (supervisor's task map). The engineer's answer to question 9 decides how customers link to transformers.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-11 · Client on encroachment: "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part" → see `docs/system/mini-form.md`.
 - 2026-12-10 · "approved, build phase 14" → see `docs/system/field-app.md`.
 - 2026-12-09 · "Yes, the technician name should be typed and it is required." → mini form (see `docs/system/mini-form.md`).
 - 2026-12-09 · "The map is the most important part is the map make sure it's raelly good , fast and everything in it is the best" and "Make sure everything is correct and the map has the best visuals and the best speed and performance" → see `docs/system/map.md`.
@@ -69,10 +71,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-11: Encroachment payments approved and its database pushed; screens next.
 - 2026-12-09: Phase 8 map built (MapLibre, OpenFreeMap streets, Esri satellite, points kept on the device). The customer → transformer link is hidden until the engineer answers question 9 (Dara chose "honest map + ask").
 - 2026-12-09: Opus for design, database, real data and hard bugs; Sonnet for building from an approved artifact and routine work. Sessions open only meter-ops and smart-meter-ops.
 - 2026-12-09: CLAUDE.md shortened; details moved to `docs/` (save tokens).
-- 2026-12-08: Phase 7 approved and built (browse and search the network, no new tables).
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
