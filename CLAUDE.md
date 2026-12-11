@@ -1,6 +1,6 @@
 # Meter Ops — Claude Context
 
-Read this file first, then `MEMORY.md` (mistakes and lessons) and `REFINING-AND-IMPROVING.md` (Dara's corrections). Open `PLAN.md` and the files in `docs/` only when the task needs them.
+Read this file first, then **`docs/HANDOFF.md`** (accounts, tools, full status, recipes — written when the project moved to a new Claude account on 2026-12-11), `MEMORY.md` (mistakes and lessons) and `REFINING-AND-IMPROVING.md` (Dara's corrections). Open `PLAN.md` and the other files in `docs/` when the task needs them.
 
 Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution, Baqubah, Diyala, Iraq): **plan → install in the field → office review → HEXING by Excel → communication check → repair tickets**. Built by Dara for the client's planners, field supervisors, office reviewers, control room, engineers and managers.
 
@@ -13,7 +13,8 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Every phase:** design artifact first → Dara approves → build → test live with temporary accounts → delete test data → push → update the notes.
 - Push only when Dara says so, and **never push a migration file he has not approved** (the GitHub link applies it to the live database).
 - Client-facing material: no prices, no build durations.
-- Save tokens: short screenshots, reuse scripts, keep these notes short. Sessions open only `meter-ops` and `smart-meter-ops`.
+- A question ("how would we…", "why…") gets an answer, not a change. Tell Dara **before** building if a database change affects the mini form (it is in daily use).
+- Save tokens: short screenshots, reuse scripts (`scripts/dev/`, `docs/artifacts/kit/`), keep these notes short. Sessions open only `meter-ops` and `smart-meter-ops`.
 
 ## Which model
 - **Opus:** designing a phase and its artifact; database work (tables, RLS, triggers, migrations); loading or moving real data (network, phase 17); bugs with an unclear cause; review before a big push.
@@ -32,6 +33,8 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 | Decisions (full log) | `docs/decisions.md` |
 | How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form) |
 | Plan, phase table, build log | `PLAN.md` |
+| Start here (new agent / new account) | `docs/HANDOFF.md` |
+| Design-page kit · test helpers | `docs/artifacts/kit/README.md` · `scripts/dev/README.md` |
 
 ## Tech and design
 - Vite + React + TypeScript + Tailwind, a PWA. Supabase (Postgres, Auth, Storage, RLS). Vercel.
@@ -51,13 +54,15 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built, tested and pushed (2026-12-09). Phase 14 (installation form, with photos) built, tested and pushed 2026-12-10.**
-- **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note.
+- **Built and live:** phases 1-11, 13 and 14 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
+- **Phase 16 (offline outbox):** design published, **waiting for Dara's approval** (copy `docs/artifacts/phase-16-offline.html`, summary in `docs/HANDOFF.md`). Then database (Opus, high) → screens (Sonnet, medium).
+- **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
-- **Encroachment payments (mini form):** design approved 2026-12-11; database pushed (role `payments`, `encroachment_plans`, `encroachment_payments` + log, view `encroachment_accounts`, record/cancel functions). Screens built and tested 2026-12-11 in `smart-meter-ops`, waiting for Dara's OK to push. Then give the `payments` role by hand (like `viewer`).
-- **Then:** phase 16 (offline outbox, design waiting for approval), 17 (move the mini form's records) or 12 (supervisor's task map). The engineer's answer to question 9 decides how customers link to transformers.
+- **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). **Waiting:** Dara gives the `payments` role to one employee by SQL after they sign up.
+- **Next:** phase 16 (after approval) → 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-11 · "I want you, moving this conversation to another cloud account that I have… update all of the .md files to have full details about the project, how we structure it, where we are right now, what we did, and what we will do" → `docs/HANDOFF.md` written; all notes brought up to date.
 - 2026-12-11 · Client on encroachment: "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part" → see `docs/system/mini-form.md`.
 - 2026-12-10 · "approved, build phase 14" → see `docs/system/field-app.md`.
 - 2026-12-09 · "Yes, the technician name should be typed and it is required." → mini form (see `docs/system/mini-form.md`).

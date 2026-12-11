@@ -11,10 +11,11 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-7, 9-11 and 13 done; 8, 12 and 14 next.
-- **Done so far:** repository, skills, `CLAUDE.md`, `MEMORY.md`, `PLAN.md`, brand files (`docs/brand.md`, `public/brand/`). The mini field form (other repo) is live.
-- **Next:** phases 6-8 on hold (Dara asked the company for its data). Phases 9-11 done; 12 on hold (house data). Phase 13 (Start/Stop work) built and live. Phase 6 built and the network loaded; phase 7 (browse and search) built and tested live; waiting on the engineer's 8 answers. Next: phase 8 (map) or 14 (installation form). The Supabase GitHub link is connected (repo `meter-ops`, branch `main`, folder `.`, production deploy on).
-- **Blocked / waiting:** the client's network data (feeders, transformers, houses per transformer) for Phase 1.
+- **Phase:** 1-11, 13 and 14 done (15 folded into 14). **16 (offline outbox): design published 2026-12-10, waiting for Dara's approval.** 12 on hold (engineer's question 9). 17-30 planned.
+- **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; Dara still has to give the `payments` role to one employee).
+- **Next:** Dara approves phase 16 → build it (database Opus, screens Sonnet) → phase 17 → 18-30.
+- **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
+- **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.
 
 ## 2. Architecture (planned)
 ```
@@ -38,12 +39,17 @@ meter-ops/
   public/                             PWA manifest, icons
   supabase/migrations/                every database change as a SQL file, in order
   supabase/tests/                     role/security checks for the database
+  scripts/dev/                        test helpers (temporary accounts, photo cleanup, Playwright examples)
+  docs/artifacts/ + kit/              approved design pages + the kit to make new ones
+  docs/HANDOFF.md                     start here (new agent / new account)
   src/
     main.tsx  App.tsx                 start, routes (/ → first page of the role, /:page)
     app/                              pages.ts (all pages + their phase), roles.ts (7 roles + menus, roleFromDb), hues.ts, session.tsx (signed-in person)
     pages/auth/                       SignInPage, Field
     pages/field/                      TodayPage, InstallBar (phase 11); FieldTask, WorkTimes (phase 13)
-    pages/network/                    NetworkPage (phase 6); pages/lists/TransformerCard
+    pages/network/                    NetworkPage (phase 6), Browse (phase 7); pages/lists/TransformerCard
+    pages/map/                        MapPage + parts (phase 8, MapLibre)
+    pages/field/ (phase 14)           InstallForm, ScanDialog; src/lib/photo.ts, src/lib/barcode.ts
     pages/tasks/                      TasksPage (list · board · teams), TaskPanel, AssignPanel, TaskBits (phases 9-10)
     pages/lists/                      ListsPage, EditItem (phase 5)
     pages/users/                      UsersPage, EditPerson, RoleChip, Toast (phase 4); pages/AccountPage.tsx
@@ -83,6 +89,7 @@ Page-by-page access (a person with some pages only) is **not planned**; start wi
 ## 5. Data model (planned; finalize in Phase 1, then write down the real tables here)
 Live database changes are SQL files in `supabase/migrations/` (the four of the mini form are there already, team code replaced by a placeholder) and are applied through the Supabase connector; the file names must match `list_migrations`.
 Tasks (phases 9-10): `tasks` (+ supervisor, team, statuses), `task_transformers`, `task_events`, function `save_task`. Network (phase 6): `feeder_details`, `transformer_details`, `customers`, `network_loads`, `network_questions`, view `network_counts`. Field work (phase 13): `work_sessions` (start/stop time from the server, GPS + accuracy, break/finish; one open per supervisor; the task's status follows it). Existing and live (mini form): `lookup_options` (since phase 5: `active`, `feeder_id`, `updated_at`; history `list_changes`; view `list_usage`), `profiles` (7 roles since phase 3; `email`, `active`, `avatar_path` since phase 4), `profile_changes` (account history), `password_resets` (write-only, never stores a row), storage bucket `avatars`, `lookup_options`, `installations`, storage bucket `installation-photos`. Role check for rules: `private.has_role(...)`.
+Map (phase 8): functions `network_map_version`, `network_map_points`, `map_installations`. Installation form (phase 14): installation columns `work_task`, `customer_id`, `feeder_id`, `transformer_id`, `new_serial_scanned`, `source` (mini/app), trigger `private.installation_check`, functions `form_task_transformers`, `form_customers_near`, `form_customers_find`, `form_precheck`. Encroachment payments (2026-12-11, mini form): role `payments`, `encroachment_plans`, installation columns `is_encroachment`, `customer_phone`, `payment_plan`, `first_receipt_no`, `encroachment_payments`, `encroachment_payment_log`, view `encroachment_accounts`, functions `record_encroachment_payment`, `cancel_encroachment_payment`. Full list of tables and rules: `docs/system/*.md`.
 Planned for the full app:
 - **Network:** `substations`, `feeders`, `transformers`, `service_points` (house / consumer account with location).
 - **Work:** `teams`, `tasks` (date, team, supervisor, area, feeder, transformers, task type, target, priority, status), `installations` (extended: links to task, transformer, service point, meter).
@@ -130,7 +137,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 13 | Field: Start and Stop work | Buttons with automatic time and GPS | done (2026-12-06) | https://claude.ai/artifact/PupzAKK8Yu7Kq5v9QsSdvZ (v1, 2026-12-06; copy in `docs/artifacts/phase-13-start-stop.html`). Plan: Start work (time from the server + GPS and accuracy, permission asked once, start without location after 20 s marked "no location"), live working card with timer, Stop → Break (stays in progress) or Task finished (→ done), work times with map links and total, "working since" on the planner's board and history; new table of work sessions, one open session per supervisor; needs internet (offline in phase 16) |
 | 14 | Field: installation form | All fields, checks, barcode scan | done (2026-12-10; photos of 15 folded in) | https://claude.ai/artifact/5einGGvbpf1LSo6Eg4aToQ (v1; copy in `docs/artifacts/phase-14-install-form.html`). How it works: `docs/system/field-app.md` |
 | 15 | Field: photos | Camera, shrink, upload (old, new, final) | done inside phase 14 | |
-| 16 | Field: offline outbox | Works without internet, sends by itself, never duplicates | planned | |
+| 16 | Field: offline outbox | Works without internet, sends by itself, never duplicates | **artifact shown, waiting for approval** | v1, 2026-12-10, copy `docs/artifacts/phase-16-offline.html` (old account link https://claude.ai/artifact/EpJ9u9RUZMGU73ztC1wNa2). Plan: task, transformers and nearby customers kept on the phone; Start/Stop and installations with photos in an IndexedDB outbox, sent in order when online (on open, every 30 s, Background Sync on Android); phone-made ids, no doubles; refused records stay as "needs a fix" with the reason; DB: `captured_at`, phone time accepted for late work up to 3 days marked "sent late", `form_task_customers`. Mini form stays online-only |
 | 17 | Move the mini form's records | Bring the existing records into the new database structure | planned | |
 
 ### Block C · Review, HEXING, control room (milestone 28 Dec)
@@ -154,6 +161,13 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 29 | Dashboards 2 | GIS and distribution, meter monitoring, technical operations | planned | |
 | 30 | Final testing and polish | Every item of the contract works, Arabic and English checked, phone checked | planned | |
 
+### Side work · mini form changes asked by the client (outside the 30 phases)
+| Change | Status | Design |
+|---|---|---|
+| Auto INS numbers, seal/coupon photos, viewer role, office edits, new look, Previous/Next | done (2026-12-06…09) | new look https://claude.ai/artifact/MrFLdJYPg1VDMrB72byBxn |
+| Technician name, seal order, number keypads | done (2026-12-09) | none (small) |
+| **Encroachment payments** (switch in the form, plan 1-3 instalments, first payment at installation, `payments` role and Payments tab, plan amounts in Lists) | done (2026-12-11) | copy `docs/artifacts/mini-encroachment-payments.html` (old account link https://claude.ai/artifact/9BsUXN6GzByyFcXM9T9C5e) |
+
 ### Handover (1-7 Jan)
 Client tests and accepts; supervisors move over from the mini form; Supabase and Vercel accounts transferred to the client.
 
@@ -162,6 +176,10 @@ in its artifact and in the build log, not here.*
 
 ## 7. Instructions from Dara
 *(Word for word, with the date, newest first. They stay in force until Dara withdraws them. Follow them before starting the phase they belong to.)*
+- 2026-12-11 · **New account:** "update all of the .md files to have full details about the project, how we structure it, where we are right now, what we did, and what we will do" → `docs/HANDOFF.md`.
+- 2026-12-11 · **Encroachment (client's answers via Dara):** "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · the 3 × 154,000 question: "Ignore that." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part".
+- 2026-12-09 · **Model and effort first:** "before you start, you tell me to change to Opus or change to Sonnet" and "when saying wich agent please tell me the effort as well".
+- 2026-12-09 · **The map:** "The map is the most important part … make sure it's raelly good , fast and everything in it is the best".
 - 2026-12-01 · **Few questions, artifact first (Dara):** "Okay, so I think everything is correct and we should start building the app now. But when I said start building, I don't want you to ask many questions before you make that. Like just build the face and show me an artifact and I will give you my notes in artifact. If there is something very important, then show me the questions."
   *Meaning:* for each phase, go straight to the artifact with sensible choices; Dara gives his notes as comments on it. Ask first only when something is very important (it changes what gets built or can't be undone).
 - 2026-12-01 · **How to cut the phases (Dara):** "I don't want you to, for example, type phase one, and in phase one, it includes all the building and all the infrastructure of the system. And then in phase two, you just design. I don't want that. In that, the result would be really bad. What I want you to do actually is make it a lot of phases if you need, or a lot of structure. In each one, we do a medium kind of step. So let's say, for example, phase one, we built the login page or the workflow of the login page, or how does it work? ... before you build it, I want an artifact of the workflow or the design of how would that phase be. So I can check it first, approve it, or do any edits I want, then you will build it. And all of this will be in the files that we talked about earlier and in this chat. Please ask any question to first clarify first, and then we start."
@@ -169,6 +187,12 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-11 · **Handoff to a new Claude account:** `docs/HANDOFF.md` written; design-page kit saved in `docs/artifacts/kit/`, test helpers in `scripts/dev/` (no secrets: team code and passwords are passed as environment variables); `smart-meter-ops/CLAUDE.md` added (points here); all notes updated.
+- 2026-12-11 · **Encroachment payments screens** (Sonnet) in `smart-meter-ops`: form switch + Payment card, "My records" card with paid/left, Omed's Records leaves them out, Payments tab (role `payments` and admin), plan amounts in Lists (admin). Fixed: the form's "left" bar was stale after a photo. Tested live with three temporary accounts (supervisor on a phone, payments officer and admin on a computer); data, photos and accounts deleted, INS counter reset. Pushed after Dara's yes.
+- 2026-12-11 · **Encroachment payments database** (Opus): migration `20261211090000_encroachment_payments` — role `payments`, `encroachment_plans`, installation columns (`is_encroachment`, `customer_phone`, `payment_plan`, `first_receipt_no`), `encroachment_payments` + `encroachment_payment_log`, triggers (checks, schedule), `record_/cancel_encroachment_payment`, view `encroachment_accounts`. 20 checks in a rolled-back transaction; pushed after Dara's yes; applied by the link; advisor clean.
+- 2026-12-11 · Encroachment design published (mini form look, 5 screens); Dara: "build it".
+- 2026-12-10 · Phase 16 design published (offline outbox); waiting for approval. Dara then asked to do the client's encroachment idea first.
+- 2026-12-09 · **Mini form:** technician name (migration `mini_form_technician`), top seal before bottom seal, number keypads. Pushed.
 - 2026-12-10 · **Phase 14 built** (approved v1): migration `install_form` (Opus, pushed after Dara's OK), `src/data/install.ts`, `InstallForm`, `ScanDialog`, barcode and photo helpers, Install a meter in the started task. Tested live on phone and computer sizes; test data deleted.
 - 2026-12-09 · **Phase 8 built** (approved with "best visuals, best speed"): migration `network_map` (3 read-only functions, applied to the database for testing, file waits for Dara's OK), `src/data/map.ts`, `src/pages/map/*`, admin gets the Map page, service worker keeps map tiles, Browse note, question 9 added. Tested live with a temporary planner and office account on computer and phone (search, feeders, layers, satellite, taps, shared links, Back, Arabic/English); accounts deleted, counts checked. Environment: `tiles.openfreemap.org` and `server.arcgisonline.com` allowed for testing.
 - 2026-12-09 · **Data problem found:** the customer → transformer link from the KMZ is wrong (0 of 807 sampled customers near their linked transformer). Dara chose: hide it on the map, note on Browse, ask the engineer (question 9). No data changed.

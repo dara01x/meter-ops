@@ -1,0 +1,46 @@
+const { chromium, devices } = require("playwright");
+const fs = require("fs"); const S = __dirname;
+(async () => {
+  const b = await chromium.launch({ args: ["--use-gl=swiftshader"] });
+  const ctx = await b.newContext({ ...devices["Pixel 7"], deviceScaleFactor: 1, geolocation: { latitude: 33.7292, longitude: 44.6563, accuracy: 10 }, permissions: ["geolocation", "camera"] });
+  const bc = "data:image/png;base64," + fs.readFileSync(S + "/bc/bc.png").toString("base64");
+  await ctx.addInitScript((src) => {
+    const make = () => { const c = document.createElement("canvas"); c.width = 640; c.height = 480; const g = c.getContext("2d"); const im = new Image(); im.src = src;
+      const draw = () => { g.fillStyle = "#f0f0f0"; g.fillRect(0, 0, 640, 480); if (im.complete) g.drawImage(im, 70, 150, 500, 150); requestAnimationFrame(draw); }; draw(); return c.captureStream(15); };
+    navigator.mediaDevices.getUserMedia = async () => make();
+  }, bc);
+  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  p.on("console", (m) => { if (m.type() === "error" && !m.text().includes("GL Driver")) errs.push("C " + m.text().slice(0, 150)); });
+  await p.goto("http://localhost:4173/today"); await p.fill('input[type=email]', "tmp-p14-sup@example.com"); await p.fill('input[type=password]', process.env.TEST_PASSWORD); await p.locator('form button[type=submit]').click();
+  await p.waitForSelector("[role=timer]", { timeout: 25000 });
+  const later = p.getByRole("button", { name: "لاحقاً" }); if (await later.count()) await later.first().click();
+  await p.locator("button", { hasText: /تفاصيل/ }).first().click(); await p.waitForTimeout(1500);
+  console.log("started; install button:", await p.getByRole("button", { name: "تركيب عداد" }).count());
+  await p.screenshot({ path: S + "/e-task.png" });
+  await p.getByRole("button", { name: "تركيب عداد" }).click(); await p.waitForTimeout(3500);
+  await p.screenshot({ path: S + "/e-form1.png" });
+  console.log("near cards:", await p.locator("button[aria-pressed]").count());
+  // send with nothing: disabled
+  console.log("send disabled:", await p.getByRole("button", { name: /إرسال للمراجعة/ }).isDisabled());
+  await p.fill("#if-tech", "فني تجربة");
+  await p.locator("button[aria-pressed=false]").filter({ hasText: /\d+ m/ }).nth(2).click(); await p.waitForTimeout(500);
+  await p.getByRole("radio", { name: "ثلاثي الطور" }).click();
+  const files = { "العداد القديم": "old", "العداد الجديد": "new", "صورة المنزل": "final", "رقم الختم العلوي": "st", "رقم الختم السفلي": "sb", "رقم القسيمة": "cp" };
+  for (const [l, f] of Object.entries(files)) await p.locator(`input[type=file][aria-label='${l}']`).setInputFiles(`${S}/${f}.jpg`);
+  const btn = p.getByRole("button", { name: /إرسال للمراجعة/ });
+  console.log("disabled with no new serial:", await btn.isDisabled());
+  await p.fill("#if-ns", "14566877033"); await btn.click(); await p.waitForTimeout(3000);
+  console.log("duplicate ->", (await p.locator("[role=alert]").first().innerText()).slice(0, 120));
+  await p.fill("#if-ns", "1234567890"); await p.waitForTimeout(300);
+  await btn.click(); await p.waitForTimeout(3000);
+  console.log("warnings ->", (await p.locator("[role=alert]").first().innerText()).replace(/\n/g, " | ").slice(0, 300));
+  await p.screenshot({ path: S + "/e-warn.png" });
+  const t0 = Date.now(); await p.getByRole("button", { name: "أرسل رغم التنبيهات" }).click();
+  await p.getByText("أُرسل للمراجعة").first().waitFor({ timeout: 30000 }); console.log("sent in ms", Date.now() - t0);
+  await p.screenshot({ path: S + "/e-sent.png" });
+  console.log("done:", (await p.locator("[role=dialog]").last().innerText()).replace(/\n/g, " | ").slice(0, 200));
+  await p.getByRole("button", { name: "العودة إلى المهمة" }).click(); await p.waitForTimeout(2500);
+  await p.screenshot({ path: S + "/e-list.png" });
+  console.log("ERR", JSON.stringify(errs.slice(0, 8)));
+  await b.close();
+})();

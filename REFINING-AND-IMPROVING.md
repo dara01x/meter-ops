@@ -32,8 +32,21 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 5. Did I do **only what was asked**, in the order asked, and wait where Dara said to wait? A question ("how would we…") gets an answer, **not a change**.
 6. Did I **test it** (and clean up my test data) before saying it works?
 7. Did I **update** `CLAUDE.md`, `MEMORY.md`, `PLAN.md` and this file?
+8. Did I name the **model and effort** before starting, and tell Dara of any effect on the **mini form**?
 
 ## Entries (newest first)
+
+### 2026-12-10 · Say when a database change touches the mini form
+- **What I did:** the phase 14 trigger made every new record "in review" with the server's time — for the mini form too — and I did not say so.
+- **What Dara said:** "why did you change the mini app?" (he then chose to keep it).
+- **Rule for next time:** the mini form is in daily use; before building, list any effect a database change has on it and let Dara choose.
+- **How to check:** does my migration touch `installations`, `profiles`, `lookup_options`, the photo bucket or the sign-up trigger? If yes, did I tell Dara what changes for the mini form?
+
+### 2026-12-09 · Name the model and the effort before starting, then wait
+- **What I did:** started work on the wrong model without saying which one the task needed.
+- **What Dara said:** "tell me first then i will say to start, becuase right now i di dnot chose the right agent" and "when saying wich agent please tell me the effort as well".
+- **Rule for next time:** before any task say "Opus, high" or "Sonnet, medium" (rules in `CLAUDE.md` → *Which model*); if the session is on the other model, stop and wait for him to switch and say "start".
+- **How to check:** did my first line name the model and effort, and is this session on it?
 
 ### 2026-12-09 · "How would we change it" means discuss, not change
 - **What I did:** Dara asked how to cut token use; I went ahead and rewrote `CLAUDE.md` and moved its details into `docs/`.

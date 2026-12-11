@@ -23,3 +23,5 @@
 - **Checks**: block — missing field or photo, no location, letters in a number, a new number already used (said with the INS number), the database's own checks. Warn but allow ("Send anyway") — number not 11 digits, account not in the network data, phone over 100 m from the customer, location worse than ±50 m, customer who already has a meter.
 - **Tested live** with a temporary supervisor and a task (computer and phone): near customers, scan (a barcode through a fake camera, ZXing path), duplicate refused, warnings, send, list with status; 12 database rule checks inside a rolled-back test. Everything deleted, counters reset. The returned-record fix is phase 20.
 - Test note: ZXing could not read a barcode drawn on a flat grey picture, only on white/noisy: a test-picture quirk, real stickers are fine.
+
+- **Phase 16 (offline outbox):** design v1 published 2026-12-10, waiting for Dara's approval; copy `docs/artifacts/phase-16-offline.html`, plan in `PLAN.md` (phase table) and `docs/HANDOFF.md`.

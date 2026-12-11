@@ -1,0 +1,80 @@
+<title>Encroachment payments</title>
+<meta name="claude:search" content="A design review page for a new feature in a smart meter field form: marking a customer as an encroachment, choosing to pay in full or in two or three instalments, taking the first payment at installation, and a separate payments page where one employee records later instalments and sees who still owes. Phone and computer mockups in navy and gold, in Arabic or English.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a design to approve, read by Dara and the client
+   IDEA the mini form itself, drawn with its own stylesheet
+   PICTURE the real screens in a phone or a laptop, changing with the screen picked
+   COLOUR navy #051e39 band, white ground, gold #d49836 accent
+   TYPE Rudaw for Arabic, Poppins for English and numbers
+   LAYOUT laptop: mockup and its notes side by side; phone: stacked */
+@font-face{font-family:"Rudaw";src:url(data:font/ttf;base64,__RUDAW__) format("truetype");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#0b1c2e,#e8eef6);--soft:light-dark(#5e6e80,#9fb0c3);--rule:light-dark(#e3e8ef,#22344a);--panel:light-dark(#f6f8fb,#112036);--gold:#d49836;--navy:#051e39}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Poppins","Rudaw",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:linear-gradient(135deg,#0a2b4c,#051e39);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:24px}
+.top::after{content:"";display:block}
+.in{max-width:1240px;margin:0 auto}
+.tr{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:14px;color:#c9d6e4}
+.brand img{width:30px}
+.lg{display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
+.lg button{border:0;background:transparent;color:#dbe5ef;border-radius:999px;padding:5px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.lg button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:600}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 8px}
+.lead{max-width:760px;color:#d6e1ec;margin:0}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:600;font-size:13px;border-radius:999px;padding:3px 12px}
+.scr{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}
+.scr button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.scr button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;padding-block:28px}
+.stage.ph{grid-template-columns:auto minmax(0,1fr)}
+@media (max-width:900px){.stage,.stage.ph{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:18px 20px}
+.note h2{font-size:19px;margin:0 0 8px}
+.note ul{margin:0;padding-inline-start:20px}.note li{margin:0 0 8px}
+.phone{width:390px;max-width:100%;height:800px;border:10px solid #0b1525;border-radius:44px;overflow:hidden;transform:translateZ(0);background:#f4f6fa;margin-inline:auto;box-shadow:0 20px 40px -24px rgba(5,30,57,.5)}
+.phone>div,.lapin>div{height:100%;overflow:auto;scrollbar-width:thin}
+.lap{border:1px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:0 20px 40px -26px rgba(5,30,57,.45);background:#f4f6fa}
+.lap .bar{height:30px;background:#e6ebf1;display:flex;align-items:center;gap:6px;padding-inline:12px}
+.lap .bar i{width:10px;height:10px;border-radius:50%;background:#c3ccd6}
+.lap .box{position:relative;overflow:hidden}
+.lapin{width:1280px;height:720px;position:absolute;top:0;left:0;transform-origin:0 0}
+.lapin{contain:paint}
+.secs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:28px}
+@media (max-width:900px){.secs{grid-template-columns:minmax(0,1fr)}}
+.secs section{border-top:3px solid var(--gold);padding-top:12px}
+.secs h2{font-size:19px;margin:0 0 8px}
+.secs ol,.secs ul{margin:0;padding-inline-start:20px}.secs li{margin:0 0 8px}
+.mine li b{color:var(--gold)}
+.ask{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:16px 20px;margin-bottom:40px}
+.small{font-size:13px;color:var(--soft);margin:10px 0 0}
+</style>
+<div id="page">
+<header class="top pad"><div class="in">
+ <div class="tr"><span class="brand"><img src="data:image/svg+xml;base64,__LOGO__" alt=""><span id="t-brand"></span></span>
+  <span class="lg" role="group" aria-label="Language"><button id="l-ar">عربي</button><button id="l-en">English</button></span></div>
+ <h1 id="t-title"></h1><p class="lead" id="t-lead"></p>
+ <div class="scr" id="screens" role="group"></div>
+</div></header>
+<main class="pad"><div class="in">
+ <div class="stage" id="stage"></div>
+ <div class="secs">
+  <section><h2 id="t-flowT"></h2><ol id="flow"></ol></section>
+  <section class="mine"><h2 id="t-mineT"></h2><ul id="mine"></ul></section>
+  <section><h2 id="t-dataT"></h2><ul id="data"></ul><h2 id="t-scopeT" style="margin-top:16px"></h2><ul id="scope"></ul></section>
+ </div>
+ <div class="ask" id="t-ask"></div>
+</div></main>
+</div>
+<script type="text/plain" id="appcss">__APPCSS__</script>
+<script>
+{
+const LOGO = "data:image/svg+xml;base64,__LOGO__";
+__JS__
+}
+</script>

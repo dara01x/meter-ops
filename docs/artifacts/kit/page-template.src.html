@@ -1,0 +1,404 @@
+<title>Meter Ops Network Import</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+__BASECSS__
+/* ===== phase 6: network data and import ===== */
+.app{color-scheme:light}
+.app select option{background:#fff;color:var(--ink)}
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer;white-space:nowrap}
+.app .btn svg{width:17px;height:17px;flex:none}
+.app .btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.app .btn.gold{background:var(--gold);color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.tbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.tbar .sp{flex:1}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.sec-t b{font-size:15.5px}.sec-t span{font-size:12.5px;color:var(--muted)}
+
+/* the network chain: substations → feeders → transformers → houses */
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px;position:relative}
+.lvl{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);position:relative}
+.lvl .ti{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+.lvl .ti svg{width:21px;height:21px}
+.lvl b{display:block;font-size:19px;line-height:1.2}
+.lvl span{font-size:12.5px;color:var(--muted)}
+.lvl:not(:last-child)::after{content:"";position:absolute;top:50%;inset-inline-end:-9px;width:8px;height:2px;background:var(--line)}
+.c-sub{background:#eeedfb;color:#5a52b5}.c-fd{background:#e2f4f1;color:#0f8077}.c-tr{background:#fbf1de;color:#b07a1e}.c-hs{background:#e7f0fa;color:#2563a8}
+
+/* imports history */
+.list{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.irow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.9fr) minmax(0,1.3fr);gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.irow:first-child{border-top:0}
+.irow.head{background:var(--app-bg);font-size:12px;color:var(--muted);font-weight:600;padding-block:9px}
+.file{display:flex;align-items:center;gap:10px;min-width:0}
+.file .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:10.5px;font-weight:700;letter-spacing:0}
+.file .ic.x{background:#e5f3ea;color:#2c8650}.file .ic.k{background:#e7f0fa;color:#2563a8}
+.file b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file small{display:block;font-size:12px;color:var(--muted)}
+.res{display:flex;flex-wrap:wrap;gap:5px}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.p-ok{background:#e5f3ea;color:#2c8650}.p-up{background:#e7f0fa;color:#2563a8}.p-wr{background:#fbf1de;color:#8a5f13}.p-er{background:#fbe9e3;color:#a4402c}.p-gr{background:var(--app-bg);color:var(--muted)}
+
+/* wizard */
+.wiz{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:var(--app-bg)}
+.stp{display:flex;align-items:center;gap:9px;padding:13px 16px;font-size:13.5px;color:var(--muted);position:relative}
+.stp .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:#fff;border:1px solid var(--line);flex:none}
+.stp.on{color:var(--ink);font-weight:600;background:var(--paper)}
+.stp.on .n{background:var(--navy);border-color:var(--navy);color:#fff}
+.stp.done .n{background:#2c8650;border-color:#2c8650;color:#fff}
+.stp.on::after{content:"";position:absolute;inset:auto 0 -1px 0;height:2px;background:var(--gold)}
+.wbody{padding:20px}
+.wfoot{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);align-items:center}
+.wfoot .sp{flex:1}
+.drop{border:2px dashed #c9d5e2;border-radius:18px;padding:26px;text-align:center;background:#f8fafc}
+.drop .ti{width:56px;height:56px;border-radius:17px;background:var(--navy-50);color:var(--navy);display:grid;place-items:center;margin:0 auto 10px}
+.drop .ti svg{width:26px;height:26px}
+.drop b{display:block;font-size:15.5px}
+.drop p{margin:4px 0 12px;color:var(--muted);font-size:13px}
+.chosen{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:14px}
+.chosen .file{flex:1}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kind{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--paper);cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:8px}
+.kind .ti{width:36px;height:36px;border-radius:11px;display:grid;place-items:center}
+.kind .ti svg{width:18px;height:18px}
+.kind b{font-size:14px}.kind span{font-size:12px;color:var(--muted)}
+.kind[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 3px rgba(5,30,57,.1)}
+.lbl2{font-size:13.5px;font-weight:700;margin:18px 0 0}
+.auto{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#2c8650;background:#e5f3ea;border-radius:999px;padding:2px 9px}
+/* columns */
+.cols2{display:flex;flex-direction:column;gap:8px}
+.crow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1.6fr);gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.crow .f b{display:block;font-size:14px}.crow .f span{font-size:12px;color:var(--muted)}
+.req{color:#a4402c;font-weight:700}
+.crow select{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;background:var(--paper)}
+.crow .ex{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .ex bdi{color:var(--ink)}
+/* check report */
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sum .pill{font-size:13px;padding:6px 12px}
+.rtabs{display:flex;gap:6px;margin-bottom:12px}
+.rtabs button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.rtabs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.rrow{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,2.4fr);gap:12px;align-items:start;padding:11px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.rrow:first-child{border-top:0}
+.rrow .no{font-size:12px;color:var(--muted)}
+.rrow b{font-weight:600}
+.rrow .why{display:flex;gap:8px;align-items:flex-start}
+.rrow .why .pill{flex:none}
+.rrow .why small{display:block;color:var(--muted);font-size:12px}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px;background:var(--app-bg)}
+.choice input{margin-top:3px;accent-color:var(--navy)}
+.choice b{font-size:14px;display:block}.choice span{font-size:12.5px;color:var(--muted)}
+/* done */
+.done{text-align:center;padding:12px 0}
+.done .ti{width:64px;height:64px;border-radius:20px;background:#e5f3ea;color:#2c8650;display:grid;place-items:center;margin:0 auto 12px}
+.done .ti svg{width:30px;height:30px}
+.done h3{margin:0 0 6px;font-size:20px}
+.done p{margin:0 auto 14px;color:var(--muted);max-width:460px}
+.done .res{justify-content:center;margin-bottom:16px}
+
+/* loaded / notes / empty */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lrow.note2{font-size:13.5px}
+.emptyc{max-width:600px;margin:10px auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:28px 24px;box-shadow:var(--shadow)}
+.emptyc > .ti{width:64px;height:64px;border-radius:20px;background:#e2f4f1;color:#0f8077;display:grid;place-items:center;margin:0 auto 12px}
+.emptyc > .ti svg{width:30px;height:30px}
+.emptyc h3{margin:0 0 6px;font-size:19px}
+.emptyc p{margin:0 auto 18px;color:var(--muted);max-width:460px;font-size:14px}
+.want{text-align:start;border-top:1px solid var(--line);padding-top:14px}
+.want > b{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.wrow{display:flex;align-items:center;gap:12px;padding:9px 0}
+.wrow .ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.wrow .ti svg{width:19px;height:19px}
+.wrow > span:nth-child(2){flex:1;min-width:0}
+.wrow b{display:block;font-size:14px}.wrow small{font-size:12px;color:var(--muted)}
+.phone .emptyc{margin:0;padding:22px 16px}
+.phone .wrow{flex-wrap:wrap}
+/* phone */
+.phone .greet{display:flex;align-items:center;gap:12px}
+.phone .greet .gt{flex:1;min-width:0}
+.phone .greet .gt b{display:block;font-size:19px;line-height:1.3}
+.phone .greet .gt span{font-size:12.5px;color:#c9d6e4}
+.addfab{width:44px;height:44px;border-radius:14px;border:0;background:var(--gold);color:var(--navy);display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 8px 18px -8px rgba(212,152,54,.8)}
+.addfab svg{width:22px;height:22px}
+.gtitle{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;margin:0 0 7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.gtitle span{font-weight:500}
+.group{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.grow{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-top:1px solid var(--line);padding:11px 12px;text-align:start}
+.grow:first-child{border-top:0}
+.grow .ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:10.5px;font-weight:700}
+.grow .ti svg{width:19px;height:19px}
+.grow .tt{flex:1;min-width:0}
+.grow .tt b{display:block;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow .tt small{display:block;font-size:12.5px;color:var(--muted)}
+.grow .tt .res{margin-top:5px}
+.grow .num{font-size:16px;font-weight:700}
+.pw{position:absolute;inset:0;background:var(--app-bg);z-index:6;display:flex;flex-direction:column}
+.pwh{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;background:var(--paper);border-bottom:1px solid var(--line)}
+.pwh .x{width:34px;height:34px;border-radius:50%;border:0;background:#e1e7ef;display:grid;place-items:center;cursor:pointer;flex:none}
+.pwh .x svg{width:15px;height:15px}
+.pwh .tt{flex:1;min-width:0}.pwh .tt b{display:block;font-size:16px}.pwh .tt span{font-size:12.5px;color:var(--muted)}
+.pbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 14px 12px;background:var(--paper)}
+.pbar i{height:4px;border-radius:4px;background:var(--line)}
+.pbar i.on{background:var(--gold)}.pbar i.done{background:#2c8650}
+.pwb{flex:1;overflow:auto;padding:14px}
+.pwf{display:flex;gap:10px;padding:12px 14px 16px;background:var(--paper);border-top:1px solid var(--line)}
+.pwf .btn{flex:1;padding:13px}
+.phone .drop{padding:20px 14px}
+.phone .kinds{grid-template-columns:1fr 1fr}
+.phone .crow{grid-template-columns:1fr;gap:6px}
+.phone .rrow{grid-template-columns:1fr;gap:4px}
+.phone .rrow .no{order:-1}
+.scard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+/* ===== v3: the real file ===== */
+.chain{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lvl b .u{font-size:13px;font-weight:600;color:var(--muted)}
+.c-x{background:var(--app-bg);color:var(--muted)}
+.areah{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.areah .ti{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}.areah .ti svg{width:21px;height:21px}
+.areah b{display:block;font-size:18px}.areah span{font-size:12.5px;color:var(--muted)}
+.two{grid-template-columns:1.5fr 1fr}
+.qrow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55}
+.qrow:first-child{border-top:0}
+.qn{width:24px;height:24px;border-radius:50%;background:#fbf1de;color:#8a5f13;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.qrow .pill{margin-top:1px}
+.mrow{display:grid;grid-template-columns:minmax(0,1.5fr) 22px minmax(0,1.2fr) minmax(0,1.8fr);gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font-size:13.5px}
+.mrow:first-child{border-top:0}
+.mrow.head{background:var(--app-bg);font-size:12px;color:var(--muted);font-weight:600;padding-block:9px}
+.mrow .min{display:flex;align-items:center;gap:10px}
+.mrow .min .ti,.pmap .min .ti{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.mrow .min .ti svg,.pmap .min .ti svg{width:17px;height:17px}
+.mrow .arr{color:var(--muted)}.mrow .arr svg{width:18px;height:18px}
+[dir=rtl] .mrow .arr svg{transform:scaleX(-1)}
+.mrow .keep,.pmap .keep{font-size:12.5px;color:var(--muted)}
+.mrow.skip,.pmap.skip{opacity:.65}
+.cnote{display:flex;gap:12px;align-items:flex-start;margin-top:14px;border:1px solid #ecd3a5;background:#fdf8ee;border-radius:16px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.cnote b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.cnote .ti{width:32px;height:32px;border-radius:10px;background:#fbf1de;color:#8a5f13;display:grid;place-items:center;flex:none}.cnote .ti svg{width:17px;height:17px}
+.pmap{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.pmap .min{display:flex;align-items:center;gap:10px}
+.pmap b{font-size:14px;color:#2563a8}
+.card2{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.card2 .ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.card2 .ch > div{flex:1;min-width:0}.card2 .ch b{display:block;font-size:17px}.card2 .ch span{font-size:12.5px;color:var(--muted)}
+.card2 .ch .ti{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}.card2 .ch .ti svg{width:22px;height:22px}
+.card2 .ch .pill{flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fx{background:var(--app-bg);border-radius:12px;padding:9px 12px}
+.fx span{display:block;font-size:12px;color:var(--muted)}.fx b{font-size:14px}
+.locb,.custb{display:flex;align-items:center;gap:10px;margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.locb .ti,.custb .ti{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:#e7f0fa;color:#2563a8}
+.locb .ti svg,.custb .ti svg{width:17px;height:17px}
+.locb b,.custb b{display:block;font-size:13.5px}.locb small,.custb small{font-size:12px;color:var(--muted)}
+.custb > span:nth-child(2){flex:1}
+.custb .go svg{width:18px;height:18px;color:var(--muted)}[dir=rtl] .custb .go svg{transform:scaleX(-1)}
+.trn{margin:10px 0 0;font-size:13px;background:#fdf8ee;border:1px solid #ecd3a5;border-radius:12px;padding:9px 12px}
+.phone .grid2{grid-template-columns:1fr 1fr}
+.phone .grow .qn{margin-top:2px;align-self:flex-start}
+</style>
+
+<div class="wrap" id="page">
+  <div class="top">
+    <div>
+      <div class="eyebrow" id="t-eyebrow"></div>
+      <h1 id="t-title"></h1>
+      <p class="lead" id="t-lead"></p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Device"><button id="v-desk"></button><button id="v-phone"></button></div>
+      <div class="seg" role="group" aria-label="Language"><button id="l-ar">عربي</button><button id="l-en">English</button></div>
+    </div>
+  </div>
+  <div class="note"><span class="lbl" id="t-screen"></span><div class="seg" role="group" aria-label="Screen" id="screens"></div></div>
+  <p class="note"><span class="tag" id="t-sample"></span><span id="t-samplenote"></span></p>
+  <div class="stage"><div id="frame"></div></div>
+  <div class="cols">
+    <section class="box"><h3 id="t-flow"></h3><ol id="flow"></ol></section>
+    <section class="box data"><h3 id="t-data"></h3><ul id="data"></ul></section>
+    <section class="box"><h3 id="t-scope"></h3><ul id="scope"></ul></section>
+  </div>
+  <div class="ask" id="t-ask"></div>
+</div>
+
+<script>
+const LOGO = "data:image/svg+xml;base64,__LOGO__";
+__ICONS__
+Object.assign(IC,{
+  upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  sub:'<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/><path d="M12 8v3"/>',
+  feeder:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+  tx:'<rect x="6" y="5" width="12" height="14" rx="2"/><path d="M9 9h6M9 12h6M9 15h6M12 2v3M12 19v3"/>',
+  house:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-2"/>'
+});
+const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const LV = [['fd','c-fd','feeder'],['tr','c-tr','tx'],['hs','c-hs','house'],['ln','c-sub','line']];
+Object.assign(IC,{ line:'<path d="M4 19L10 9l4 6 6-10"/><circle cx="4" cy="19" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="14" cy="15" r="1.6"/><circle cx="20" cy="5" r="1.6"/>',
+  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>', pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>', q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14M12 17v.5"/>' });
+const N = {fd:'36', tr:'960', hs:'32,287', reg:'12,727', enc:'19,560', ln:'3,056', poles:'13,513'};
+const T = {
+  ar:{eyebrow:'المرحلة 6 من 30 · بيانات الشبكة (النسخة 3: بالملف الحقيقي)',title:'ملف المهندس: من Google Earth إلى النظام',
+    lead:'أرسل مهندس الشركة ملف Google Earth (My Places.kmz) لشبكة شرق بعقوبة. قرأناه كاملاً: هذا ما فيه، وكيف يدخل النظام، وما نحتاج أن نسأل المهندس عنه قبل التحميل.',
+    desk:'حاسوب',phone:'هاتف',screen:'الشاشة:',sHome:'الشبكة بعد التحميل',sMap:'من الملف إلى النظام',sTr:'محولة',sHs:'مشترك',
+    sample:'من الملف',samplenote:'الأعداد والمحولات من ملف المهندس الحقيقي؛ أسماء المشتركين في الأمثلة مُغيّرة.',
+    app:'نظام العدادات الذكية',sub:'نوافذ الإعمار',lang:'English',menu:'القائمة',
+    nav:{home:'الرئيسية',users:'المستخدمون',lists:'القوائم',network:'الشبكة',stock:'المخزن',settings:'الإعدادات',more:'المزيد'},
+    me:'دارا مصطفى',admin:'مسؤول النظام',pTitle:'الشبكة',crumb:'نظام العدادات الذكية · الشبكة',
+    area:'شرق بعقوبة',areaS:'المنطقة الوحيدة في الملف',
+    lv:{fd:'مغذياً',tr:'محولة',hs:'مشتركاً',ln:'خطاً'},lvS:{fd:'من 01 إلى 36',tr:'بالسعة والحالة والموقع',hs:`${N.reg} نظامي · ${N.enc} تجاوز`,ln:`و ${N.poles} عموداً · للخريطة`},
+    whatIn:'ما الذي في الشبكة الآن',loadsT:'الملف المحمّل',loadsS:'حمّله فريق التطوير',
+    loads:[['My Places.kmz','KMZ','36 مغذياً · 960 محولة · 32,287 مشتركاً · الخطوط والأعمدة','06/12/2026']],
+    notesT:'أسئلة للمهندس',notesS:'نحمّل بعد جوابه',wait:'بانتظار الجواب',
+    notes:[
+      ['المغذي «10- المعسكر»: محولاته مرقّمة <bdi dir="ltr">T 11-xx</bdi>، و1,302 مشترك تحت <bdi dir="ltr">10-01</bdi> إلى <bdi dir="ltr">10-04</bdi>. هل هو المغذي 10 أم 11؟'],
+      ['21 رقم محولة مكرر، مثل <bdi dir="ltr">T 20-01</bdi> على «الأمين 1» و«شفته الشرقية»، و <bdi dir="ltr">T 18-35</bdi> مرتين في المكان نفسه.'],
+      ['706 من 960 محولة مكتوب عليها «غير مؤهلة». هل نركّب عليها عدادات؟'],
+      ['19,560 مشتركاً «تجاوز». هل يشملهم التركيب؟'],
+      ['رقم الحساب موجود لـ 14,991 مشتركاً فقط، والهاتف لـ 510. هل يوجد ملف Excel من الفوترة؟'],
+      ['لا توجد محطات في الملف. أي محطة تغذي كل مغذٍّ؟'],
+      ['الملف لشرق بعقوبة فقط. هل تأتي مناطق أخرى؟']],
+    mapT:'كيف يدخل الملف النظام',mapS:'كل مجلد في الملف ومكانه في النظام',
+    hIn:'في الملف',hOut:'في النظام',hKeep:'ما نحفظه',
+    maps:[['fd','36 مجلد مغذٍّ <bdi dir="ltr">(01- الشهيد … 36- الوثبة)</bdi>','القوائم ← المغذيات','الاسم والرقم والمنطقة'],
+      ['tr','المجلد <bdi dir="ltr">NN-03</bdi>: 960 نقطة محولة','القوائم ← المحولات (تحت مغذيها) + بطاقة المحولة','الرقم <bdi dir="ltr">T 01-01</bdi>، السعة، النوع، المنشأ، الرقم التسلسلي، رقم الركيزة، الموقع الوصفي، مؤهلة أم لا، الحمايات، الملاحظات، الإحداثيات'],
+      ['hs','«مشتركين شرق بعقوبة»: 151 ملفاً باسم المحولة <bdi dir="ltr">(14-05 …)</bdi>','المشتركون (البيوت والمحلات) تحت محولتهم','نظامي/تجاوز، الاسم، رقم الحساب، رقم العداد القديم، الهاتف، الصنف (منزلي، تجاري، حكومي…)، الإحداثيات'],
+      ['ln','<bdi dir="ltr">NN-01, NN-02, NN-04, NN-05</bdi>: خطوط وأعمدة','طبقات الخريطة (المرحلة 8)','خطوط الضغط العالي والواطئ، والأعمدة'],
+      ['x','3 نسخ متطابقة من الشبكة، و«Sightseeing Tour»','لا شيء','نأخذ نسخة واحدة؛ الباقي مكرر أو من Google Earth نفسه']],
+    colsT:'أسماء الأعمدة مقطوعة',colsP:'الملف صُدّر من برنامج GIS فقُطعت أسماء بعض الأعمدة (مثل «رقم ا?» و«النظا»). طابقناها بأنفسنا من محتواها، ونرسل للمهندس الجدول ليتأكد.',
+    trT:'بطاقة المحولة',trBack:'المغذي: الشهيد',
+    trF:[['الرقم','T 01-01'],['المغذي','01- الشهيد'],['السعة','400 kVA'],['النوع','هوائية'],['المنشأ','ديالى'],['الرقم التسلسلي','D0437630'],['رقم الركيزة','476'],['الحالة','غير مؤهلة'],['حماية لنك فيوز HV','موجود'],['قاطع دورة LV','موجود'],['مانعة صواعق','لا يوجد'],['القابلو','1x150']],
+    trLoc:'قرب النعيمي للفايبر كلاس',trNote:'قاطع دوره مفصول 1',trCust:'المشتركون على هذه المحولة',trCustN:'173 مشتركاً · 98 نظامي · 75 تجاوز',
+    hsT:'المشترك',hsName:'أحمد محمد جاسم',hsF:[['النوع','نظامي'],['الصنف','منزلي'],['رقم الحساب','2101457'],['رقم العداد القديم','—'],['الهاتف','—'],['المحولة','T 01-01 · الشهيد']],
+    hsNote:'الاسم مُغيّر في هذا المثال. أسماء المشتركين وهواتفهم لا تظهر إلا لمن يحتاجها.',
+    flow:'كيف نتعامل معه',data:'ما الذي يُحفظ ومن يراه',scope:'في هذه المرحلة',
+    flowItems:['قرأنا الملف كاملاً: 36 مغذياً، 960 محولة، 32,287 مشتركاً، 3,056 خطاً و 13,513 عموداً؛ كل المشتركين لهم إحداثيات داخل بعقوبة.','نرسل للمهندس الأسئلة السبعة وجدول الأعمدة.','بعد جوابه نصحح ما يلزم ونحمّل بالترتيب: المغذيات ← المحولات ← المشتركون ← الخطوط والأعمدة.','المغذيات والمحولات تظهر فوراً في «القوائم»، فيختارها المخطط في المهام.','إذا أرسل المهندس ملفاً أحدث، نحدّث الموجود دون تكرار (المحولة برقمها، والمشترك برقم حسابه أو موقعه).','الملف نفسه لا يُحفظ في الكود ولا في GitHub: فيه أسماء وهواتف الناس.'],
+    dataItems:['<b>المغذيات والمحولات تبقى في «القوائم»</b> (كما تستخدمها المهام اليوم)، ونضيف لكل محولة بطاقة تفاصيل وموقعاً على الخريطة.','<b>جدول جديد للمشتركين</b> (البيوت والمحلات): المحولة، نظامي أو تجاوز، الاسم، رقم الحساب، رقم العداد القديم، الهاتف، الصنف، الموقع.','<b>طبقات للخريطة:</b> الخطوط والأعمدة، تُعرض في المرحلة 8.','<b>سجل التحميل والأسئلة</b> تظهر في صفحة «الشبكة».','<b>من يرى:</b> المسؤول والمخطط والمراجع وغرفة السيطرة والمدير يرون الشبكة؛ المشرف يرى مشتركي محولات مهمته فقط (المرحلة 12). لا أحد في التطبيق يحذف بيانات الشبكة.','<b>الخريطة:</b> نفعّل PostGIS في قاعدة البيانات. البيانات ملك الشركة.'],
+    scopeItems:['<b>نعم:</b> الجداول، تحميل هذا الملف بعد جواب المهندس، صفحة «الشبكة» (الأعداد، الملف، الأسئلة)، بطاقة المحولة والمشترك.','<b>بعدها:</b> تصفّح الشبكة والبحث (7)، الخريطة (8)، مهمة المشرف مع الخريطة والبيوت (12).','<b>الآن:</b> أرسل الأسئلة السبعة للمهندس؛ نبني الجداول بالتوازي.'],
+    ask:'<b>ملاحظاتك:</b> اترك تعليقاً على أي جزء. بعد موافقتك أبني الجداول وأجهّز التحميل.'},
+  en:{eyebrow:'Phase 6 of 30 · Network data (v3: the real file)',title:'The engineer’s file: from Google Earth into the system',
+    lead:'The company’s engineer sent a Google Earth file (My Places.kmz) of the East Baqubah network. We read all of it: here is what it holds, how it goes into the system, and what we need to ask the engineer before loading.',
+    desk:'Computer',phone:'Phone',screen:'Screen:',sHome:'Network after loading',sMap:'From file to system',sTr:'A transformer',sHs:'A customer',
+    sample:'From the file',samplenote:'Counts and transformers are from the engineer’s real file; customer names in the examples are changed.',
+    app:'Smart Meter Operations',sub:'Nawafith Alemaar',lang:'عربي',menu:'Menu',
+    nav:{home:'Home',users:'Users',lists:'Lists',network:'Network',stock:'Stock',settings:'Settings',more:'More'},
+    me:'Dara Mustafa',admin:'Administrator',pTitle:'Network',crumb:'Smart Meter Operations · Network',
+    area:'East Baqubah',areaS:'The only area in the file',
+    lv:{fd:'feeders',tr:'transformers',hs:'customers',ln:'lines'},lvS:{fd:'numbered 01 to 36',tr:'with capacity, state and place',hs:`${N.reg} regular · ${N.enc} encroachment`,ln:`and ${N.poles} poles · for the map`},
+    whatIn:'What is in the network now',loadsT:'File loaded',loadsS:'Loaded by the development team',
+    loads:[['My Places.kmz','KMZ','36 feeders · 960 transformers · 32,287 customers · lines and poles','06/12/2026']],
+    notesT:'Questions for the engineer',notesS:'We load after his answer',wait:'Waiting for answer',
+    notes:[
+      ['Feeder "10- المعسكر": its transformers are numbered <bdi dir="ltr">T 11-xx</bdi>, while 1,302 customers are under <bdi dir="ltr">10-01</bdi> to <bdi dir="ltr">10-04</bdi>. Is it feeder 10 or 11?'],
+      ['21 transformer numbers are used twice, e.g. <bdi dir="ltr">T 20-01</bdi> on "الأمين 1" and "شفته الشرقية", and <bdi dir="ltr">T 18-35</bdi> twice at the same place.'],
+      ['706 of 960 transformers are marked "not qualified" (غير مؤهلة). Do they get meters?'],
+      ['19,560 customers are "encroachment" (تجاوز). Are they included in the installation?'],
+      ['Account number for only 14,991 customers, phone for 510. Is there an Excel from billing?'],
+      ['No substations in the file. Which substation feeds each feeder?'],
+      ['The file covers East Baqubah only. Are other areas coming?']],
+    mapT:'How the file goes into the system',mapS:'Each folder in the file and where it goes',
+    hIn:'In the file',hOut:'In the system',hKeep:'What we keep',
+    maps:[['fd','36 feeder folders <bdi dir="ltr">(01- الشهيد … 36- الوثبة)</bdi>','Lists → feeders','Name, number, area'],
+      ['tr','Folder <bdi dir="ltr">NN-03</bdi>: 960 transformer points','Lists → transformers (under their feeder) + a transformer card','Number <bdi dir="ltr">T 01-01</bdi>, capacity, type, origin, serial, pole no., place description, qualified or not, protections, notes, coordinates'],
+      ['hs','"مشتركين شرق بعقوبة": 151 files named by transformer <bdi dir="ltr">(14-05 …)</bdi>','Customers (homes and shops) under their transformer','Regular/encroachment, name, account no., old meter no., phone, category (home, shop, government…), coordinates'],
+      ['ln','<bdi dir="ltr">NN-01, NN-02, NN-04, NN-05</bdi>: lines and poles','Map layers (phase 8)','High and low voltage lines, poles'],
+      ['x','3 identical copies of the network, and "Sightseeing Tour"','Nothing','We take one copy; the rest is repeated or Google Earth’s own']],
+    colsT:'Column names are cut short',colsP:'The file was exported from a GIS program, which cut some column names (like "رقم ا?" and "النظا"). We matched them ourselves from their contents and send the engineer the table to confirm.',
+    trT:'Transformer card',trBack:'Feeder: الشهيد',
+    trF:[['Number','T 01-01'],['Feeder','01- الشهيد'],['Capacity','400 kVA'],['Type','Aerial'],['Origin','Diyala'],['Serial','D0437630'],['Pole no.','476'],['State','Not qualified'],['HV link fuse','Present'],['LV breaker','Present'],['Lightning arrester','None'],['Cable','1x150']],
+    trLoc:'قرب النعيمي للفايبر كلاس',trNote:'قاطع دوره مفصول 1',trCust:'Customers on this transformer',trCustN:'173 customers · 98 regular · 75 encroachment',
+    hsT:'Customer',hsName:'Ahmed Mohammed Jasim',hsF:[['Kind','Regular'],['Category','Home'],['Account no.','2101457'],['Old meter no.','—'],['Phone','—'],['Transformer','T 01-01 · الشهيد']],
+    hsNote:'The name is changed in this example. Customer names and phones show only to people who need them.',
+    flow:'How we handle it',data:'What is saved and who can see it',scope:'In this phase',
+    flowItems:['We read the whole file: 36 feeders, 960 transformers, 32,287 customers, 3,056 lines and 13,513 poles; every customer has coordinates inside Baqubah.','We send the engineer the seven questions and the column table.','After his answer we fix what is needed and load in order: feeders → transformers → customers → lines and poles.','Feeders and transformers appear in "Lists" at once, so the planner can pick them in tasks.','If the engineer sends a newer file, we update without duplicates (a transformer by its number, a customer by account number or place).','The file itself is never kept in the code or on GitHub: it has people’s names and phones.'],
+    dataItems:['<b>Feeders and transformers stay in "Lists"</b> (as tasks use them today), and each transformer gets a details card and a place on the map.','<b>A new customers table</b> (homes and shops): transformer, regular or encroachment, name, account no., old meter no., phone, category, place.','<b>Map layers:</b> lines and poles, shown in phase 8.','<b>The load log and the questions</b> show on the "Network" page.','<b>Who sees:</b> administrator, planner, reviewer, control room and manager see the network; a supervisor sees only the customers of their task’s transformers (phase 12). Nobody in the app deletes network data.','<b>Map:</b> we turn on PostGIS in the database. The data belongs to the company.'],
+    scopeItems:['<b>Yes:</b> the tables, loading this file after the engineer answers, the "Network" page (counts, file, questions), the transformer and customer cards.','<b>Later:</b> browse and search (7), the map (8), the supervisor’s task with map and houses (12).','<b>Now:</b> send the seven questions to the engineer; we build the tables meanwhile.'],
+    ask:'<b>Your notes:</b> leave a comment on any part. Once you approve, I build the tables and prepare the load.'}
+};
+let S = {lang:'ar', view:'desk', screen:'home'};
+try{ const l = localStorage.getItem('mo-lang'); if(l==='ar'||l==='en') S.lang=l; }catch(e){}
+if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) S.view='phone';
+const $ = (id)=>document.getElementById(id);
+const L = ()=>T[S.lang];
+const tone = (k)=>({fd:'c-fd',tr:'c-tr',hs:'c-hs',ln:'c-sub',x:'c-x'})[k];
+const ico = (k)=>({fd:'feeder',tr:'tx',hs:'house',ln:'line',x:'x'})[k];
+function sidebar(){
+  const t = L(); const items = [['home','home'],['users','teams'],['lists','lists'],['network','network'],['stock','stock'],['settings','settings']];
+  return `<aside class="side"><div class="brand"><span class="tile"><img src="${LOGO}" alt=""></span><div><b>${t.app}</b><small>${t.sub}</small></div></div>
+    <div class="sec">${t.menu}</div>
+    <nav class="nav">${items.map(([k,ic])=>`<button ${k==='network'?'aria-current="page"':''}><span class="ic">${svg(ic)}</span>${t.nav[k]}</button>`).join('')}</nav>
+    <div class="me"><span class="av">${t.me.charAt(0)}</span><span class="who"><b>${t.me}</b><small>${t.admin}</small></span><span class="out">${svg('out')}</span></div></aside>`;
+}
+function areaHead(){ const t=L(); return `<div class="areah"><span class="ti c-fd">${svg('map')}</span><div><b>${t.area}</b><span>${t.areaS}</span></div></div>`; }
+function chain(){ const t=L(); return `<div class="chain">${LV.map(([k])=>`<div class="lvl"><span class="ti ${tone(k)}">${svg(ico(k))}</span><div><b>${N[k]} <small class="u">${t.lv[k]}</small></b><span>${t.lvS[k]}</span></div></div>`).join('')}</div>`; }
+function loads(){ const t=L(); return `<div class="list">${t.loads.map(r=>`<div class="lrow"><span class="file"><span class="ic k">${r[1]}</span><span style="min-width:0"><b><bdi dir="ltr">${r[0]}</bdi></b><small>${r[2]}</small></span></span><span class="muted"><bdi>${r[3]}</bdi></span></div>`).join('')}</div>`; }
+function notes(){ const t=L(); return `<div class="list">${t.notes.map((n,i)=>`<div class="qrow"><span class="qn">${i+1}</span><span class="qt">${n[0]}</span><span class="pill p-wr">${t.wait}</span></div>`).join('')}</div>`; }
+function home(){ const t=L(); return `${areaHead()}${chain()}<div class="two"><section><div class="sec-t"><b>${t.notesT}</b><span>${t.notesS}</span></div>${notes()}</section><section><div class="sec-t"><b>${t.loadsT}</b><span>${t.loadsS}</span></div>${loads()}</section></div>`; }
+function mapping(){ const t=L();
+  return `<div class="sec-t"><b>${t.mapT}</b><span>${t.mapS}</span></div>
+  <div class="list"><div class="mrow head"><span>${t.hIn}</span><span></span><span>${t.hOut}</span><span>${t.hKeep}</span></div>
+  ${t.maps.map(m=>`<div class="mrow ${m[0]==='x'?'skip':''}"><span class="min"><span class="ti ${tone(m[0])}">${svg(ico(m[0]))}</span><span>${m[1]}</span></span><span class="arr">${svg('arrow')}</span><b>${m[2]}</b><span class="keep">${m[3]}</span></div>`).join('')}</div>
+  <div class="cnote"><span class="ti">${svg('q')}</span><span><b>${t.colsT}</b>${t.colsP}</span></div>`; }
+function trCard(){ const t=L();
+  return `<div class="card2"><div class="ch"><span class="ti c-tr">${svg('tx')}</span><div><b><bdi dir="ltr">T 01-01</bdi></b><span>${t.trBack} · 400 kVA</span></div><span class="pill p-wr">${t.trF[7][1]}</span></div>
+  <div class="grid2">${t.trF.map(f=>`<div class="fx"><span>${f[0]}</span><b><bdi>${f[1]}</bdi></b></div>`).join('')}</div>
+  <div class="locb"><span class="ti">${svg('pin')}</span><span><b>${t.trLoc}</b><small><bdi dir="ltr">33.7292, 44.6563</bdi></small></span></div>
+  <p class="trn"><bdi>${t.trNote}</bdi></p>
+  <div class="custb"><span class="ti c-hs">${svg('house')}</span><span><b>${t.trCust}</b><small>${t.trCustN}</small></span><span class="go">${svg('arrow')}</span></div></div>`; }
+function hsCard(){ const t=L();
+  return `<div class="card2"><div class="ch"><span class="ti c-hs">${svg('house')}</span><div><b>${t.hsName}</b><span>${t.hsF[0][1]} · ${t.hsF[1][1]}</span></div><span class="pill p-ok">${t.hsF[0][1]}</span></div>
+  <div class="grid2">${t.hsF.map(f=>`<div class="fx"><span>${f[0]}</span><b><bdi>${f[1]}</bdi></b></div>`).join('')}</div>
+  <div class="locb"><span class="ti">${svg('pin')}</span><span><b>${S.lang==='ar'?'الموقع':'Location'}</b><small><bdi dir="ltr">33.7296, 44.6571</bdi></small></span></div>
+  <p class="muted" style="margin:12px 0 0">${t.hsNote}</p></div>`; }
+function screenBody(){ return ({home, map:mapping, tr:trCard, hs:hsCard})[S.screen](); }
+function desk(){ const t=L();
+  return `<div class="app desk" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">${sidebar()}
+    <div class="main"><div class="bar"><div class="ttl"><h2>${t.pTitle}</h2><div class="crumb">${t.crumb}</div></div><button class="chip" data-lang>${svg('globe')}${t.lang}</button></div>
+      <div class="content">${S.screen==='tr'||S.screen==='hs'?`<div style="max-width:560px">${screenBody()}</div>`:screenBody()}</div></div></div>`; }
+function phoneBody(){ const t=L();
+  if (S.screen==='home') return `<div class="gtitle">${t.area}</div><div class="group">${LV.map(([k])=>`<div class="grow"><span class="ti ${tone(k)}">${svg(ico(k))}</span><span class="tt"><b>${N[k]} ${t.lv[k]}</b><small>${t.lvS[k]}</small></span></div>`).join('')}</div>
+    <div class="gtitle">${t.notesT}</div><div class="group">${t.notes.map((n,i)=>`<div class="grow"><span class="qn">${i+1}</span><span class="tt"><b style="white-space:normal;font-size:13.5px;font-weight:500">${n[0]}</b></span></div>`).join('')}</div>
+    <div class="gtitle">${t.loadsT}</div><div class="group">${t.loads.map(r=>`<div class="grow"><span class="ti" style="background:#e7f0fa;color:#2563a8">KMZ</span><span class="tt"><b><bdi dir="ltr">${r[0]}</bdi></b><small>${r[3]}</small></span></div>`).join('')}</div>`;
+  if (S.screen==='map') return `<div class="gtitle">${t.mapT}</div>${t.maps.map(m=>`<div class="pmap ${m[0]==='x'?'skip':''}"><span class="min"><span class="ti ${tone(m[0])}">${svg(ico(m[0]))}</span><span>${m[1]}</span></span><b>↓ ${m[2]}</b><span class="keep">${m[3]}</span></div>`).join('')}<div class="cnote"><span class="ti">${svg('q')}</span><span><b>${t.colsT}</b>${t.colsP}</span></div>`;
+  return screenBody();
+}
+function phone(){ const t=L(); const tabsP = [['home','home'],['users','teams'],['lists','lists'],['more','more']];
+  return `<div class="phone-row"><div><div class="app phone" dir="${S.lang==='ar'?'rtl':'ltr'}" lang="${S.lang}">
+    <div class="ptop"><div class="prow"><span class="tile"><img src="${LOGO}" alt=""></span><b>${t.app}</b><button class="lng" data-lang>${t.lang}</button><span class="av">${t.me.charAt(0)}</span></div>
+      <div class="greet"><div class="gt"><b>${t.pTitle}</b><span>${t.area}</span></div></div></div>
+    <div class="pbody">${phoneBody()}</div>
+    <nav class="tabs" style="grid-template-columns:repeat(4,1fr)">${tabsP.map(([k,ic])=>`<button><span class="ic">${svg(ic)}</span>${t.nav[k]}</button>`).join('')}</nav>
+  </div></div></div>`; }
+function render(){
+  const t = L(), ar = S.lang==='ar';
+  document.documentElement.lang = S.lang; $('page').dir = ar?'rtl':'ltr';
+  for (const id of ['eyebrow','title','lead','sample','samplenote','flow','data','scope','screen']) $('t-'+id).textContent = t[id];
+  $('t-ask').innerHTML = t.ask;
+  $('v-desk').textContent = t.desk; $('v-phone').textContent = t.phone;
+  $('v-desk').setAttribute('aria-pressed', S.view==='desk'); $('v-phone').setAttribute('aria-pressed', S.view==='phone');
+  $('l-ar').setAttribute('aria-pressed', ar); $('l-en').setAttribute('aria-pressed', !ar);
+  $('screens').innerHTML = [['home',t.sHome],['map',t.sMap],['tr',t.sTr],['hs',t.sHs]].map(([k,l])=>`<button data-screen="${k}" aria-pressed="${S.screen===k}">${l}</button>`).join('');
+  $('flow').innerHTML = t.flowItems.map(x=>`<li>${x}</li>`).join('');
+  $('data').innerHTML = t.dataItems.map(x=>`<li>${x}</li>`).join('');
+  $('scope').innerHTML = t.scopeItems.map(x=>`<li>${x}</li>`).join('');
+  $('frame').innerHTML = S.view==='desk' ? desk() : phone();
+}
+function setLang(l){ S.lang=l; try{localStorage.setItem('mo-lang',l);}catch(e){} render(); }
+document.addEventListener('click',(e)=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if (b.id==='v-desk'){S.view='desk';return render();}
+  if (b.id==='v-phone'){S.view='phone';return render();}
+  if (b.id==='l-ar') return setLang('ar');
+  if (b.id==='l-en') return setLang('en');
+  if (b.hasAttribute('data-lang')) return setLang(S.lang==='ar'?'en':'ar');
+  if (b.dataset.screen){ S.screen=b.dataset.screen; return render(); }
+});
+render();
+</script>
