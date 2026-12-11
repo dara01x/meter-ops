@@ -35,6 +35,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **`now()` is the same all through a test transaction (2026-12-11):** times worked out from `now()` line up exactly, so a "later" record in a rolled-back test is only later if its phone delay is shorter; make the gaps bigger than any grace period (5 min) or the test passes for the wrong reason.
 - **New tables get odd default grants (2026-12-11):** on this project a new table is granted TRUNCATE, REFERENCES and TRIGGER to `anon` and `authenticated` (TRUNCATE ignores RLS). Start every new table with `revoke all on … from anon, authenticated;` and then grant only what is needed.
 - **Testing a migration without leaving anything (2026-12-11):** send the migration and a `do` test block in one SQL call starting with `begin;` and ending with `rollback;`; the block ends with `raise exception 'RESULT %'` so the results come back as the error text. Inside it: `set local role authenticated` + `set_config('request.jwt.claims', …)` to act as a user, `reset role` to go back to the owner. A test error (e.g. "column ambiguous") aborts the whole call; then check the tables do not exist before running again.
 - **Column-level update grants:** an `update` on a column with no grant raises "permission denied" (it does not return 0 rows); wrap "should be refused" checks in `begin … exception when others … end`.
