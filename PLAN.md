@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-11, 13 and 14 done (15 folded into 14). **16 (offline outbox): design published 2026-12-10, waiting for Dara's approval.** 12 on hold (engineer's question 9). 17-30 planned.
+- **Phase:** 1-11, 13, 14, 16 and 18-20 done (15 folded into 14). 12 on hold (engineer's question 9). 17-30 planned.
 - **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; a `temp payment manager` account with the `payments` role exists).
-- **Next:** phase 17 → phase 17 → 18-30.
+- **Next:** phase 17 → 21-30 (12 on hold).
 - **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
 - **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.
 
@@ -143,9 +143,9 @@ Status: planned → artifact shown → approved → building → done. Dates are
 ### Block C · Review, HEXING, control room (milestone 28 Dec)
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
-| 18 | Office review: list and detail | Records list with filters; photos, map, details | planned | |
-| 19 | Automatic checks | Missing photo or duplicate serial blocked; far GPS or odd time warned | planned | |
-| 20 | Accept or return | Accept, or return with a reason; the supervisor sees it and fixes it | planned | |
+| 18 | Office review: list and detail | Records list with filters; photos, map, details | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
+| 19 | Automatic checks | Missing photo or duplicate serial blocked; far GPS or odd time warned | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
+| 20 | Accept or return | Accept, or return with a reason; the supervisor sees it and fixes it | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
 | 21 | HEXING export | Approved meters to Excel | planned | |
 | 22 | HEXING import | Import the result file and update each meter's HEXING status | planned | |
 | 23 | Control room: four statuses | Per-meter statuses (approved, registered, communicating, technical issue) with filters | planned | |
@@ -177,7 +177,7 @@ in its artifact and in the build log, not here.*
 ## 7. Instructions from Dara
 *(Word for word, with the date, newest first. They stay in force until Dara withdraws them. Follow them before starting the phase they belong to.)*
 - 2026-12-11 · **New account:** "update all of the .md files to have full details about the project, how we structure it, where we are right now, what we did, and what we will do" → `docs/HANDOFF.md`.
-- 2026-12-11 · **Encroachment (client's answers via Dara):** "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · the 3 × 154,000 question: "Ignore that." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part".
+- 2026-12-11 · **Encroachment (client's answers via Dara):** "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · the 3-instalment rounding question: "Ignore that." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part".
 - 2026-12-09 · **Model and effort first:** "before you start, you tell me to change to Opus or change to Sonnet" and "when saying wich agent please tell me the effort as well".
 - 2026-12-09 · **The map:** "The map is the most important part … make sure it's raelly good , fast and everything in it is the best".
 - 2026-12-01 · **Few questions, artifact first (Dara):** "Okay, so I think everything is correct and we should start building the app now. But when I said start building, I don't want you to ask many questions before you make that. Like just build the face and show me an artifact and I will give you my notes in artifact. If there is something very important, then show me the questions."
@@ -187,6 +187,8 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-11 · **Phases 18-20 built and pushed** (Sonnet): `src/data/review.ts`, `src/pages/review/*` (list, panel, mini map, model + 6 tests), `src/pages/field/FixReturned.tsx` + `ReturnedBox.tsx`, outbox kind `fix`, 133 new strings. Tested live (reviewer on computer and phone, supervisor on phone online and offline), test data deleted, INS counter reset to 206.
+- 2026-12-11 · Phases 18-20 database pushed (migration `20261211200000_office_review`), design approved ("just build what you see fit"), design copy `docs/artifacts/phase-18-office-review.html`.
 - 2026-12-11 · **Phase 16 screens built** (Sonnet). Outbox in IndexedDB (`src/data/outbox.ts`), Start/Stop and meters saved on the phone offline and sent by themselves (on open, on `online`, on focus, every 30 s), outbox sheet with "needs a fix" / open and fix, task area (transformers + ~1,858 customers) kept on the phone, "sent late" tag in work times, `captured_at`. Live test with a temporary supervisor (offline 130 s: start, 2 meters, stop; online: all sent, the duplicate refused and fixed): late start/stop marked, times kept, fixed record accepted after the task finished; test data, photos, account and counters cleaned. Two bugs found and fixed: photos were uploaded with overwrite (supervisors may not overwrite, so a resend or fix could never finish) and a refused storage upload counted as "no internet". Not done: sending with the app closed (Background Sync).
 - 2026-12-11 · Phase 16 approved ("Phase 16 approved", "Start"). Database migration `offline_outbox` written and tested on the live database inside a rolled-back transaction (late start/stop, wrong phone clock, 3-day limit, late fix after finish, too-late record refused, area customers 1,858 rows / 297 KB / 45 ms for 2 transformers, mini form unchanged, other supervisor refused). Task counter reset. Pushed to main ("Push to main"), applied by the GitHub link in about 6 minutes; security advisor: only the known leaked-password warning.
 - 2026-12-11 · **Handoff to a new Claude account:** `docs/HANDOFF.md` written; design-page kit saved in `docs/artifacts/kit/`, test helpers in `scripts/dev/` (no secrets: team code and passwords are passed as environment variables); `smart-meter-ops/CLAUDE.md` added (points here); all notes updated.

@@ -32,7 +32,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 | Contract summary | `docs/contract.md` (first version due 1 Jan 2027) |
 | Brand | `docs/brand.md`, `public/brand/` |
 | Decisions (full log) | `docs/decisions.md` |
-| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form) |
+| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form, review) |
 | Plan, phase table, build log | `PLAN.md` |
 | Start here (new agent / new account) | `docs/HANDOFF.md` |
 | Design-page kit · test helpers | `docs/artifacts/kit/README.md` · `scripts/dev/README.md` |
@@ -55,14 +55,16 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-11, 13 and 14 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
+- **Built and live:** phases 1-11, 13, 14, 18-20 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
 - **Phase 16 (offline outbox):** database live (2026-12-11). Screens **built, tested live (test data deleted) and pushed 2026-12-11**: IndexedDB outbox, start/stop and meters offline, outbox sheet, "needs a fix". **Not done:** sending with the app closed (Background Sync, Android). See `docs/system/field-app.md`.
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
 - **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way.
+- **Phases 18-20 (office review):** database live (2026-12-11) and screens **built, tested live (test data deleted) and pushed 2026-12-11**: reviewer's Review page (tabs, filters, photos, map, checks, history, accept / return with reasons and retake photos), supervisor's "returned to you" box + Fix screen (online and offline via the outbox). See `docs/system/review.md`.
 - **Next:** 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-11 · "No, just build what you see fit." (phase 18-20 design), "Start" ×2, "Push to main" ×2 → phases 18-20 database and screens; see `docs/system/review.md`. Also: "Why are you doing 18 to 20 why not just 18" → they are one review flow, built together.
 - 2026-12-11 · "Please, after each task you do, tell me in the main point in short what you did, and after that what should I do, or should I change the model or not, and also what to do, what you will do after I say start." → see *How Dara works*: end every task with the four-line report.
 - 2026-12-11 · "Phase 16 approved", "Start", "Push to main", then "start" on Sonnet → phase 16 database live; screens built (see `docs/system/field-app.md`).
 - 2026-12-11 · "I want you, moving this conversation to another cloud account that I have… update all of the .md files to have full details about the project, how we structure it, where we are right now, what we did, and what we will do" → `docs/HANDOFF.md` written; all notes brought up to date.

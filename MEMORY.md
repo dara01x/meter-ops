@@ -15,6 +15,7 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 ---
 
 ## Changes (important things that changed)
+- 2026-12-11 · Office review tables and functions live (`installation_events`, `review_installation`, `resend_installation`): see `docs/system/review.md`. Prices removed from the notes this day; the encroachment plan amounts still sit in the already-applied migration file and the design copy `docs/artifacts/mini-encroachment-payments.html` — the client should be told or those cleaned before handover.
 - 2026-12-11 · **Moved to a new Claude account.** The old account's memory notes and claude.ai artifact links stay behind; everything needed is in the repo (`docs/HANDOFF.md`, approved design copies in `docs/artifacts/`, kit in `docs/artifacts/kit/`, test helpers in `scripts/dev/`). Check the setup in HANDOFF §2 (GitHub access to both repos, Supabase connector authorized, network hosts).
 - 2026-12-11 · New role **`payments`** and the encroachment payment tables (see `docs/system/mini-form.md`). The mini form's Records page for office/admin now leaves out `is_encroachment` records.
 - 2026-12-01 · The design rule changed: **modern like Gulsher** (rounded, soft colour, shadows), not the website's flat sharp style; Arabic font **Rudaw** instead of IBM Plex Sans Arabic. `docs/brand.md` rewritten. The app still has the old look until Dara approves artifact v4.
@@ -35,6 +36,9 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **MapLibre container height 0 (2026-12-11):** `maplibre-gl.css` sets `.maplibregl-map{position:relative}` and beats Tailwind's `absolute inset-0`, so the mini map had no height (markers existed, nothing visible). Use an inline `style={{position:"absolute",inset:0}}`. A headless screenshot of a map that shows nothing can be this, not the GPU: check `getBoundingClientRect` first.
+- **Sequences do not roll back (2026-12-11):** a rolled-back migration test still advanced `private.installation_code_seq` (to 209). After tests, compare with the last real INS number and `setval` back.
+- **Playwright on the phone view:** the list has a hidden table and visible cards with the same text; click `bdi:visible`.
 - **Photo upload with `upsert: true` fails on a resend (2026-12-11):** supervisors have an INSERT policy on `installation-photos` but no UPDATE, so writing over an existing path is refused. Upload without overwrite and treat "already exists" as done. The same refusal looked like "no internet" and the outbox retried it forever: classify 4xx answers from storage as refused.
 - **Cleaning test users in replica mode leaves rows (2026-12-11):** `delete from auth.users` with `session_replication_role = replica` skips the cascade, so `profiles` and `auth.identities` rows stay. Delete them too (15 old orphan `tmp-` identities from earlier tests were removed on 2026-12-11).
 - **Playwright and the preview server:** `npx vite preview --port 4173` serves `dist/` (build first); `context.setOffline(true)` also flips `navigator.onLine`, so the app's offline paths run. The global Playwright needs `NODE_PATH=$(npm root -g)` from a script outside the repo.

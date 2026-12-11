@@ -81,7 +81,8 @@ to `main` is applied to the live database within a few minutes.** That is why mi
 | 12 Field task detail (map + house list) | on hold: needs the house → transformer link (engineer's question 9) |
 | **16 Offline outbox** | approved; database live; screens built, tested live and pushed 2026-12-11 (Background Sync not built; see `docs/system/field-app.md`) |
 | 17 Move the mini form's records | planned (Opus) |
-| 18-30 | planned (review, HEXING Excel, control room, tickets, stock, dashboards, final testing) |
+| **18-20 Office review** | done 2026-12-11 (database, reviewer screens, supervisor fix flow; see `docs/system/review.md`) |
+| 21-30 | planned (HEXING Excel, control room, tickets, stock, dashboards, final testing) |
 
 ### Mini form — client edits (all live; details `docs/system/mini-form.md`)
 Auto installation numbers `INS-0001…`, seal/coupon photos, view-only account (`viewer`), office edits details, new look,
@@ -89,8 +90,8 @@ Previous/Next in the record window, technician name (required), top seal before 
 **encroachment payments** (below).
 
 ### Encroachment payments (تجاوزات) — finished 2026-12-11
-Client's request: customers on encroachment (no account) pay for the meter, **462,500 IQD** in full, or 2 × 231,250, or
-3 × 154,000. Built in the **mini form** (the full app gets it in phase 17).
+Client's request: customers on encroachment (no account) pay for the meter in full, or in 2 or 3 instalments (amounts are in the
+admin's Lists page, not in these notes). Built in the **mini form** (the full app gets it in phase 17).
 - Supervisor's form: switch *Encroachment customer* → account optional, customer name + phone (07XXXXXXXXX) required, plan
   chooser with dates, confirm "I received the first payment", optional receipt number. These records **do not go to Omed's
   review** (his Records page leaves them out; the `viewer` still sees them with a badge).
@@ -99,7 +100,7 @@ Client's request: customers on encroachment (no account) pay for the meter, **46
   *Cancel this payment* (with reason), history, installation photos. Admin sees the tab too, and edits the plan amounts in Lists.
 - Database: migration `20261211090000_encroachment_payments` (live). Design copy: `docs/artifacts/mini-encroachment-payments.html`.
 - Choices Dara accepted: later instalments monthly from the install date; amounts kept in `encroachment_plans`; the viewer sees
-  them; no SMS / printed receipts. The client's "3 × 154,000 = 462,000" question: Dara said **ignore it**.
+  them; no SMS / printed receipts. The client's rounding question on the 3-instalment total: Dara said **ignore it**.
 - **Account:** `temp payment manager` (role `payments`) was made 2026-12-11 (temporary password given to Dara, not stored). For another employee: sign up through the mini form (team code), then
   `update public.profiles set role = 'payments' where email = '…';` — or create it with a script like `scripts/dev/temp-accounts.mjs` and set the role by SQL.
 
