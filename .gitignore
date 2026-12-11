@@ -7,3 +7,4 @@ dist
 # Company data files (names and phones): never commit
 *.kmz
 *.kml
+tsconfig.tsbuildinfo
