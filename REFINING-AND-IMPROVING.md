@@ -36,6 +36,18 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-11 · Too long: give only the main points
+- **What I did:** explained phase 17 and the phase 21 approval in long lists with background and options.
+- **What Dara said:** "This is way too long. I told you to make it short and simple." · "This is a lot of long and confused text. Just tell me the main point that I should know"
+- **Rule for next time:** reply in 3-6 short bullet lines (one idea each), then the four-line report; no background unless asked.
+- **How to check:** can each line be read in one breath, and is there nothing he did not need to know?
+
+### 2026-12-11 · Never let a test touch the mini form
+- **What I did:** explained that phase 17 "may change tables the mini form uses".
+- **What Dara said:** "No, I don't want in any way anything that we do right now to affect the mini phone, because the entire company stuff is running on the mini app right now."
+- **Rule for next time:** new tables and read-only functions only; never alter what the mini form uses until Dara names the switch day.
+- **How to check:** does the migration write to, alter or add a trigger on a mini-form table? If yes, stop and ask.
+
 ### 2026-12-10 · Say when a database change touches the mini form
 - **What I did:** the phase 14 trigger made every new record "in review" with the server's time — for the mini form too — and I did not say so.
 - **What Dara said:** "why did you change the mini app?" (he then chose to keep it).

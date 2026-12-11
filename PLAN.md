@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-11, 13, 14, 16 and 18-20 done (15 folded into 14). 12 on hold (engineer's question 9). 17-30 planned.
+- **Phase:** 1-11, 13, 14, 16 and 18-21 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 17-30 planned.
 - **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; a `temp payment manager` account with the `payments` role exists).
-- **Next:** phase 17 → 21-30 (12 on hold).
+- **Next:** phase 22 → 23-30 (12 on hold; 17 skipped).
 - **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
 - **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.
 
@@ -138,7 +138,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 14 | Field: installation form | All fields, checks, barcode scan | done (2026-12-10; photos of 15 folded in) | https://claude.ai/artifact/5einGGvbpf1LSo6Eg4aToQ (v1; copy in `docs/artifacts/phase-14-install-form.html`). How it works: `docs/system/field-app.md` |
 | 15 | Field: photos | Camera, shrink, upload (old, new, final) | done inside phase 14 | |
 | 16 | Field: offline outbox | Works without internet, sends by itself, never duplicates | **done 2026-12-11** (database + screens live; Background Sync not done) | v1, 2026-12-10, copy `docs/artifacts/phase-16-offline.html` (old account link https://claude.ai/artifact/EpJ9u9RUZMGU73ztC1wNa2). Plan: task, transformers and nearby customers kept on the phone; Start/Stop and installations with photos in an IndexedDB outbox, sent in order when online (on open, every 30 s, Background Sync on Android); phone-made ids, no doubles; refused records stay as "needs a fix" with the reason; DB: `captured_at`, phone time accepted for late work up to 3 days marked "sent late", `form_task_customers`. Mini form stays online-only |
-| 17 | Move the mini form's records | Bring the existing records into the new database structure | planned | |
+| 17 | Move the mini form's records | Bring the existing records into the new database structure | **skipped 2026-12-11** (nothing to move: one shared table) | see `docs/decisions.md` |
 
 ### Block C · Review, HEXING, control room (milestone 28 Dec)
 | # | Phase | What it delivers | Status | Artifact / approved |
@@ -146,7 +146,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 18 | Office review: list and detail | Records list with filters; photos, map, details | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
 | 19 | Automatic checks | Missing photo or duplicate serial blocked; far GPS or odd time warned | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
 | 20 | Accept or return | Accept, or return with a reason; the supervisor sees it and fixes it | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
-| 21 | HEXING export | Approved meters to Excel | planned | |
+| 21 | HEXING export | Approved meters to Excel | **done 2026-12-11** | copy `docs/artifacts/phase-21-hexing-export.html`; how it works: `docs/system/hexing.md` |
 | 22 | HEXING import | Import the result file and update each meter's HEXING status | planned | |
 | 23 | Control room: four statuses | Per-meter statuses (approved, registered, communicating, technical issue) with filters | planned | |
 | 24 | Control room: outdated and map | Last-updated time, outdated marking, map of all meters | planned | |
@@ -187,6 +187,8 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-11 · **Phase 21 built and pushed** (Opus): migration `hexing_export` (tested in a rolled-back transaction, then live), `src/lib/xlsx.ts` (+ tests), `src/data/hexing.ts`, `src/pages/hexing/*`, 51 strings, admin menu + HEXING. Tested live with a temporary control account; test file deleted, counters reset.
+- 2026-12-11 · Phase 17 skipped after a read-only check (nothing to move). Dara's rule saved: nothing may affect the mini form.
 - 2026-12-11 · **Phases 18-20 built and pushed** (Sonnet): `src/data/review.ts`, `src/pages/review/*` (list, panel, mini map, model + 6 tests), `src/pages/field/FixReturned.tsx` + `ReturnedBox.tsx`, outbox kind `fix`, 133 new strings. Tested live (reviewer on computer and phone, supervisor on phone online and offline), test data deleted, INS counter reset to 206.
 - 2026-12-11 · Phases 18-20 database pushed (migration `20261211200000_office_review`), design approved ("just build what you see fit"), design copy `docs/artifacts/phase-18-office-review.html`.
 - 2026-12-11 · **Phase 16 screens built** (Sonnet). Outbox in IndexedDB (`src/data/outbox.ts`), Start/Stop and meters saved on the phone offline and sent by themselves (on open, on `online`, on focus, every 30 s), outbox sheet with "needs a fix" / open and fix, task area (transformers + ~1,858 customers) kept on the phone, "sent late" tag in work times, `captured_at`. Live test with a temporary supervisor (offline 130 s: start, 2 meters, stop; online: all sent, the duplicate refused and fixed): late start/stop marked, times kept, fixed record accepted after the task finished; test data, photos, account and counters cleaned. Two bugs found and fixed: photos were uploaded with overwrite (supervisors may not overwrite, so a resend or fix could never finish) and a refused storage upload counted as "no internet". Not done: sending with the app closed (Background Sync).

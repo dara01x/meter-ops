@@ -36,6 +36,8 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- **Set-returning RPC and the 1,000-row cap (2026-12-11):** `supabase.rpc("fn").range(a, b)` pages a function that returns a table, so `readAll` works on it too.
+- **Testing a migration in one execute_sql call:** put the migration and a `do` block ending in `raise exception 'RESULT…'` in one request; everything rolls back, but sequences used inside (e.g. the INS counter) do not: `setval` them back after.
 - **MapLibre container height 0 (2026-12-11):** `maplibre-gl.css` sets `.maplibregl-map{position:relative}` and beats Tailwind's `absolute inset-0`, so the mini map had no height (markers existed, nothing visible). Use an inline `style={{position:"absolute",inset:0}}`. A headless screenshot of a map that shows nothing can be this, not the GPU: check `getBoundingClientRect` first.
 - **Sequences do not roll back (2026-12-11):** a rolled-back migration test still advanced `private.installation_code_seq` (to 209). After tests, compare with the last real INS number and `setval` back.
 - **Playwright on the phone view:** the list has a hidden table and visible cards with the same text; click `bdi:visible`.

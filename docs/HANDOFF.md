@@ -80,9 +80,10 @@ to `main` is applied to the live database within a few minutes.** That is why mi
 | 1-11, 13, 14 (+15 photos inside 14) | **done and live** (shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode scan and photos) |
 | 12 Field task detail (map + house list) | on hold: needs the house → transformer link (engineer's question 9) |
 | **16 Offline outbox** | approved; database live; screens built, tested live and pushed 2026-12-11 (Background Sync not built; see `docs/system/field-app.md`) |
-| 17 Move the mini form's records | planned (Opus) |
+| 17 Move the mini form's records | skipped 2026-12-11 (nothing to move: one shared table) |
 | **18-20 Office review** | done 2026-12-11 (database, reviewer screens, supervisor fix flow; see `docs/system/review.md`) |
-| 21-30 | planned (HEXING Excel, control room, tickets, stock, dashboards, final testing) |
+| **21 HEXING file** | done 2026-12-11 (see `docs/system/hexing.md`; waiting for HEXING's template) |
+| 22-30 | planned (HEXING import, control room, tickets, stock, dashboards, final testing) |
 
 ### Mini form — client edits (all live; details `docs/system/mini-form.md`)
 Auto installation numbers `INS-0001…`, seal/coupon photos, view-only account (`viewer`), office edits details, new look,
