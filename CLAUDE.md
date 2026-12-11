@@ -64,6 +64,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-11 · "No, I don't want in any way anything that we do right now to affect the mini phone, because the entire company stuff is running on the mini app right now." → **Nothing we build may change how the mini form works.** Phase 17 is designed to leave it untouched: copy or read, never alter, never move its records, until Dara says the company can switch.
 - 2026-12-11 · "No, just build what you see fit." (phase 18-20 design), "Start" ×2, "Push to main" ×2 → phases 18-20 database and screens; see `docs/system/review.md`. Also: "Why are you doing 18 to 20 why not just 18" → they are one review flow, built together.
 - 2026-12-11 · "Please, after each task you do, tell me in the main point in short what you did, and after that what should I do, or should I change the model or not, and also what to do, what you will do after I say start." → see *How Dara works*: end every task with the four-line report.
 - 2026-12-11 · "Phase 16 approved", "Start", "Push to main", then "start" on Sonnet → phase 16 database live; screens built (see `docs/system/field-app.md`).
