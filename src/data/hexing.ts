@@ -2,21 +2,38 @@ import { supabase, readAll } from "./supabase";
 import { makeXlsx, type Cell } from "@/lib/xlsx";
 import { fmtDateTime } from "@/lib/dates";
 
-// The HEXING file (phase 21). The database decides which meters are ready and keeps a copy of every file
-// (migration 20261211230000_hexing_export); the app only lists, asks it to make or cancel a file, and writes the Excel.
+// The HEXING file (phase 21) and HEXING's result (phase 22). The database decides which meters are ready, keeps a copy
+// of every file and every result uploaded (migrations 20261211230000_hexing_export, 20261212090000_hexing_result);
+// the app only lists, asks it to make, cancel, save or undo, writes the Excel and reads HEXING's result file.
 
 export type ReadyMeter = {
   id: string; task_id: string; customer_name: string | null; customer_account: string; new_serial: string; team: string;
   meter_type: string; reviewed_at: string | null; changed_from: string | null;
+  refused_from: string | null; refused_msg: string | null; // HEXING refused it in that file (phase 22)
 };
 export type FileStatus = "waiting" | "cancelled" | "done";
 export type HexFile = {
   id: string; code: string; made_at: string; made_by: string | null; meter_count: number; status: FileStatus;
   cancelled_by: string | null; cancelled_at: string | null; cancel_reason: string | null; changed: number;
+  registered: number; refused: number;
 };
 export type MeterState = "same" | "changed" | "not_accepted";
-export type FileMeter = { installation_id: string; team: string; row: Record<string, string | number | null>; state: MeterState };
-export type FileDetail = Omit<HexFile, "changed"> & { meters: FileMeter[] };
+export type MeterResult = "registered" | "refused";
+export type FileMeter = {
+  installation_id: string; team: string; row: Record<string, string | number | null>; state: MeterState;
+  result: MeterResult | null; message: string | null;
+};
+export type ImportRow = {
+  id: string; file_name: string; made_by: string | null; made_at: string; row_count: number; registered: number; refused: number;
+  undone_by: string | null; undone_at: string | null; undo_reason: string | null;
+};
+export type FileDetail = Omit<HexFile, "changed" | "registered" | "refused"> & { meters: FileMeter[]; imports: ImportRow[] };
+export type ResultPreview = {
+  rows: number; registered: number; refused: number; same: number; ignored: number;
+  files: { code: string; answered: number; total: number }[];
+  reasons: { message: string; n: number }[];
+  not_found: string[];
+};
 
 /** The Excel columns: the key in the stored row → HEXING's heading. Change here when HEXING's template arrives. */
 export const HEXING_COLUMNS: [string, string][] = [
@@ -52,6 +69,32 @@ export async function cancelFile(id: string, reason: string): Promise<FileDetail
   const { data, error } = await supabase.rpc("cancel_hexing_file", { p_id: id, p_reason: reason.trim() });
   if (error) throw new Error(error.message);
   return data as FileDetail;
+}
+
+/** What a result file would save (nothing is saved). rows = [{m, ok, msg, raw}] read in the browser. */
+export async function previewResult(rows: unknown[]): Promise<ResultPreview> {
+  const { data, error } = await supabase.rpc("preview_hexing_result", { p_rows: rows });
+  if (error) throw new Error(error.message);
+  return data as ResultPreview;
+}
+
+/** Save it. The same client id twice gives back the same upload. */
+export async function saveResult(fileName: string, client: string, columns: unknown, rows: unknown[]): Promise<ImportRow> {
+  const { data, error } = await supabase.rpc("save_hexing_result", { p_file_name: fileName, p_client: client, p_columns: columns, p_rows: rows });
+  if (error) throw new Error(error.message);
+  return data as ImportRow;
+}
+
+export async function undoResult(id: string, reason: string): Promise<ImportRow> {
+  const { data, error } = await supabase.rpc("undo_hexing_result", { p_id: id, p_reason: reason.trim() });
+  if (error) throw new Error(error.message);
+  return data as ImportRow;
+}
+
+/** The column choice of the last upload, offered again. */
+export async function lastColumns(): Promise<unknown> {
+  const { data } = await supabase.from("hexing_imports").select("columns").order("made_at", { ascending: false }).limit(1);
+  return data?.[0]?.columns ?? null;
 }
 
 /** HEXING-HX-0003-2026-12-12.xlsx (the day it was made, Iraq time). */

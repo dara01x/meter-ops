@@ -24,9 +24,10 @@ describe("HEXING file", () => {
     id: "x", code: "HX-0003", made_at: "2026-12-11T22:30:00Z", made_by: null, meter_count: 2, status: "waiting",
     cancelled_by: null, cancelled_at: null, cancel_reason: null,
     meters: [
-      { installation_id: "b", team: "Team 01", state: "same", row: { installation_no: "INS-0002", meter_no: "0145", meter_type: "three_phase", latitude: 33.7 } },
-      { installation_id: "a", team: "Team 01", state: "same", row: { installation_no: "INS-0001", meter_no: "14566876232", meter_type: "single_phase" } },
+      { installation_id: "b", team: "Team 01", state: "same", result: null, message: null, row: { installation_no: "INS-0002", meter_no: "0145", meter_type: "three_phase", latitude: 33.7 } },
+      { installation_id: "a", team: "Team 01", state: "same", result: null, message: null, row: { installation_no: "INS-0001", meter_no: "14566876232", meter_type: "single_phase" } },
     ],
+    imports: [],
   };
   it("names the file by its Iraq day", () => expect(fileName(f)).toBe("HEXING-HX-0003-2026-12-12.xlsx"));
   it("puts headings first, rows by installation number, meter numbers as text", () => {
