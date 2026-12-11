@@ -55,17 +55,19 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-11, 13, 14, 16, 18-21 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
+- **Built and live:** phases 1-11, 13, 14, 16, 18-22 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
 - **Phase 16 (offline outbox):** database live (2026-12-11). Screens **built, tested live (test data deleted) and pushed 2026-12-11**: IndexedDB outbox, start/stop and meters offline, outbox sheet, "needs a fix". **Not done:** sending with the app closed (Background Sync, Android). See `docs/system/field-app.md`.
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
 - **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way.
 - **Phases 18-20 (office review):** database live (2026-12-11) and screens **built, tested live (test data deleted) and pushed 2026-12-11**: reviewer's Review page (tabs, filters, photos, map, checks, history, accept / return with reasons and retake photos), supervisor's "returned to you" box + Fix screen (online and offline via the outbox). See `docs/system/review.md`.
 - **Phase 21 (HEXING file):** database + screens built, tested live (test data deleted) and pushed 2026-12-11. Control room makes HX-0001… Excel files of accepted meters. Waiting for HEXING's import template from the company. See `docs/system/hexing.md`.
+- **Phase 22 (HEXING's result):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Control room uploads HEXING's result (xlsx/csv), picks the columns once, checks, saves; refused meters come back to Ready with the reason; undo with a reason. See `docs/system/hexing.md`.
 - **Phase 17 skipped (2026-12-11):** nothing to move: both apps already use the same `installations` table.
-- **Next:** 22 (import HEXING's result) → 23-30. 12 on hold.
+- **Next:** 23 (communication check) → 24-30. 12 on hold. Still asked of the company: HEXING's import template and a real result file.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-11/12 · Phase 22: "Start" (design), "Yes" (design approved), "Start" (database), "Yes" (run the test again), "Push to main", "Start" (screens, stayed on Opus), "Push to main" → phase 22 built and pushed.
 - 2026-12-11 · "Phase 21 approved", "Start", "start on Opus", "Push to main", "Push" → phase 21 built on Opus (Dara chose not to switch). Two open points taken as suggested: encroachment meters left out; best-guess columns until HEXING's template arrives.
 - 2026-12-11 · "This is way too long. I told you to make it short and simple." · "This is a lot of long and confused text. Just tell me the main point" → answers in a few bullet lines only.
 - 2026-12-11 · Phase 17: "What do you recommend?" → checked read-only: nothing to move; skipped.
@@ -87,10 +89,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-12: Phase 22 (HEXING's result) approved and built: two new tables; matched by meter number to the newest file; refused meters back to Ready; undo with a reason; columns picked by the control room until a real result file arrives.
 - 2026-12-11: Phase 21 (HEXING file) approved and built: new tables only; encroachment meters left out; columns are a best guess until HEXING's template arrives.
 - 2026-12-11: Phase 17 skipped: the full app already works on the mini form's own table, so nothing needs moving.
 - 2026-12-11: Phase 16 approved. Late times are worked out from the phone's delay (time of the action vs. the phone's clock at sending), so a wrong phone clock does not matter.
-- 2026-12-11: Encroachment payments approved, built and pushed (database + mini form screens). Project moved to a new Claude account; `docs/HANDOFF.md` written.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.

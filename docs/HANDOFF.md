@@ -83,7 +83,8 @@ to `main` is applied to the live database within a few minutes.** That is why mi
 | 17 Move the mini form's records | skipped 2026-12-11 (nothing to move: one shared table) |
 | **18-20 Office review** | done 2026-12-11 (database, reviewer screens, supervisor fix flow; see `docs/system/review.md`) |
 | **21 HEXING file** | done 2026-12-11 (see `docs/system/hexing.md`; waiting for HEXING's template) |
-| 22-30 | planned (HEXING import, control room, tickets, stock, dashboards, final testing) |
+| **22 HEXING result** | done 2026-12-12 (see `docs/system/hexing.md`) |
+| 23-30 | planned (control room, tickets, stock, dashboards, final testing) |
 
 ### Mini form — client edits (all live; details `docs/system/mini-form.md`)
 Auto installation numbers `INS-0001…`, seal/coupon photos, view-only account (`viewer`), office edits details, new look,

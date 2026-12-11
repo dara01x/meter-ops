@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-11, 13, 14, 16 and 18-21 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 17-30 planned.
+- **Phase:** 1-11, 13, 14, 16 and 18-22 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 17-30 planned.
 - **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; a `temp payment manager` account with the `payments` role exists).
-- **Next:** phase 22 → 23-30 (12 on hold; 17 skipped).
+- **Next:** phase 23 → 24-30 (12 on hold; 17 skipped).
 - **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
 - **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.
 
@@ -147,7 +147,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 19 | Automatic checks | Missing photo or duplicate serial blocked; far GPS or odd time warned | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
 | 20 | Accept or return | Accept, or return with a reason; the supervisor sees it and fixes it | **done 2026-12-11** | copy `docs/artifacts/phase-18-office-review.html`; how it works: `docs/system/review.md` |
 | 21 | HEXING export | Approved meters to Excel | **done 2026-12-11** | copy `docs/artifacts/phase-21-hexing-export.html`; how it works: `docs/system/hexing.md` |
-| 22 | HEXING import | Import the result file and update each meter's HEXING status | planned | |
+| 22 | HEXING import | Import the result file and update each meter's HEXING status | **done 2026-12-12** | copy `docs/artifacts/phase-22-hexing-import.html`; how it works: `docs/system/hexing.md` |
 | 23 | Control room: four statuses | Per-meter statuses (approved, registered, communicating, technical issue) with filters | planned | |
 | 24 | Control room: outdated and map | Last-updated time, outdated marking, map of all meters | planned | |
 
@@ -187,6 +187,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-12 · **Phase 22 built and pushed** (Opus): migration `hexing_result` (tested in a rolled-back transaction, one fix: newest file by code when two share a time; pushed, applied, advisor clean), `src/lib/readSheet.ts` (xlsx/csv reader, no library) + tests, column matching in `hexingModel.ts` + tests, `UploadDialog.tsx`, results and undo in `FilePanel.tsx`, refused tag in Ready, 55 strings. Tested live with a temporary control account (xlsx and csv, partial then full, same file again = nothing new, undo with reason); test data deleted, counters reset.
 - 2026-12-11 · **Phase 21 built and pushed** (Opus): migration `hexing_export` (tested in a rolled-back transaction, then live), `src/lib/xlsx.ts` (+ tests), `src/data/hexing.ts`, `src/pages/hexing/*`, 51 strings, admin menu + HEXING. Tested live with a temporary control account; test file deleted, counters reset.
 - 2026-12-11 · Phase 17 skipped after a read-only check (nothing to move). Dara's rule saved: nothing may affect the mini form.
 - 2026-12-11 · **Phases 18-20 built and pushed** (Sonnet): `src/data/review.ts`, `src/pages/review/*` (list, panel, mini map, model + 6 tests), `src/pages/field/FixReturned.tsx` + `ReturnedBox.tsx`, outbox kind `fix`, 133 new strings. Tested live (reviewer on computer and phone, supervisor on phone online and offline), test data deleted, INS counter reset to 206.
