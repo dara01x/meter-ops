@@ -8,6 +8,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## How Dara works
 - Plain, simple language. **Short answers**, main points only. One step at a time, then wait.
+- **End every task with four short lines:** what I did · what Dara should do now · change the model or not (which one, which effort) · what I will do after he says "start".
 - Questions through the multiple-choice tool (AskUserQuestion), recommended option first with "(Recommended)". If he answers in words, that is the answer.
 - Few questions: decide the best option yourself and let him comment. Don't ask what you can find out.
 - **Every phase:** design artifact first → Dara approves → build → test live with temporary accounts → delete test data → push → update the notes.
@@ -62,6 +63,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-11 · "Please, after each task you do, tell me in the main point in short what you did, and after that what should I do, or should I change the model or not, and also what to do, what you will do after I say start." → see *How Dara works*: end every task with the four-line report.
 - 2026-12-11 · "Phase 16 approved", "Start", "Push to main", then "start" on Sonnet → phase 16 database live; screens built (see `docs/system/field-app.md`).
 - 2026-12-11 · "I want you, moving this conversation to another cloud account that I have… update all of the .md files to have full details about the project, how we structure it, where we are right now, what we did, and what we will do" → `docs/HANDOFF.md` written; all notes brought up to date.
 - 2026-12-11 · Client on encroachment: "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part" → see `docs/system/mini-form.md`.
