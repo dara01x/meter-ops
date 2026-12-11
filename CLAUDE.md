@@ -32,7 +32,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 | Contract summary | `docs/contract.md` (first version due 1 Jan 2027) |
 | Brand | `docs/brand.md`, `public/brand/` |
 | Decisions (full log) | `docs/decisions.md` |
-| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form, review, hexing) |
+| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form, review, hexing, control-room) |
 | Plan, phase table, build log | `PLAN.md` |
 | Start here (new agent / new account) | `docs/HANDOFF.md` |
 | Design-page kit · test helpers | `docs/artifacts/kit/README.md` · `scripts/dev/README.md` |
@@ -64,9 +64,11 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Phase 21 (HEXING file):** database + screens built, tested live (test data deleted) and pushed 2026-12-11. Control room makes HX-0001… Excel files of accepted meters. Waiting for HEXING's import template from the company. See `docs/system/hexing.md`.
 - **Phase 22 (HEXING's result):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Control room uploads HEXING's result (xlsx/csv), picks the columns once, checks, saves; refused meters come back to Ready with the reason; undo with a reason. See `docs/system/hexing.md`.
 - **Phase 17 skipped (2026-12-11):** nothing to move: both apps already use the same `installations` table.
-- **Next:** 23 (communication check) → 24-30. 12 on hold. Still asked of the company: HEXING's import template and a real result file.
+- **Phase 23 (control room, Meters page):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Four statuses per accepted meter; communication by hand or by report (undo with a reason); technical issues open/close. See `docs/system/control-room.md`.
+- **Next:** 24-30. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-12 · Phase 23: "Start" (design), "Phase 23 approved", "start" (database), "Push to main", "Start" (screens), "Push to main" → phase 23 built and pushed (stayed on Opus).
 - 2026-12-11/12 · Phase 22: "Start" (design), "Yes" (design approved), "Start" (database), "Yes" (run the test again), "Push to main", "Start" (screens, stayed on Opus), "Push to main" → phase 22 built and pushed.
 - 2026-12-11 · "Phase 21 approved", "Start", "start on Opus", "Push to main", "Push" → phase 21 built on Opus (Dara chose not to switch). Two open points taken as suggested: encroachment meters left out; best-guess columns until HEXING's template arrives.
 - 2026-12-11 · "This is way too long. I told you to make it short and simple." · "This is a lot of long and confused text. Just tell me the main point" → answers in a few bullet lines only.
@@ -89,9 +91,9 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-12: Phase 23 (control room) approved and built: three new tables; communication = latest check not undone (by hand or report); one open issue per meter, closed with a note; report columns picked by the control room.
 - 2026-12-12: Phase 22 (HEXING's result) approved and built: two new tables; matched by meter number to the newest file; refused meters back to Ready; undo with a reason; columns picked by the control room until a real result file arrives.
 - 2026-12-11: Phase 21 (HEXING file) approved and built: new tables only; encroachment meters left out; columns are a best guess until HEXING's template arrives.
-- 2026-12-11: Phase 17 skipped: the full app already works on the mini form's own table, so nothing needs moving.
 - 2026-12-11: Phase 16 approved. Late times are worked out from the phone's delay (time of the action vs. the phone's clock at sending), so a wrong phone clock does not matter.
 
 ## Keep these notes alive
