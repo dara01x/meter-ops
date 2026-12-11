@@ -79,7 +79,7 @@ to `main` is applied to the live database within a few minutes.** That is why mi
 |---|---|
 | 1-11, 13, 14 (+15 photos inside 14) | **done and live** (shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode scan and photos) |
 | 12 Field task detail (map + house list) | on hold: needs the house → transformer link (engineer's question 9) |
-| **16 Offline outbox** | approved; database live; screens built and tested live 2026-12-11, **waiting for Dara's push** (Background Sync not built; see `docs/system/field-app.md`) |
+| **16 Offline outbox** | approved; database live; screens built, tested live and pushed 2026-12-11 (Background Sync not built; see `docs/system/field-app.md`) |
 | 17 Move the mini form's records | planned (Opus) |
 | 18-30 | planned (review, HEXING Excel, control room, tickets, stock, dashboards, final testing) |
 
@@ -103,7 +103,7 @@ Client's request: customers on encroachment (no account) pay for the meter, **46
 - **Account:** `temp payment manager` (role `payments`) was made 2026-12-11 (temporary password given to Dara, not stored). For another employee: sign up through the mini form (team code), then
   `update public.profiles set role = 'payments' where email = '…';` — or create it with a script like `scripts/dev/temp-accounts.mjs` and set the role by SQL.
 
-### Phase 16 (approved 2026-12-11; database live, screens built, push pending)
+### Phase 16 (approved 2026-12-11; done and pushed)
 Work without internet in the full app's field screens: the task, its transformers and nearby customers are kept on the phone when
 opened online; Start/Stop work and installations (with photos) are saved in an **outbox** (IndexedDB) and sent by themselves, in
 order, when the internet returns (also on app open and every 30 s; Background Sync on Android); ids are made on the phone so a
@@ -118,7 +118,7 @@ a `form_task_customers` function for the task's area. The mini form stays online
   choice; he did not ask to change it.
 
 ## 5. What to do next (in order, unless Dara says otherwise)
-1. Push the phase 16 screens when Dara says so; then phase 17.
+1. Phase 17 (Opus, high).
 2. Phase 17 — move the mini form's records into the full app's structure (Opus; real data; additive until then).
 3. Phases 18-24 (office review in the full app, HEXING Excel, control room), then 25-30.
 4. Phase 12 when the engineer answers question 9.
