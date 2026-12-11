@@ -54,7 +54,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Built and live:** phases 1-7, 9-11 and 13 (shell, sign-in, 7 roles, users, lists, network data loaded, network browse, tasks, assign board, field app install, start/stop work). **Phase 8 (map) built, tested and pushed (2026-12-09). Phase 14 (installation form, with photos) built, tested and pushed 2026-12-10.**
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
-- **Encroachment payments (mini form):** design approved 2026-12-11; database pushed (role `payments`, `encroachment_plans`, `encroachment_payments` + log, view `encroachment_accounts`, record/cancel functions). **Next: the screens in the mini form (Sonnet, medium).**
+- **Encroachment payments (mini form):** design approved 2026-12-11; database pushed (role `payments`, `encroachment_plans`, `encroachment_payments` + log, view `encroachment_accounts`, record/cancel functions). Screens built and tested 2026-12-11 in `smart-meter-ops`, waiting for Dara's OK to push. Then give the `payments` role by hand (like `viewer`).
 - **Then:** phase 16 (offline outbox, design waiting for approval), 17 (move the mini form's records) or 12 (supervisor's task map). The engineer's answer to question 9 decides how customers link to transformers.
 
 ## Instructions from Dara (word for word, newest first)
@@ -71,7 +71,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
-- 2026-12-11: Encroachment payments approved and its database pushed; screens next.
+- 2026-12-11: Encroachment payments approved; database pushed, mini form screens built and tested (not pushed yet).
 - 2026-12-09: Phase 8 map built (MapLibre, OpenFreeMap streets, Esri satellite, points kept on the device). The customer → transformer link is hidden until the engineer answers question 9 (Dara chose "honest map + ask").
 - 2026-12-09: Opus for design, database, real data and hard bugs; Sonnet for building from an approved artifact and routine work. Sessions open only meter-ops and smart-meter-ops.
 - 2026-12-09: CLAUDE.md shortened; details moved to `docs/` (save tokens).
