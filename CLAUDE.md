@@ -55,14 +55,14 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 ## Where we are now
 *(Replace at the end of every step.)*
 - **Built and live:** phases 1-11, 13 and 14 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
-- **Phase 16 (offline outbox):** approved 2026-12-11. Database migration `20261211150000_offline_outbox` written and tested (rollback), **not pushed yet** (waits for Dara's yes). Then screens (Sonnet, medium) from `docs/artifacts/phase-16-offline.html`.
+- **Phase 16 (offline outbox):** approved 2026-12-11. Database migration `20261211150000_offline_outbox` written, tested and **live** (pushed 2026-12-11, advisor clean). Next: screens (Sonnet, medium) from `docs/artifacts/phase-16-offline.html`.
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
 - **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way.
-- **Next:** push phase 16 database (Dara's yes) → phase 16 screens → 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
+- **Next:** phase 16 screens (Sonnet, medium) → 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
-- 2026-12-11 · "Phase 16 approved" then "Start" → phase 16 database built (see `docs/system/field-app.md`).
+- 2026-12-11 · "Phase 16 approved", "Start", "Push to main" → phase 16 database built and live (see `docs/system/field-app.md`).
 - 2026-12-11 · "I want you, moving this conversation to another cloud account that I have… update all of the .md files to have full details about the project, how we structure it, where we are right now, what we did, and what we will do" → `docs/HANDOFF.md` written; all notes brought up to date.
 - 2026-12-11 · Client on encroachment: "If he pays full, he pays full. If he pays an installment, he pays the first installment, then the other one should be recorded in our systems so we can track it." · "we should assign a certain rule for one of our employee" · "the installation would not go to immediate review because he is not responsible for that part" → see `docs/system/mini-form.md`.
 - 2026-12-10 · "approved, build phase 14" → see `docs/system/field-app.md`.
