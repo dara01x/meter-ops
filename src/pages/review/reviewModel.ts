@@ -11,7 +11,7 @@ export type RowState = "pending" | "again" | "returned" | "approved";
 export const stateOf = (r: ReviewRow): RowState => (r.status === "pending" && r.resent_at ? "again" : r.status);
 
 export const fold = (s: string) => s.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
-const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+export const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
 const inTab = (r: ReviewRow, tab: Tab) => tab === "all" || (tab === "pending" ? r.status === "pending" : r.status === tab);
 
