@@ -12,7 +12,7 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 ## 1. Current position
 *(Replace at the end of every step.)*
 - **Phase:** 1-11, 13 and 14 done (15 folded into 14). **16 (offline outbox): design published 2026-12-10, waiting for Dara's approval.** 12 on hold (engineer's question 9). 17-30 planned.
-- **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; Dara still has to give the `payments` role to one employee).
+- **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; a `temp payment manager` account with the `payments` role exists).
 - **Next:** Dara approves phase 16 → build it (database Opus, screens Sonnet) → phase 17 → 18-30.
 - **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
 - **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.

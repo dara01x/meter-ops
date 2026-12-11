@@ -100,8 +100,8 @@ Client's request: customers on encroachment (no account) pay for the meter, **46
 - Database: migration `20261211090000_encroachment_payments` (live). Design copy: `docs/artifacts/mini-encroachment-payments.html`.
 - Choices Dara accepted: later instalments monthly from the install date; amounts kept in `encroachment_plans`; the viewer sees
   them; no SMS / printed receipts. The client's "3 × 154,000 = 462,000" question: Dara said **ignore it**.
-- **Waiting for Dara:** nobody has the `payments` role yet. After the employee signs up in the mini form:
-  `update public.profiles set role = 'payments' where email = '…';`
+- **Account:** `temp payment manager` (role `payments`) was made 2026-12-11 (temporary password given to Dara, not stored). For another employee: sign up through the mini form (team code), then
+  `update public.profiles set role = 'payments' where email = '…';` — or create it with a script like `scripts/dev/temp-accounts.mjs` and set the role by SQL.
 
 ### Phase 16 design (waiting for approval)
 Work without internet in the full app's field screens: the task, its transformers and nearby customers are kept on the phone when

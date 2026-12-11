@@ -58,7 +58,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Phase 16 (offline outbox):** design published, **waiting for Dara's approval** (copy `docs/artifacts/phase-16-offline.html`, summary in `docs/HANDOFF.md`). Then database (Opus, high) → screens (Sonnet, medium).
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
-- **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). **Waiting:** Dara gives the `payments` role to one employee by SQL after they sign up.
+- **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way.
 - **Next:** phase 16 (after approval) → 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
