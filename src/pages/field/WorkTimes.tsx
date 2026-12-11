@@ -16,15 +16,18 @@ export const stopwatch = (fromIso: string, now = Date.now()) => {
   return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
 };
 
-type Row = { kind: "start" | "back" | "break" | "finish"; at: string; lat: number | null; lng: number | null; acc: number | null };
+/** Reached the database more than 2 minutes after it happened (sent from the phone's outbox). */
+const lateBy = (at: string, received?: string | null) => !!received && Date.parse(received) - Date.parse(at) > 120_000;
+
+type Row = { kind: "start" | "back" | "break" | "finish"; at: string; lat: number | null; lng: number | null; acc: number | null; late: boolean };
 
 export function WorkTimes({ sessions, className = "" }: { sessions: WorkSession[]; className?: string }) {
   const { t } = useLanguage();
   if (!sessions.length) return null;
   const rows: Row[] = [];
   sessions.forEach((s, i) => {
-    rows.push({ kind: i === 0 ? "start" : "back", at: s.started_at, lat: s.start_lat, lng: s.start_lng, acc: s.start_accuracy });
-    if (s.stopped_at) rows.push({ kind: s.stop_kind === "finish" ? "finish" : "break", at: s.stopped_at, lat: s.stop_lat, lng: s.stop_lng, acc: s.stop_accuracy });
+    rows.push({ kind: i === 0 ? "start" : "back", at: s.started_at, lat: s.start_lat, lng: s.start_lng, acc: s.start_accuracy, late: lateBy(s.started_at, s.start_received_at) });
+    if (s.stopped_at) rows.push({ kind: s.stop_kind === "finish" ? "finish" : "break", at: s.stopped_at, lat: s.stop_lat, lng: s.stop_lng, acc: s.stop_accuracy, late: lateBy(s.stopped_at, s.stop_received_at) });
   });
   const LOOK: Record<Row["kind"], [StringKey, "play" | "pause" | "flag", string]> = {
     start: ["wkEvStart", "play", "bg-[#e5f3ea] text-[#2c8650]"], back: ["wkEvBack", "play", "bg-[#e5f3ea] text-[#2c8650]"],
@@ -42,7 +45,7 @@ export function WorkTimes({ sessions, className = "" }: { sessions: WorkSession[
               <span className={`grid h-7 w-7 flex-none place-items-center rounded-[9px] ${tone}`}><Icon name={icon} className="h-[15px] w-[15px]" /></span>
               <span className="min-w-0 flex-1">
                 <b className="block font-semibold">{t(label)}</b>
-                <small className="block text-[11.5px] text-muted"><bdi dir="ltr">{clockOf(r.at)}</bdi> · {r.lat != null && r.acc != null ? t("wkLocAcc").replace("{m}", String(Math.round(r.acc))) : t("wkNoLoc")}</small>
+                <small className="block text-[11.5px] text-muted"><bdi dir="ltr">{clockOf(r.at)}</bdi>{r.late && <span className="ms-1 rounded-full bg-gold-100 px-1.5 py-px text-[10.5px] font-semibold text-gold-700">{t("wkSentLate")}</span>} · {r.lat != null && r.acc != null ? t("wkLocAcc").replace("{m}", String(Math.round(r.acc))) : t("wkNoLoc")}</small>
               </span>
               {r.lat != null && r.lng != null && (
                 <a href={mapLink(r.lat, r.lng)} target="_blank" rel="noreferrer" className="inline-flex flex-none items-center gap-1 text-[11.5px] font-semibold text-[#2563a8]">

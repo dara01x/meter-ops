@@ -73,8 +73,12 @@ export type SendInput = {
   clientId: string; userId: string; taskId: string; transformerId: number; technician: string; customerId: number | null;
   account: string; customerName: string; meterType: MeterType; oldSerial: string; oldReading: number | null;
   newSerial: string; scanned: boolean; notes: string; fix: Fix; photos: Partial<Record<PhotoKey, Blob>>;
+  /** From the outbox: when the meter was saved on the phone (the database works out how late it is from the phone's clock at sending). */
+  capturedAt?: string;
 };
 export class SendFailed extends Error { constructor(public kind: "network" | "duplicate" | "refused", public detail: string) { super(detail); } }
+
+const isThere = (e: unknown) => /already exists|duplicate/i.test(String((e as Error)?.message ?? e)) || String((e as { statusCode?: string | number }).statusCode) === "409";
 
 /** Uploads the photos, then the record. The same clientId sent again never makes a second record. */
 export async function sendInstallation(i: SendInput): Promise<string> {
@@ -84,11 +88,18 @@ export async function sendInstallation(i: SendInput): Promise<string> {
     await Promise.all(PHOTOS.map(async (p) => {
       const blob = i.photos[p.key]; if (!blob) return;
       const path = `${i.userId}/${i.clientId}/${p.key}.jpg`;
-      const { error } = await supabase.storage.from("installation-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
-      if (error) throw error;
+      // No overwrite: a supervisor may add photos but not replace them. A photo that is already there came from an
+      // earlier try of this same record (same id, same picture), so it is as good as uploaded.
+      const { error } = await supabase.storage.from("installation-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+      if (error && !isThere(error)) throw error;
       paths[p.key] = path;
     }));
-  } catch (e) { throw new SendFailed("network", String((e as Error)?.message ?? e)); }
+  } catch (e) {
+    const st = Number((e as { status?: number; statusCode?: string | number }).status ?? (e as { statusCode?: string | number }).statusCode);
+    // The storage service refused it (not a lost connection): do not wait for the internet, show the reason.
+    if (st >= 400 && st < 500 && st !== 408 && st !== 429) throw new SendFailed("refused", String((e as Error)?.message ?? e));
+    throw new SendFailed("network", String((e as Error)?.message ?? e));
+  }
   const row = {
     client_id: i.clientId, task_id: "", team: "", technician: i.technician.trim(), customer_account: i.account, customer_name: i.customerName.trim() || null,
     area: "", feeder: "", transformer: "", meter_type: i.meterType, old_serial: i.oldSerial || null, old_reading: i.oldReading,
@@ -96,6 +107,7 @@ export async function sendInstallation(i: SendInput): Promise<string> {
     photo_old: paths.old ?? null, photo_new: paths.new, photo_final: paths.final, photo_seal_top: paths.seal_top, photo_seal_bottom: paths.seal_bottom,
     photo_coupon: paths.coupon, notes: i.notes.trim() || null, submitted_by: i.userId,
     work_task: i.taskId, customer_id: i.customerId, transformer_id: i.transformerId, new_serial_scanned: i.scanned,
+    captured_at: i.capturedAt ?? null, phone_sent_at: i.capturedAt ? new Date().toISOString() : null,
   };
   const { error } = await supabase.from("installations").insert(row);
   if (error) {

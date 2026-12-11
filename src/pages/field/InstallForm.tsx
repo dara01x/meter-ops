@@ -7,13 +7,16 @@ import type { Fix } from "@/data/work";
 import { getFix, watchLocation } from "@/lib/location";
 import { shrinkPhoto } from "@/lib/photo";
 import {
-  PHOTOS, SendFailed, customersFind, customersNear, digits, metresBetween, precheck, readingOf, sendInstallation, taskTransformers,
-  type MeterType, type NearCustomer, type PhotoKey, type Precheck, type TaskTransformer,
+  PHOTOS, SendFailed, digits, metresBetween, precheck, readingOf, sendInstallation,
+  type MeterType, type NearCustomer, type PhotoKey, type Precheck, type SendInput, type TaskTransformer,
 } from "@/data/install";
+import { areaFind, areaNear, areaTransformers, flush, listOutbox, queueMeter, removeItem, type OutItem } from "@/data/outbox";
 import { ScanDialog } from "./ScanDialog";
 
 // The installation form (phase 14): customer → meter → photos → notes, one send. What is typed is kept on the
 // phone as a draft until the record is sent. Warnings never stop a send; real mistakes do.
+// Phase 16: without internet "Send" becomes "Save on the phone": the record and its photos go into the outbox and
+// are sent by themselves. `fixItem` opens a record the database refused, with its data and photos, to be fixed.
 
 type Draft = {
   clientId: string; technician: string; customer: NearCustomer | null; account: string; custName: string; manual: boolean;
@@ -25,16 +28,35 @@ const fresh = (technician: string): Draft => ({ clientId: crypto.randomUUID(), t
 const input = "w-full rounded-ctl border-[1.5px] border-line bg-paper px-3 py-2.5 text-[15px] outline-none focus:border-navy-200";
 const label = "mb-1 block text-[12.5px] text-muted";
 
-export function InstallForm({ task, userId, onClose, onSent }: { task: Task; userId: string; onClose: () => void; onSent: () => void }) {
+/** The form's draft rebuilt from a record kept in the outbox (to fix it). */
+function draftOf(it: OutItem): Draft {
+  const m = it.meter!;
+  const customer: NearCustomer | null = m.customerId != null
+    ? { id: m.customerId, name: m.customerName || null, account_no: m.account || null, meter_no: null, kind: "regular", category: null, lat: m.fix.lat, lng: m.fix.lng, distance_m: null, installed: null } : null;
+  return {
+    clientId: crypto.randomUUID(), // a new record number: the refused one never got in, and its photos stay where they are
+    technician: m.technician, customer, account: m.account, custName: m.customerName, manual: !customer, trId: m.transformerId,
+    meterType: m.meterType, oldSerial: m.oldSerial, oldReading: m.oldReading == null ? "" : String(m.oldReading), newSerial: m.newSerial, scanned: m.scanned, notes: m.notes,
+  };
+}
+
+export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: Task; userId: string; fixItem?: OutItem; onClose: () => void; onSent: () => void }) {
   const { t } = useLanguage();
   const key = `mo-inst-${userId}-${task.id}`, techKey = `mo-tech-${userId}`;
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const on = () => setOnline(true), off = () => setOnline(false);
+    window.addEventListener("online", on); window.addEventListener("offline", off);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
+  }, []);
   const [d, setD] = useState<Draft>(() => {
+    if (fixItem?.meter) return draftOf(fixItem);
     try { const s = JSON.parse(localStorage.getItem(key) || "null") as Draft | null; if (s?.clientId) return s; } catch { /* no draft */ }
     let tech = ""; try { tech = localStorage.getItem(techKey) ?? ""; } catch { /* none */ }
     return fresh(tech);
   });
   const up = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
-  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(d)); } catch { /* full: the form still works */ } }, [d, key]);
+  useEffect(() => { if (fixItem) return; try { localStorage.setItem(key, JSON.stringify(d)); } catch { /* full: the form still works */ } }, [d, key, fixItem]);
 
   // location, the task's transformers, the customers nearby
   const [fix, setFix] = useState<Fix | null>(null);
@@ -43,19 +65,19 @@ export function InstallForm({ task, userId, onClose, onSent }: { task: Task; use
   const [found, setFound] = useState<NearCustomer[] | null>(null);
   const [q, setQ] = useState("");
   useEffect(() => watchLocation((_s, f) => { if (f) setFix(f); }), []);
-  useEffect(() => { taskTransformers(task.id).then(setTrs).catch(() => {}); }, [task.id]);
+  useEffect(() => { areaTransformers(task.id).then(setTrs).catch(() => {}); }, [task.id]);
   const nearAt = useRef<Fix | null>(null);
   useEffect(() => {
     if (!fix || d.customer || d.manual) return;
     if (nearAt.current && metresBetween(nearAt.current, fix) < 15) return;
     nearAt.current = fix;
-    customersNear(fix.lat, fix.lng).then(setNear).catch(() => setNear([]));
+    areaNear(task.id, fix.lat, fix.lng).then(setNear).catch(() => setNear([]));
   }, [fix, d.customer, d.manual]);
   useEffect(() => {
     if (q.trim().length < 2) { setFound(null); return; }
-    const id = setTimeout(() => { customersFind(q, fix).then(setFound).catch(() => setFound([])); }, 350);
+    const id = setTimeout(() => { areaFind(task.id, q, fix).then(setFound).catch(() => setFound([])); }, 350);
     return () => clearTimeout(id);
-  }, [q, fix]);
+  }, [q, fix, task.id]);
   const nearestTr = useMemo(() => {
     const withPos = trs.filter((x) => x.lat != null && x.lng != null);
     if (!fix || !withPos.length) return trs[0]?.id ?? null;
@@ -64,7 +86,11 @@ export function InstallForm({ task, userId, onClose, onSent }: { task: Task; use
   const trId = d.trId ?? nearestTr;
 
   // photos (kept in memory; a photo is large, so the draft keeps only the text)
-  const [photos, setPhotos] = useState<Partial<Record<PhotoKey, { blob: Blob; url: string }>>>({});
+  const [photos, setPhotos] = useState<Partial<Record<PhotoKey, { blob: Blob; url: string }>>>(() => {
+    const out: Partial<Record<PhotoKey, { blob: Blob; url: string }>> = {};
+    for (const [k, b] of Object.entries(fixItem?.meter?.photos ?? {})) if (b) out[k as PhotoKey] = { blob: b, url: URL.createObjectURL(b) };
+    return out;
+  });
   const onPhoto = async (k: PhotoKey, f: File | undefined) => {
     if (!f) return;
     try { const blob = await shrinkPhoto(f); setPhotos((p) => { if (p[k]) URL.revokeObjectURL(p[k]!.url); return { ...p, [k]: { blob, url: URL.createObjectURL(blob) } }; }); } catch { /* not an image */ }
@@ -86,13 +112,12 @@ export function InstallForm({ task, userId, onClose, onSent }: { task: Task; use
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warns, setWarns] = useState<string[] | null>(null);
-  const [sent, setSent] = useState<{ code: string; summary: [string, string][] } | null>(null);
+  const [sent, setSent] = useState<{ code: string; queued: boolean; summary: [string, string][] } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const fail = (m: string) => { setError(m); setBusy(false); top.current?.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const send = useCallback(async (anyway: boolean) => {
     setError(null);
-    if (!navigator.onLine) return fail(t("ifNeedNet"));
     if (!d.technician.trim()) return fail(t("ifReqTech"));
     if (!hasCustomer) return fail(t("ifReqAccount"));
     if (!d.meterType) return fail(t("ifReqType"));
@@ -106,7 +131,8 @@ export function InstallForm({ task, userId, onClose, onSent }: { task: Task; use
     if (!f) return fail(t("ifReqLoc"));
     const account = digits(d.account);
     let pre: Precheck | null = null;
-    try { pre = await precheck(newSerial, account, d.customer?.id ?? null); } catch { /* the database checks again on arrival */ }
+    // Without internet the duplicate check waits for the arrival (the database always checks it).
+    if (navigator.onLine) { try { pre = await precheck(newSerial, account, d.customer?.id ?? null); } catch { /* the database checks again on arrival */ } }
     if (pre?.serial) return fail((pre.serial.team ? t("ifDupSerialTeam").replace("{team}", pre.serial.team) : t("ifDupSerial")).replace("{c}", pre.serial.code));
     if (!anyway) {
       const w: string[] = [];
@@ -120,19 +146,27 @@ export function InstallForm({ task, userId, onClose, onSent }: { task: Task; use
     setWarns(null);
     try {
       const blobs: Partial<Record<PhotoKey, Blob>> = {}; for (const k of Object.keys(photos) as PhotoKey[]) blobs[k] = photos[k]!.blob;
-      const code = await sendInstallation({
+      const input: SendInput = {
         clientId: d.clientId, userId, taskId: task.id, transformerId: trId!, technician: d.technician, customerId: d.customer?.id ?? null, account,
         customerName: d.custName, meterType: d.meterType as MeterType, oldSerial: digits(d.oldSerial), oldReading: reading, newSerial, scanned: d.scanned,
         notes: d.notes, fix: f, photos: blobs,
-      });
+      };
+      const keep = async () => { await queueMeter({ userId, taskId: task.id, taskCode: task.code, taskArea: task.area }, input, d.custName || d.customer?.name || account, fixItem?.id); void flush(userId); return ""; };
+      let code = "", queued = false;
+      // No internet, or something older waits in the outbox (it must arrive first): keep it on the phone.
+      if (!navigator.onLine || (await listOutbox(userId)).some((i) => i.state === "wait" && i.id !== fixItem?.id)) { code = await keep(); queued = true; }
+      else {
+        try { code = await sendInstallation(input); if (fixItem) await removeItem(fixItem.id); }
+        catch (e) { if (e instanceof SendFailed && e.kind === "network") { code = await keep(); queued = true; } else throw e; }
+      }
       try { localStorage.setItem(techKey, d.technician.trim()); localStorage.removeItem(key); } catch { /* fine */ }
-      setSent({ code, summary: [[t("ifSumCustomer"), d.custName || d.customer?.name || "—"], [t("ifSumAccount"), account || "—"], [t("ifSumNew"), newSerial], [t("ifSumPhotos"), `${Object.keys(photos).length}`], [t("ifSumLoc"), `±${Math.round(f.acc)} m`]] });
+      setSent({ code, queued, summary: [[t("ifSumCustomer"), d.custName || d.customer?.name || "—"], [t("ifSumAccount"), account || "—"], [t("ifSumNew"), newSerial], [t("ifSumPhotos"), `${Object.keys(photos).length}`], [t("ifSumLoc"), `±${Math.round(f.acc)} m`]] });
       setBusy(false); onSent();
     } catch (e) {
       if (e instanceof SendFailed) fail(e.kind === "network" ? t("ifNeedNet") : e.kind === "duplicate" ? t("ifDupSerial").replace("{c}", "") : t("ifRefused").replace("{m}", e.detail));
       else fail(t("ifNeedNet"));
     }
-  }, [d, fix, hasCustomer, photos, photosNeeded, t, task.id, trId, userId, key, techKey, onSent]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [d, fix, hasCustomer, photos, photosNeeded, t, task.id, task.code, task.area, trId, userId, key, techKey, onSent, fixItem]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const again = () => { setSent(null); setPhotos({}); setWarns(null); setError(null); setQ(""); nearAt.current = null; setD(fresh(d.technician.trim())); };
   const close = () => { onClose(); };
@@ -166,8 +200,8 @@ export function InstallForm({ task, userId, onClose, onSent }: { task: Task; use
       <Shell title={t("ifTitle")} sub={task.code} onClose={close} back={t("ifClose")}>
         <div className="px-3.5 py-8 text-center">
           <span className="mx-auto mb-3.5 grid h-[74px] w-[74px] place-items-center rounded-3xl bg-ok/10 text-ok"><Icon name="check" className="h-9 w-9" /></span>
-          <h3 className="m-0 mb-1 text-xl">{t("ifDone")}</h3>
-          <p className="mb-4 mt-0 text-[13.5px] text-muted">{t("ifDoneSub")}</p>
+          <h3 className="m-0 mb-1 text-xl">{t(sent.queued ? "ifSavedTitle" : "ifDone")}</h3>
+          <p className="mb-4 mt-0 text-[13.5px] text-muted">{t(sent.queued ? "ifSavedSub" : "ifDoneSub")}</p>
           {sent.code && <span className="mb-3.5 inline-block rounded-[10px] bg-navy px-3 py-1 font-bold tracking-wide text-gold" dir="ltr">{sent.code}</span>}
           <div className="mb-4 overflow-hidden rounded-tile border border-line bg-paper text-start text-[13px]">
             {sent.summary.map(([k, v]) => <div key={k} className="flex justify-between gap-2.5 border-t border-line px-3 py-2 first:border-0"><span className="text-muted">{k}</span><b><bdi>{v}</bdi></b></div>)}
@@ -192,9 +226,10 @@ export function InstallForm({ task, userId, onClose, onSent }: { task: Task; use
             </div>
           ) : (
             <button onClick={() => void send(false)} disabled={!ready || busy} className={`flex w-full items-center justify-center gap-2.5 rounded-[14px] py-3.5 text-[15px] font-bold ${ready ? "bg-gold text-navy" : "bg-paper-3 text-muted"} disabled:opacity-80`}>
-              <Icon name="send" className="h-[19px] w-[19px]" />{busy ? t("ifSending") : t("ifSend")}
+              <Icon name={online ? "send" : "save"} className="h-[19px] w-[19px]" />{busy ? t("ifSending") : t(online ? "ifSend" : "ifSave")}
             </button>
           )}
+          {!online && <p className="mb-0 mt-2 text-center text-[11.5px] text-muted">{t("ifSaveNote")}</p>}
         </div>
       }>
       <p className="mb-2 flex items-center gap-2 px-1 text-[11.5px] text-muted"><Icon name="save" className="h-3.5 w-3.5" />{t("ifDraftKept")}</p>

@@ -11,6 +11,7 @@ import { BottomTabs } from "./BottomTabs";
 import { usePageText } from "./usePage";
 import { firstName, greetingKey } from "./greeting";
 import { HeaderActionProvider } from "./HeaderAction";
+import { OutboxRunner } from "./OutboxRunner";
 
 // Computer (md and up): navy sidebar + top bar. Phone: rounded navy header + floating bottom tabs.
 export function AppShell() {
@@ -27,6 +28,7 @@ export function AppShell() {
 
   return (
     <HeaderActionProvider>
+    <OutboxRunner userId={person.id} />
     <div className="grid h-full md:grid-cols-[260px_minmax(0,1fr)]">
       <div className="hidden min-h-0 md:flex md:flex-col">
         <Sidebar menu={r.menu} userName={person.name} roleName={roleName} avatarUrl={person.avatarUrl} onSignOut={signOut} />

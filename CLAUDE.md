@@ -55,11 +55,11 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 ## Where we are now
 *(Replace at the end of every step.)*
 - **Built and live:** phases 1-11, 13 and 14 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
-- **Phase 16 (offline outbox):** approved 2026-12-11. Database migration `20261211150000_offline_outbox` written, tested and **live** (pushed 2026-12-11, advisor clean). Next: screens (Sonnet, medium) from `docs/artifacts/phase-16-offline.html`.
+- **Phase 16 (offline outbox):** database live (2026-12-11). Screens **built and tested live (offline test, test data deleted), not pushed yet**: IndexedDB outbox, start/stop and meters offline, outbox sheet, "needs a fix". **Not done:** sending with the app closed (Background Sync, Android). See `docs/system/field-app.md`.
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
 - **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way.
-- **Next:** phase 16 screens (Sonnet, medium) → 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
+- **Next:** push phase 16 screens (Dara's yes) → 17 (move the mini form's records) → 18-30. Project moved to a new Claude account on 2026-12-11: see `docs/HANDOFF.md` §2 for the setup to check.
 
 ## Instructions from Dara (word for word, newest first)
 - 2026-12-11 · "Phase 16 approved", "Start", "Push to main" → phase 16 database built and live (see `docs/system/field-app.md`).

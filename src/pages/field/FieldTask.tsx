@@ -11,6 +11,8 @@ import { WorkTimes, clockOf, durText, stopwatch } from "./WorkTimes";
 import { InstallForm } from "./InstallForm";
 import { listTaskInstallations, type TaskInstallation } from "@/data/install";
 import { usePerson } from "@/app/session";
+import { flush, queueStart, queueStop } from "@/data/outbox";
+import { useOutbox } from "./useOutbox";
 
 export const FIELD_ST: Partial<Record<TaskStatus, [StringKey, string]>> = {
   assigned: ["stAssigned", "bg-[#e7f0fa] text-[#2563a8]"], in_progress: ["stInProgress", "bg-[#fbf1de] text-[#8a5f13]"], done: ["stDone", "bg-[#e5f3ea] text-[#2c8650]"],
@@ -31,7 +33,7 @@ function useNow() {
 }
 
 /** The dark "working now" card with the live clock. */
-export function RunCard({ task, session, name, onDetails, onStop }: { task: Task; session: WorkSession; name: (id: number) => string; onDetails?: () => void; onStop?: () => void }) {
+export function RunCard({ task, session, name, queued, onDetails, onStop }: { task: Task; session: WorkSession; name: (id: number) => string; queued?: boolean; onDetails?: () => void; onStop?: () => void }) {
   const { t } = useLanguage();
   const now = useNow();
   return (
@@ -42,6 +44,7 @@ export function RunCard({ task, session, name, onDetails, onStop }: { task: Task
         {t("wkWorking")} · {t("wkSince").replace("{t}", clockOf(session.started_at))}
       </span>
       <b className="my-1.5 block text-start text-[30px] font-bold tracking-wide" dir="ltr" role="timer">{stopwatch(session.started_at, now)}</b>
+      {queued && <span className="mb-1 block text-[11.5px] text-gold">{t("obQueued")}</span>}
       {onDetails && <span className="block text-sm font-semibold">{task.area}</span>}
       <span className="block truncate text-[12px] text-[#c9d6e4]"><bdi>{task.code}</bdi> · <bdi>{name(task.feeder_id)}</bdi> · <bdi>{task.transformer_ids.map(name).join(", ")}</bdi> · {task.target} {t("tkMeters")}</span>
       {(onDetails || onStop) && (
@@ -73,10 +76,15 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
   const [err, setErr] = useState<StringKey | null>(null);
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const me = usePerson();
+  const ob = useOutbox(me.id);
+  const base = { userId: me.id, taskId: task.id, taskCode: task.code, taskArea: task.area };
   const [form, setForm] = useState(false);
   const [recs, setRecs] = useState<TaskInstallation[] | null>(null);
+  const pendingMeters = ob.items.filter((i) => i.kind === "meter" && i.taskId === task.id);
+  const doneCount = (recs?.length ?? 0) + pendingMeters.length;
   const loadRecs = () => { if (navigator.onLine) listTaskInstallations(task.id).then(setRecs).catch(() => {}); };
   useEffect(loadRecs, [task.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(loadRecs, [ob.sentTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -104,19 +112,33 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
 
   async function start(withoutLocation = false) {
     setErr(null);
-    if (!navigator.onLine) return setErr("wkNeedNet");
     const f = withoutLocation ? null : await currentFix(20_000);
     if (!f && !withoutLocation) { setBusy(""); setNoFix(true); return; }
     setNoFix(false); setBusy("saving");
-    try { await startWork(task.id, f); await onChanged(); } catch (e) { fail(e); } finally { setBusy(""); }
+    // Offline, or something already waits in the outbox (it must arrive first): keep it on the phone and send it by itself.
+    const id = crypto.randomUUID();
+    try {
+      if (!navigator.onLine || ob.waiting > 0) { await queueStart(base, id, f); void flush(me.id); }
+      else {
+        try { await startWork(task.id, f, id); }
+        catch (e) { if (e instanceof WorkFailed && e.kind === "network") { await queueStart(base, id, f); void flush(me.id); } else throw e; }
+      }
+      await onChanged();
+    } catch (e) { fail(e); } finally { setBusy(""); }
   }
   async function stop(kind: "break" | "finish") {
     if (!here) return;
     setErr(null);
-    if (!navigator.onLine) { setSheet(false); return setErr("wkNeedNet"); }
     const f = await currentFix(12_000);
     setBusy("saving");
-    try { await stopWork(here.id, kind, f); setSheet(false); await onChanged(); } catch (e) { setSheet(false); fail(e); } finally { setBusy(""); }
+    try {
+      if (!navigator.onLine || ob.waiting > 0) { await queueStop(base, here.id, kind, f); void flush(me.id); }
+      else {
+        try { await stopWork(here.id, kind, f); }
+        catch (e) { if (e instanceof WorkFailed && e.kind === "network") { await queueStop(base, here.id, kind, f); void flush(me.id); } else throw e; }
+      }
+      setSheet(false); await onChanged();
+    } catch (e) { setSheet(false); fail(e); } finally { setBusy(""); }
   }
 
   const st = FIELD_ST[task.status];
@@ -144,8 +166,8 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
           <span className="min-w-0 flex-1"><b className="block truncate text-base"><bdi>{task.code}</bdi> · {task.area}</b>{st && <span className="text-[12.5px] text-muted">{here ? t("wkWorking") : t(st[0])}</span>}</span>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3 [&>*]:shrink-0">
-          {offline && (here || startable) && <p className="m-0 rounded-tile bg-[#3a2a0e] px-3 py-2.5 text-[12.5px] text-[#f6e2bb]">{t("wkNeedNet")}</p>}
-          {here ? <RunCard task={task} session={here} name={name} />
+          {offline && (here || startable) && <p className="m-0 rounded-tile bg-[#3a2a0e] px-3 py-2.5 text-[12.5px] text-[#f6e2bb]">{t("fdOfflineKeep")}</p>}
+          {here ? <RunCard task={task} session={here} name={name} queued={ob.items.some((i) => i.kind === "start" && i.state === "wait" && i.start?.sessionId === here.id)} />
             : task.status === "done" ? (
               <div className="rounded-[18px] border border-line bg-paper px-4 py-5 text-center">
                 <span className="mx-auto mb-2.5 grid h-[56px] w-[56px] place-items-center rounded-[18px] bg-[#e5f3ea] text-[#2c8650]"><Icon name="check" className="h-7 w-7" /></span>
@@ -156,12 +178,21 @@ export function FieldTask({ task, sessions, running, name, offline, askStop, onC
           {here && (
             <button onClick={() => setForm(true)} className="flex w-full items-center justify-center gap-2.5 rounded-[18px] bg-gold py-4 text-base font-bold text-navy shadow-[0_10px_22px_-10px_rgba(212,152,54,.8)]"><Icon name="plus" className="h-[22px] w-[22px]" />{t("ifAdd")}</button>
           )}
-          {recs && (here || recs.length > 0) && (
+          {(here || (recs?.length ?? 0) > 0 || pendingMeters.length > 0) && (
             <div className="rounded-tile border border-line bg-paper p-3.5">
-              <div className="mb-2 flex items-baseline justify-between text-[12.5px]"><span>{t("ifProgress")}</span><b className="text-[15px]" dir="ltr">{recs.length} / {task.target}</b></div>
-              <div className="mb-3 h-2 overflow-hidden rounded-full bg-paper-3"><i className="block h-full rounded-full bg-gradient-to-r from-gold to-gold-hover" style={{ width: `${Math.min(100, (recs.length / task.target) * 100)}%` }} /></div>
+              <div className="mb-2 flex items-baseline justify-between text-[12.5px]"><span>{t("ifProgress")}</span><b className="text-[15px]" dir="ltr">{doneCount} / {task.target}</b></div>
+              <div className="mb-3 h-2 overflow-hidden rounded-full bg-paper-3"><i className="block h-full rounded-full bg-gradient-to-r from-gold to-gold-hover" style={{ width: `${Math.min(100, (doneCount / task.target) * 100)}%` }} /></div>
               <span className="mb-1.5 block text-[12.5px] font-bold text-muted">{t("ifRecords")}</span>
-              {recs.length === 0 ? <p className="m-0 text-[13px] text-muted">{t("ifNone")}</p> : recs.map((r) => (
+              {doneCount === 0 ? <p className="m-0 text-[13px] text-muted">{t("ifNone")}</p> : null}
+              {pendingMeters.map((i) => (
+                <div key={i.id} className={`mb-1.5 rounded-xl border px-3 py-2 ${i.state === "bad" ? "border-bad/30 bg-bad/5" : "border-line"}`}>
+                  <div className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px]"><bdi>{i.meter?.customerLabel || i.meter?.account || "—"}</bdi></b><small className="text-[11.5px] text-muted"><bdi dir="ltr">{i.meter?.newSerial}</bdi></small></span>
+                    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${i.state === "bad" ? "bg-bad/10 text-bad" : "bg-gold-100 text-gold-700"}`}>{t(i.state === "bad" ? "obStBad" : "obStWait")}</span>
+                  </div>
+                </div>
+              ))}
+              {(recs ?? []).map((r) => (
                 <div key={r.id} className={`mb-1.5 rounded-xl border px-3 py-2 ${r.status === "returned" ? "border-bad/30 bg-bad/5" : "border-line"}`}>
                   <div className="flex items-center gap-2">
                     <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px]"><bdi>{r.customer_name || r.customer_account || "—"}</bdi></b><small className="text-[11.5px] text-muted"><bdi dir="ltr">{r.new_serial}</bdi></small></span>
