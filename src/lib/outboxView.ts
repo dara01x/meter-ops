@@ -3,7 +3,7 @@ import type { Task } from "@/data/tasks";
 
 // Pure helpers for the offline outbox (phase 16): no database, no browser, so they are easy to test.
 
-export type OutKind = "start" | "stop" | "meter";
+export type OutKind = "start" | "stop" | "meter" | "fix";
 export type OutState = "wait" | "bad";
 /** The part of an outbox item the screens need to show the work that is still on the phone. */
 export type OutLite = {

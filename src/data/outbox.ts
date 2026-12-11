@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { SendFailed, customersNear as serverNear, customersFind as serverFind, PHOTOS, sendInstallation, taskTransformers as serverTransformers, type NearCustomer, type PhotoKey, type SendInput, type TaskTransformer } from "./install";
 import { startWork, stopWork, WorkFailed, type Fix } from "./work";
+import { resendInstallation, type FixFields } from "./review";
 import { findCustomers, nearestCustomers, type AreaCustomer, type OutKind, type OutLite, type OutState } from "@/lib/outboxView";
 
 // The outbox (phase 16): what the supervisor does without internet is kept on the phone (IndexedDB) and sent by
@@ -10,6 +11,8 @@ import { findCustomers, nearestCustomers, type AreaCustomer, type OutKind, type 
 export type OutItem = OutLite & {
   seq: number; userId: string; taskCode: string; taskArea: string; tries: number; reason?: string; reasonKind?: "duplicate" | "refused" | "gone" | "work";
   meter?: Omit<SendInput, "photos" | "userId" | "taskId" | "capturedAt"> & { photos: Partial<Record<PhotoKey, Blob>>; bytes: number; customerLabel: string };
+  /** A returned record fixed on the phone (phase 20): the changed fields and the new photos, sent to resend_installation. */
+  fixed?: { installationId: string; clientId: string; fields: FixFields; photos: Partial<Record<PhotoKey, Blob>>; bytes: number; code: string; label: string };
 };
 
 /* ---------- IndexedDB ---------- */
@@ -71,12 +74,18 @@ export async function queueMeter(b: Base, input: SendInput, customerLabel: strin
   await put({ ...b, id: crypto.randomUUID(), seq: nextSeq(), kind: "meter", state: "wait", at: new Date().toISOString(), tries: 0, meter: { ...rest, photos, bytes, customerLabel } });
   changed();
 }
+/** A fix of a returned record, saved on the phone. */
+export async function queueFix(userId: string, fixed: NonNullable<OutItem["fixed"]>) {
+  await put({ userId, taskId: "", taskCode: "", taskArea: "", id: crypto.randomUUID(), seq: nextSeq(), kind: "fix", state: "wait", at: new Date().toISOString(), tries: 0, fixed });
+  changed();
+}
 export const pendingCount = (items: OutItem[]) => items.filter((i) => i.state === "wait").length;
 
 /* ---------- sending ---------- */
 async function sendOne(it: OutItem): Promise<void> {
   if (it.kind === "start" && it.start) { await startWork(it.taskId, it.start.fix, it.start.sessionId, it.at); return; }
   if (it.kind === "stop" && it.stop) { await stopWork(it.stop.sessionId, it.stop.stopKind, it.stop.fix, it.at); return; }
+  if (it.kind === "fix" && it.fixed) { await resendInstallation({ installationId: it.fixed.installationId, clientId: it.fixed.clientId, userId: it.userId, fields: it.fixed.fields, photos: it.fixed.photos }); return; }
   if (it.kind === "meter" && it.meter) { await sendInstallation({ ...it.meter, userId: it.userId, taskId: it.taskId, capturedAt: it.at }); return; }
 }
 const isNetwork = (e: unknown) => (e instanceof SendFailed && e.kind === "network") || (e instanceof WorkFailed && e.kind === "network")

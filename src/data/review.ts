@@ -1,0 +1,122 @@
+import { supabase, readAll } from "./supabase";
+import { PHOTOS, SendFailed, type InstallStatus, type MeterType, type PhotoKey } from "./install";
+import { personNames } from "./lists";
+
+// The office review (phases 18-20). The checks and the history are made by the database (migration
+// 20261211200000_office_review); the screens only read them and call the review / resend functions.
+
+export type FlagKind = "serial" | "account" | "far" | "gps" | "other" | "hour" | "late" | "work" | "area";
+/** A warning found by the database. n = digits, m = metres, min = minutes late, code = the other meter's INS number. */
+export type Flag = { k: FlagKind; n?: number; m?: number; min?: number; code?: string; at?: string };
+export type Reason = "photo" | "serial" | "customer" | "reading" | "far" | "other";
+export const REASONS: Reason[] = ["photo", "serial", "customer", "reading", "far", "other"];
+export const PHOTO_KEYS: PhotoKey[] = ["old", "new", "final", "seal_bottom", "seal_top", "coupon"];
+/** The column of each photo in the installations table. */
+export const PHOTO_COL: Record<PhotoKey, keyof ReviewRow> = {
+  old: "photo_old", new: "photo_new", final: "photo_final", seal_bottom: "photo_seal_bottom", seal_top: "photo_seal_top", coupon: "photo_coupon",
+};
+
+export type ReviewRow = {
+  id: string; task_id: string; team: string; technician: string | null; customer_name: string | null; customer_account: string;
+  customer_id: number | null; area: string; feeder: string; transformer: string; transformer_id: number | null; meter_type: MeterType;
+  old_serial: string | null; old_reading: number | null; new_serial: string; new_reading: number | null;
+  latitude: number; longitude: number; gps_accuracy_m: number | null;
+  photo_old: string | null; photo_new: string; photo_final: string; photo_seal_top: string | null; photo_seal_bottom: string | null; photo_coupon: string | null;
+  notes: string | null; status: InstallStatus; review_note: string | null; reviewed_by: string | null; reviewed_at: string | null;
+  submitted_by: string; submitted_at: string; captured_at: string | null; source: "mini" | "app"; new_serial_scanned: boolean;
+  checks: Flag[]; return_reasons: Reason[] | null; retake_photos: PhotoKey[] | null; resent_at: string | null; work_task: string | null;
+};
+const COLS = "id, task_id, team, technician, customer_name, customer_account, customer_id, area, feeder, transformer, transformer_id, meter_type, old_serial, old_reading, new_serial, new_reading, latitude, longitude, gps_accuracy_m, photo_old, photo_new, photo_final, photo_seal_top, photo_seal_bottom, photo_coupon, notes, status, review_note, reviewed_by, reviewed_at, submitted_by, submitted_at, captured_at, source, new_serial_scanned, checks, return_reasons, retake_photos, resent_at, work_task";
+
+/** Every record for the review (the encroachment ones stay in the mini form), oldest first. */
+export async function listReview(): Promise<ReviewRow[]> {
+  return readAll<ReviewRow>((a, b) => supabase.from("installations").select(COLS).eq("is_encroachment", false).order("submitted_at").order("id").range(a, b) as never);
+}
+
+/** Accept (reasons empty) or return (reasons needed) one record. The database checks the role and the status. */
+export async function reviewInstallation(id: string, accept: boolean, reasons: Reason[], note: string, photos: PhotoKey[]): Promise<void> {
+  const { error } = await supabase.rpc("review_installation", { p_id: id, p_accept: accept, p_reasons: accept ? null : reasons, p_note: note.trim() || null, p_photos: accept || !photos.length ? null : photos });
+  if (error) throw new Error(error.message);
+}
+
+export type HistoryAction = "sent" | "accepted" | "returned" | "sent_again" | "reopened" | "edited";
+export type HistoryItem = { id: number; action: HistoryAction; by: string | null; at: string; note: string | null; reasons: Reason[] | null; photos: PhotoKey[] | null; changes: Record<string, [unknown, unknown]> | null };
+export async function installationHistory(id: string): Promise<HistoryItem[]> {
+  const { data, error } = await supabase.from("installation_events").select("id, action, by_user, at, note, reasons, photos, changes").eq("installation_id", id).order("at").order("id");
+  if (error) throw error;
+  const names = await personNames((data ?? []).map((e) => (e.by_user as string | null) ?? ""));
+  return (data ?? []).map((e) => ({ id: e.id as number, action: e.action as HistoryAction, by: e.by_user ? names[e.by_user as string] ?? null : null, at: e.at as string, note: e.note as string | null, reasons: e.reasons as Reason[] | null, photos: e.photos as PhotoKey[] | null, changes: e.changes as HistoryItem["changes"] }));
+}
+
+const urlCache = new Map<string, { url: string; at: number }>();
+/** Links to photos in the private bucket (valid for an hour; kept for 50 minutes). */
+export async function photoUrls(paths: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {}, need: string[] = [];
+  for (const p of new Set(paths.filter(Boolean))) {
+    const c = urlCache.get(p);
+    if (c && Date.now() - c.at < 50 * 60_000) out[p] = c.url; else need.push(p);
+  }
+  if (need.length) {
+    const { data } = await supabase.storage.from("installation-photos").createSignedUrls(need, 3600);
+    for (const d of data ?? []) if (d.signedUrl && d.path) { out[d.path] = d.signedUrl; urlCache.set(d.path, { url: d.signedUrl, at: Date.now() }); }
+  }
+  return out;
+}
+
+export type Where = { customer: { lat: number; lng: number } | null; transformer: { lat: number; lng: number; code: string } | null };
+/** The customer's and the transformer's positions from the network data (the office may read both). */
+export async function recordPlace(r: Pick<ReviewRow, "customer_id" | "customer_account" | "transformer_id">): Promise<Where> {
+  let customer: Where["customer"] = null, transformer: Where["transformer"] = null;
+  const cq = r.customer_id != null ? supabase.from("customers").select("latitude, longitude").eq("id", r.customer_id)
+    : r.customer_account.trim() ? supabase.from("customers").select("latitude, longitude").eq("account_no", r.customer_account.trim()) : null;
+  const [c, t] = await Promise.all([
+    cq ? cq.limit(1) : Promise.resolve({ data: [] }),
+    r.transformer_id != null ? supabase.from("transformer_details").select("code, latitude, longitude").eq("transformer_id", r.transformer_id).limit(1) : Promise.resolve({ data: [] }),
+  ]);
+  const cu = (c.data as { latitude: number | null; longitude: number | null }[] | null)?.[0];
+  if (cu?.latitude != null && cu.longitude != null) customer = { lat: cu.latitude, lng: cu.longitude };
+  const tr = (t.data as { code: string; latitude: number | null; longitude: number | null }[] | null)?.[0];
+  if (tr?.latitude != null && tr.longitude != null) transformer = { lat: tr.latitude, lng: tr.longitude, code: tr.code };
+  return { customer, transformer };
+}
+
+/* ---------- the supervisor: returned to me, fixed and sent again ---------- */
+
+/** The records sent back to this supervisor (mini form records too), oldest first. */
+export async function listMyReturned(userId: string): Promise<ReviewRow[]> {
+  const { data, error } = await supabase.from("installations").select(COLS).eq("submitted_by", userId).eq("status", "returned").eq("is_encroachment", false).order("reviewed_at");
+  if (error) throw error;
+  return data as unknown as ReviewRow[];
+}
+
+export type FixFields = Partial<{
+  new_serial: string; new_reading: number | null; old_serial: string | null; old_reading: number | null; technician: string; meter_type: MeterType; notes: string | null;
+}>;
+export type FixInput = { installationId: string; clientId: string; userId: string; fields: FixFields; photos: Partial<Record<PhotoKey, Blob>> };
+
+const isThere = (e: unknown) => /already exists|duplicate/i.test(String((e as Error)?.message ?? e)) || String((e as { statusCode?: string | number }).statusCode) === "409";
+
+/** Uploads the new photos (new paths, nothing is replaced), then sends the fix. The same clientId sent again is kept once. */
+export async function resendInstallation(i: FixInput): Promise<void> {
+  const paths: Partial<Record<PhotoKey, string>> = {};
+  try {
+    await Promise.all(PHOTOS.map(async (p) => {
+      const blob = i.photos[p.key]; if (!blob) return;
+      const path = `${i.userId}/${i.clientId}/${p.key}.jpg`;
+      const { error } = await supabase.storage.from("installation-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+      if (error && !isThere(error)) throw error;
+      paths[p.key] = path;
+    }));
+  } catch (e) {
+    const st = Number((e as { status?: number; statusCode?: string | number }).status ?? (e as { statusCode?: string | number }).statusCode);
+    if (st >= 400 && st < 500 && st !== 408 && st !== 429) throw new SendFailed("refused", String((e as Error)?.message ?? e));
+    throw new SendFailed("network", String((e as Error)?.message ?? e));
+  }
+  const { error } = await supabase.rpc("resend_installation", { p_id: i.installationId, p_client: i.clientId, p_fields: i.fields, p_photos: paths });
+  if (error) {
+    const m = String(error.message ?? "");
+    if (/fetch|network|Failed to/i.test(m)) throw new SendFailed("network", m);
+    if (/belongs to another meter/i.test(m)) throw new SendFailed("duplicate", m);
+    throw new SendFailed("refused", m);
+  }
+}

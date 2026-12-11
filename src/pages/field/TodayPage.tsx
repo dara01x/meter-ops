@@ -12,6 +12,7 @@ import { applyOutbox } from "@/lib/outboxView";
 import { InstallBar } from "./InstallBar";
 import { InstallForm } from "./InstallForm";
 import { OutboxSheet } from "./OutboxSheet";
+import { ReturnedBox } from "./ReturnedBox";
 import { useOutbox } from "./useOutbox";
 import { FIELD_ST, FieldTask, RunCard } from "./FieldTask";
 
@@ -119,6 +120,7 @@ export function TodayPage() {
           <span><b className="text-white">{t("fdOffline")}</b> {t("fdOfflineKeep")} {data && t("fdOfflineSub").replace("{time}", timeOf(data.at))}</span>
         </div>
       )}
+      <ReturnedBox userId={me.id} tick={ob.sentTick} items={ob.items} />
       <InstallBar />
       {(ob.items.length > 0 || allSent) && (
         <button onClick={() => setOutOpen(true)} className={`mb-3 flex w-full items-center gap-3 rounded-tile border bg-paper p-3 text-start shadow-card ${ob.bad ? "border-bad/40" : "border-[#ecd3a5]"}`}>

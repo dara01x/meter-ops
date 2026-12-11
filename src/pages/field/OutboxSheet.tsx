@@ -27,9 +27,11 @@ export function OutboxSheet({ userId, items, sending, onFix, onClose }: {
   const title = (i: OutItem) =>
     i.kind === "start" ? t("obStart").replace("{c}", i.taskCode)
     : i.kind === "stop" ? t(i.stop?.stopKind === "finish" ? "obFinish" : "obBreak").replace("{c}", i.taskCode)
+    : i.kind === "fix" ? t("obFixItem").replace("{c}", i.fixed?.code ?? "")
     : (i.meter?.customerLabel || i.meter?.account || "—");
   const sub = (i: OutItem) => {
     const time = new Date(i.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Baghdad" });
+    if (i.kind === "fix" && i.fixed) return `${i.fixed.label} · ${t("obPhotos").replace("{n}", String(Object.keys(i.fixed.photos).length)).replace("{mb}", (i.fixed.bytes / 1048576).toFixed(1))} · ${time}`;
     if (i.kind !== "meter" || !i.meter) return time;
     const n = Object.keys(i.meter.photos).length;
     return `${i.meter.newSerial} · ${t("obPhotos").replace("{n}", String(n)).replace("{mb}", (i.meter.bytes / 1048576).toFixed(1))} · ${time}`;
@@ -56,8 +58,8 @@ export function OutboxSheet({ userId, items, sending, onFix, onClose }: {
             return (
               <div key={i.id} className={`rounded-[16px] border bg-paper p-3 ${bad ? "border-bad/40" : "border-line"}`}>
                 <div className="flex items-center gap-2.5">
-                  <span className={`grid h-9 w-9 flex-none place-items-center rounded-[11px] ${bad ? "bg-bad/10 text-bad" : i.kind === "meter" ? "bg-[#fbf1de] text-[#8a5f13]" : "bg-[#e7f0fa] text-[#2563a8]"}`}>
-                    <Icon name={i.kind === "meter" ? "meters" : i.kind === "start" ? "play" : i.stop?.stopKind === "finish" ? "flag" : "pause"} className="h-[18px] w-[18px]" />
+                  <span className={`grid h-9 w-9 flex-none place-items-center rounded-[11px] ${bad ? "bg-bad/10 text-bad" : i.kind === "meter" || i.kind === "fix" ? "bg-[#fbf1de] text-[#8a5f13]" : "bg-[#e7f0fa] text-[#2563a8]"}`}>
+                    <Icon name={i.kind === "meter" ? "meters" : i.kind === "fix" ? "pencil" : i.kind === "start" ? "play" : i.stop?.stopKind === "finish" ? "flag" : "pause"} className="h-[18px] w-[18px]" />
                   </span>
                   <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px]"><bdi>{title(i)}</bdi></b><small className="block truncate text-[11.5px] text-muted"><bdi dir="ltr">{sub(i)}</bdi></small></span>
                   <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${bad ? "bg-bad/10 text-bad" : now ? "bg-[#e7f0fa] text-[#2563a8]" : "bg-gold-100 text-gold-700"}`}>{t(bad ? "obStBad" : now ? "obStSending" : "obStWait")}</span>

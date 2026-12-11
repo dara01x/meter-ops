@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import type { ReviewRow } from "@/data/review";
+import { afterAction, checkList, neighbour, shownRows, stateOf, tabCounts, type Filters } from "./reviewModel";
+
+const row = (o: Partial<ReviewRow>): ReviewRow => ({
+  id: "x", task_id: "INS-0001", team: "Team 01", technician: "Karrar", customer_name: "Zainab Abbas", customer_account: "330100000001", customer_id: null,
+  area: "A", feeder: "F", transformer: "T1", transformer_id: null, meter_type: "single_phase", old_serial: null, old_reading: null, new_serial: "14566876232", new_reading: 0,
+  latitude: 33.7, longitude: 44.6, gps_accuracy_m: 10, photo_old: null, photo_new: "n", photo_final: "f", photo_seal_top: "t", photo_seal_bottom: "b", photo_coupon: "c",
+  notes: null, status: "pending", review_note: null, reviewed_by: null, reviewed_at: null, submitted_by: "u", submitted_at: "2026-12-10T10:00:00Z", captured_at: null,
+  source: "mini", new_serial_scanned: false, checks: [], return_reasons: null, retake_photos: null, resent_at: null, work_task: null, ...o,
+});
+const F: Filters = { tab: "pending", team: "", type: "", range: "all", warnOnly: false, q: "" };
+const NOW = Date.parse("2026-12-11T12:00:00Z");
+
+describe("review list", () => {
+  const rows = [
+    row({ id: "a", submitted_at: "2026-12-10T10:00:00Z" }),
+    row({ id: "b", submitted_at: "2026-12-09T10:00:00Z", checks: [{ k: "far", m: 120 }] }),
+    row({ id: "c", status: "returned", team: "Team 02", submitted_at: "2026-12-10T11:00:00Z" }),
+    row({ id: "d", status: "approved", submitted_at: "2026-10-01T10:00:00Z" }),
+  ];
+  it("counts the tabs", () => {
+    expect(tabCounts(rows, F, NOW)).toEqual({ pending: 2, returned: 1, approved: 1, all: 4 });
+  });
+  it("waiting first by the oldest, others newest first", () => {
+    expect(shownRows(rows, F, NOW).map((r) => r.id)).toEqual(["b", "a"]);
+    expect(shownRows(rows, { ...F, tab: "all" }, NOW).map((r) => r.id)).toEqual(["c", "a", "b", "d"]);
+  });
+  it("filters by team, warnings, date and words (Arabic digits too)", () => {
+    expect(shownRows(rows, { ...F, tab: "all", team: "Team 02" }, NOW).map((r) => r.id)).toEqual(["c"]);
+    expect(shownRows(rows, { ...F, warnOnly: true }, NOW).map((r) => r.id)).toEqual(["b"]);
+    expect(shownRows(rows, { ...F, tab: "all", range: "30d" }, NOW).map((r) => r.id)).not.toContain("d");
+    expect(shownRows(rows, { ...F, tab: "all", q: "٣٣٠١٠٠٠٠٠٠٠١" }, NOW)).toHaveLength(4);
+    expect(shownRows(rows, { ...F, tab: "all", q: "zaynab" }, NOW)).toHaveLength(0);
+  });
+  it("a fixed record that waits again is marked", () => {
+    expect(stateOf(row({ resent_at: "2026-12-11T09:00:00Z" }))).toBe("again");
+    expect(stateOf(row({ status: "returned", resent_at: "2026-12-11T09:00:00Z" }))).toBe("returned");
+  });
+  it("finds the next record after one leaves", () => {
+    const l = [{ id: "1" }, { id: "2" }, { id: "3" }];
+    expect(afterAction(l, "2")).toBe("3");
+    expect(afterAction(l, "3")).toBe("2");
+    expect(afterAction([{ id: "1" }], "1")).toBeNull();
+    expect(neighbour(l, "1", -1)).toBeNull();
+  });
+  it("lists every check, with the warning where there is one", () => {
+    const c = checkList({ source: "app", checks: [{ k: "late", min: 120 }] });
+    expect(c).toHaveLength(9);
+    expect(c.find((x) => x.kind === "late")?.flag?.min).toBe(120);
+    expect(c.filter((x) => x.flag)).toHaveLength(1);
+    expect(checkList({ source: "mini", checks: [] })).toHaveLength(6);
+  });
+});
