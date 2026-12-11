@@ -76,7 +76,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
-- 2026-12-11: Encroachment payments approved; database pushed, mini form screens built and tested (not pushed yet).
+- 2026-12-11: Encroachment payments approved, built and pushed (database + mini form screens). Project moved to a new Claude account; `docs/HANDOFF.md` written.
 - 2026-12-09: Phase 8 map built (MapLibre, OpenFreeMap streets, Esri satellite, points kept on the device). The customer → transformer link is hidden until the engineer answers question 9 (Dara chose "honest map + ask").
 - 2026-12-09: Opus for design, database, real data and hard bugs; Sonnet for building from an approved artifact and routine work. Sessions open only meter-ops and smart-meter-ops.
 - 2026-12-09: CLAUDE.md shortened; details moved to `docs/` (save tokens).
