@@ -22,9 +22,9 @@ export const ROLES: Record<Role, RoleInfo> = {
     part: { ar: "تسجّل العدادات المقبولة في هيكسنغ عبر Excel، وتتابع الحالات الأربع لكل عداد.", en: "You register approved meters in HEXING by Excel and follow each meter's four statuses." } },
   engineer: { ar: "المهندس الفني", en: "Technical engineer", menu: ["home", "tickets", "meters", "map"], steps: [6],
     part: { ar: "تصلح العدادات التي فيها مشكلة عبر التذاكر، حتى تؤكد غرفة السيطرة.", en: "You fix meters with a problem through tickets, until the control room confirms." } },
-  manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "records", "stock", "map"], steps: [1, 2, 3, 4, 5, 6],
+  manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "meters", "records", "stock", "map"], steps: [1, 2, 3, 4, 5, 6],
     part: { ar: "تتابع العمل كله من لوحات المتابعة: التقدم والمشاكل والمخزن.", en: "You follow all the work through the dashboards: progress, problems and stock." } },
-  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "users", "lists", "network", "hexing", "map", "stock", "settings"], steps: [],
+  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "users", "lists", "network", "meters", "hexing", "map", "stock", "settings"], steps: [],
     part: { ar: "تدير الأشخاص: الحسابات والأدوار والفرق والقوائم.", en: "You manage the people: accounts, roles, teams and lists." } },
 };
 
