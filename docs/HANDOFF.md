@@ -90,7 +90,8 @@ to `main` is applied to the live database within a few minutes.** That is why mi
 | **26 Tickets: work, check, close, reopen** | done 2026-12-12 (see `docs/system/tickets.md`) |
 | **27 Meter stock** | done 2026-12-12 (see `docs/system/stock.md`; waiting for the company's starting list of meters) |
 | **28 Dashboards 1** | done 2026-12-12 (see `docs/system/dashboards.md`) |
-| 29-30 | planned (dashboards 2, final testing) |
+| **29 Dashboards 2** | done 2026-12-12 (see `docs/system/dashboards.md`) |
+| 30 | planned (final testing) |
 
 ### Mini form — client edits (all live; details `docs/system/mini-form.md`)
 Auto installation numbers `INS-0001…`, seal/coupon photos, view-only account (`viewer`), office edits details, new look,

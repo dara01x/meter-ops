@@ -25,5 +25,27 @@ Design copy: `docs/artifacts/phase-28-dashboards.html`. **Nothing is written**; 
 - **Export Excel**: 7 sheets (summary, daily, teams, technicians, feeders, returns, needs attention) in the screen's language.
 - `dashModel.ts` + tests: periods, buckets (daily up to 45 days, then weekly), percents, reason labels, workbook.
 
+# Dashboards 2 (phase 29, built 2026-12-12)
+
+Three more read-only tabs. Design copy: `docs/artifacts/phase-29-dashboards-2.html`. Nothing is written.
+
+## Database (migration `20261213020000_dashboards_2`, additive, read only)
+- `private.dash_guard_ops(from, to)`: admin, manager, planner and control room.
+- `dash_map(from, to, team)` (admin, manager, planner): `cards` (meters, no GPS, transformers used / all, customers, started
+  customers / meters, weak GPS > 50 m, outside > 1 km), `points` as arrays, coverage `cells` (~250 m squares: customers and
+  meters), `transformers` (customers near, meters). Each meter and customer is matched to the **nearest transformer by
+  position** (the file's link is wrong, question 9), through a grid equi-join (168 ms for all).
+- `dash_monitor(from, to, team)` (+ control room): cards, time per step (review, to file, to registration, to first
+  communication; average and slowest 10 %), what waits at each step by age, daily communication, feeders, refusal reasons.
+- `dash_tech(from, to, team)` (+ control room): ticket cards, daily, time per stage, engineers, reasons, open tickets.
+
+## Screens
+- Tabs **Map and distribution**, **Meter monitoring**, **Technical work**; only the open tab is loaded. The control room sees
+  only the last two (Dashboards added to its menu).
+- Map (MapLibre, loaded only on this tab): points by status or team, coverage squares, transformers; click a meter for its card
+  and "Open in Meters" (`/meters?open=<id>`). It fits to meters within 1 km of a transformer, so a wrong GPS does not zoom out.
+  Nearest-transformer table and position quality.
+- Excel export adds 6 sheets: transformers, positions, steps, waiting, communication, tickets (the control room gets only its own).
+
 ## Not yet
-- Phase 29: GIS and distribution, meter monitoring, technical operations. Targets once tasks are used.
+- Targets once tasks are used. Phase 30: final testing.
