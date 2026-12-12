@@ -12,7 +12,7 @@ type RoleInfo = {
 };
 
 export const ROLES: Record<Role, RoleInfo> = {
-  planner: { ar: "المخطط", en: "Planner", menu: ["home", "tasks", "stock", "teams", "network", "map"], steps: [1],
+  planner: { ar: "المخطط", en: "Planner", menu: ["home", "tasks", "dashboards", "stock", "teams", "network", "map"], steps: [1],
     part: { ar: "تخطّط العمل اليومي: أي فريق يركّب أين، على أي مغذٍّ ومحولة، وكم عداداً.", en: "You plan the daily work: which team installs where, on which feeder and transformer, and how many meters." } },
   supervisor: { ar: "المشرف الميداني", en: "Field supervisor", menu: ["today", "map", "mine", "profile"], steps: [2],
     part: { ar: "تنفّذ العمل في الميدان: تبدأ وتنهي كل بيت، تملأ الاستمارة، تمسح العداد، تلتقط الصور وترسل.", en: "You do the work in the field: start and stop each house, fill in the form, scan the meter, take the photos and send." } },
@@ -24,7 +24,7 @@ export const ROLES: Record<Role, RoleInfo> = {
     part: { ar: "تصلح العدادات التي فيها مشكلة عبر التذاكر، حتى تؤكد غرفة السيطرة.", en: "You fix meters with a problem through tickets, until the control room confirms." } },
   manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "meters", "records", "stock", "map"], steps: [1, 2, 3, 4, 5, 6],
     part: { ar: "تتابع العمل كله من لوحات المتابعة: التقدم والمشاكل والمخزن.", en: "You follow all the work through the dashboards: progress, problems and stock." } },
-  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "users", "lists", "network", "meters", "tickets", "hexing", "map", "stock", "settings"], steps: [],
+  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "dashboards", "users", "lists", "network", "meters", "tickets", "hexing", "map", "stock", "settings"], steps: [],
     part: { ar: "تدير الأشخاص: الحسابات والأدوار والفرق والقوائم.", en: "You manage the people: accounts, roles, teams and lists." } },
 };
 
