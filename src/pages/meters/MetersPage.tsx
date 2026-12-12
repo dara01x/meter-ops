@@ -1,17 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { usePerson } from "@/app/session";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { fmtDateTime } from "@/lib/dates";
 import { readSheet } from "@/lib/readSheet";
-import { lastReportColumns, listMeters, listReports, type CommReport, type ControlMeter, type HexingState } from "@/data/control";
+import { lastReportColumns, listMeters, listReports, outdatedLimit, type CommReport, type ControlMeter, type HexingState } from "@/data/control";
 import { Toast } from "@/pages/users/Toast";
-import { metersShown, meterCounts, NO_FILTERS, type MeterFilters } from "./metersModel";
+import { ago, daysKey, metersShown, meterCounts, NO_FILTERS, sortMeters, type MeterFilters, type MeterSort } from "./metersModel";
 import { MeterPanel } from "./MeterPanel";
 import { CommReportDialog } from "./CommReportDialog";
 import { ReportsDialog } from "./ReportsDialog";
 import { Chip, HX_CHIP } from "./meterBits";
+import { LimitDialog } from "./LimitDialog";
+import type { ColorBy } from "./MetersMap";
+
+// The map library loads only when the map view is opened.
+const MetersMap = lazy(() => import("./MetersMap"));
+const VIEW = "mo-mt-view";
 
 const PAGE = 200;
 
@@ -28,8 +34,9 @@ const useWide = () => {
 
 // The control room's Meters page (phase 23): every accepted meter with its four statuses (accepted, HEXING,
 // communicating, technical issue). Control room and admin update; office, engineers and managers only see.
+// Phase 24: last update, the "outdated" mark and its limit, and a Table / Map switch.
 export function MetersPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const me = usePerson();
   const canAct = me.role === "control" || me.role === "admin";
   const wide = useWide();
@@ -43,22 +50,30 @@ export function MetersPage() {
   const [reports, setReports] = useState<CommReport[] | null>(null);
   const [showReports, setShowReports] = useState(false);
   const pick = useRef<HTMLInputElement>(null);
+  const [view, setView] = useState<"table" | "map">(() => (localStorage.getItem(VIEW) === "map" ? "map" : "table"));
+  const [sort, setSort] = useState<MeterSort>("accepted");
+  const [colorBy, setColorBy] = useState<ColorBy>("comm");
+  const [days, setDays] = useState<number | null>(null);
+  const [showLimit, setShowLimit] = useState(false);
+  useEffect(() => { try { localStorage.setItem(VIEW, view); } catch { /* this visit only */ } }, [view]);
+  const dText = (n: number) => { const [k, v] = daysKey(n); return t(k).replace("{n}", v); };
 
   const load = useCallback(async () => {
     try {
-      const [m, r] = await Promise.all([listMeters(), canAct ? listReports() : Promise.resolve([])]);
+      const [m, r, l] = await Promise.all([listMeters(), canAct ? listReports() : Promise.resolve([]), outdatedLimit().catch(() => null)]);
       setRows(m); setReports(r); setFailed(false);
+      if (l) setDays(l.days);
     } catch { setFailed(true); }
   }, [canAct]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const id = setInterval(() => { if (document.visibilityState === "visible" && !upload && !showReports) void load(); }, 60_000);
+    const id = setInterval(() => { if (document.visibilityState === "visible" && !upload && !showReports && !showLimit) void load(); }, 60_000);
     return () => clearInterval(id);
-  }, [load, upload, showReports]);
+  }, [load, upload, showReports, showLimit]);
 
   const teams = useMemo(() => [...new Set((rows ?? []).map((r) => r.team))].sort(), [rows]);
   const feeders = useMemo(() => [...new Set((rows ?? []).map((r) => r.feeder ?? "").filter(Boolean))].sort(), [rows]);
-  const shown = useMemo(() => metersShown(rows ?? [], f), [rows, f]);
+  const shown = useMemo(() => sortMeters(metersShown(rows ?? [], f), sort), [rows, f, sort]);
   const counts = useMemo(() => meterCounts(rows ?? []), [rows]);
   const up = <K extends keyof MeterFilters>(k: K, v: MeterFilters[K]) => { setF((x) => ({ ...x, [k]: v })); setLimit(PAGE); };
   const card = (only: Partial<MeterFilters>) => { setF({ ...NO_FILTERS, q: f.q, ...only }); setLimit(PAGE); };
@@ -87,6 +102,13 @@ export function MetersPage() {
       {r.comm_at && <small className="mt-0.5 block text-[11px] text-muted">{t("mtCheckedOn").replace("{d}", fmtDateTime(r.comm_at).slice(0, 10))}</small>}
     </>
   );
+  const oldChip = <Chip cls="border border-dashed border-gold bg-[#fff1d6] text-warn" icon="clock" text={t("mtOld")} />;
+  const upd = (r: ControlMeter) => (
+    <span title={r.updated_at ? fmtDateTime(r.updated_at) : undefined}>
+      {r.outdated && oldChip}
+      <small className={`block text-[11.5px] ${r.outdated ? "mt-0.5 text-muted" : "text-ink"}`}>{ago(r.updated_at, lang)}</small>
+    </span>
+  );
   const issue = (r: ControlMeter) => !r.issue_id ? <span className="text-muted">—</span> : (
     <><Chip cls="bg-[#fbf1de] text-[#8a5f13]" icon="alert" text={t("mtIssueOpen")} />
       {r.issue_reason && <small className="mt-0.5 block text-[11px] text-muted">{t(`mtR_${r.issue_reason}` as StringKey)}</small>}</>
@@ -98,13 +120,14 @@ export function MetersPage() {
     [t("mtRegistered"), counts.registered, { hexing: "registered" }, "text-[#1d5a9c]"],
     [t("mtCommYes"), counts.yes, { comm: "yes" }, "text-ok"],
     [t("mtCommNo"), counts.no, { comm: "no" }, "text-bad"],
+    [t("mtOutdated"), counts.old, { old: "yes" }, "text-warn"],
     [t("mtIssuesOpen"), counts.issues, { issue: "open" }, "text-[#8a5f13]"],
   ];
 
   const openRow = rows?.find((r) => r.id === open) ?? null;
   const list = (
     <div className="min-w-0">
-      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+      <div className={`mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 ${openRow && wide ? "2xl:grid-cols-6" : "xl:grid-cols-6"}`}>
         {cards.map(([label, n, only, c]) => {
           const on = cardOn(only);
           return (
@@ -114,6 +137,30 @@ export function MetersPage() {
             </button>
           );
         })}
+      </div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span className="me-auto inline-flex gap-0.5 rounded-ctl bg-paper-3 p-[3px]" role="group" aria-label={`${t("mtViewTable")} / ${t("mtViewMap")}`}>
+          {(["table", "map"] as const).map((v) => (
+            <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+              className={`inline-flex items-center gap-1.5 rounded-[9px] px-3.5 py-1.5 text-[13px] font-semibold ${view === v ? "bg-paper text-navy shadow-soft" : "text-muted"}`}>
+              <Icon name={v === "map" ? "pin" : "records"} className="h-4 w-4" />{t(v === "map" ? "mtViewMap" : "mtViewTable")}
+            </button>
+          ))}
+        </span>
+        {view === "table" ? (
+          <select value={sort} onChange={(e) => setSort(e.target.value as MeterSort)} aria-label={t("mtSortAccepted")} className={select}>
+            <option value="accepted">{t("mtSortAccepted")}</option><option value="new">{t("mtSortNew")}</option><option value="old">{t("mtSortOld")}</option>
+          </select>
+        ) : (
+          <select value={colorBy} onChange={(e) => setColorBy(e.target.value as ColorBy)} aria-label={t("mtColorBy").replace("{c}", "")} className={select}>
+            {([["comm", "mtColComm"], ["hexing", "mtColHexing"], ["issue", "mtColIssue"]] as [ColorBy, StringKey][]).map(([v, k]) => <option key={v} value={v}>{t("mtColorBy").replace("{c}", t(k))}</option>)}
+          </select>
+        )}
+        {days !== null && (
+          <button type="button" onClick={() => setShowLimit(true)} className="inline-flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[12.5px] text-muted">
+            <Icon name="clock" className="h-4 w-4" />{t("mtLimitBtn").replace("{d}", dText(days))}
+          </button>
+        )}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <select value={f.team} onChange={(e) => up("team", e.target.value)} aria-label={t("allTeams")} className={select} dir="auto"><option value="">{t("allTeams")}</option>{teams.map((x) => <option key={x} value={x}>{x}</option>)}</select>
@@ -132,7 +179,11 @@ export function MetersPage() {
           <input value={f.q} onChange={(e) => up("q", e.target.value)} placeholder={t("rvSearch")} aria-label={t("rvSearch")} className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" />
         </div>
       </div>
-      {!shown.length ? (
+      {view === "map" ? (
+        <Suspense fallback={<div className="h-[calc(100vh-330px)] min-h-[420px] animate-pulse rounded-tile bg-paper-3" />}>
+          <MetersMap rows={shown} colorBy={colorBy} selected={open} fitKey={JSON.stringify(f)} onPick={setOpen} />
+        </Suspense>
+      ) : !shown.length ? (
         <p className="rounded-card border border-line bg-paper p-6 text-center text-sm text-muted">{rows?.length ? t("mtEmpty") : t("mtNone")}</p>
       ) : (
         <>
@@ -140,7 +191,7 @@ export function MetersPage() {
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr className="bg-paper-2 text-xs text-muted">
-                  {(["rvColNo", "rvColCustomer", ...(openRow && wide ? [] : ["hxColMeter", "colTeam"]), "mtColHexing", "mtColComm", "mtColIssue"] as StringKey[]).map((k) => <th key={k} className="px-3 py-2.5 text-start font-semibold">{t(k)}</th>)}
+                  {(["rvColNo", "rvColCustomer", ...(openRow && wide ? [] : ["hxColMeter", "colTeam"]), "mtColHexing", "mtColComm", "mtColIssue", "mtColUpd"] as StringKey[]).map((k) => <th key={k} className="px-3 py-2.5 text-start font-semibold">{t(k)}</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -154,6 +205,7 @@ export function MetersPage() {
                     <td className="px-3 py-2.5">{hx(r)}</td>
                     <td className="px-3 py-2.5">{comm(r)}</td>
                     <td className="px-3 py-2.5">{issue(r)}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5">{upd(r)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -168,11 +220,13 @@ export function MetersPage() {
                   <Chip cls={HX_CHIP[r.hexing][1]} icon={HX_CHIP[r.hexing][2]} text={`HEXING: ${t(HX_CHIP[r.hexing][0])}`} />
                   {r.comm === null ? <Chip cls="bg-paper-3 text-muted" text={t("mtCommNone")} /> : <Chip cls={r.comm ? "bg-[#e5f3ea] text-ok" : "bg-[#fbe9e3] text-bad"} icon={r.comm ? "check" : "x"} text={t(r.comm ? "mtComm1" : "mtComm0")} />}
                   {r.issue_id && <Chip cls="bg-[#fbf1de] text-[#8a5f13]" icon="alert" text={t(`mtR_${r.issue_reason}` as StringKey)} />}
+                  {r.outdated && oldChip}
                 </span>
+                <small className="mt-1 block text-[11.5px] text-muted">{t("mtColUpd")}: {ago(r.updated_at, lang)}</small>
               </button>
             ))}
           </div>
-          {shown.length > limit && (
+          {view === "table" && shown.length > limit && (
             <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="mt-3 w-full rounded-ctl border border-line bg-paper py-2.5 text-[13px] font-semibold text-navy">
               {t("mtMore").replace("{n}", String(shown.length - limit))}
             </button>
@@ -214,6 +268,8 @@ export function MetersPage() {
         onSaved={(r) => { setUpload(null); setToast(t("mtRepSavedToast").replace("{y}", String(r.communicating)).replace("{n}", String(r.not_communicating))); void load(); }} />}
       {showReports && reports && <ReportsDialog reports={reports} onClose={() => setShowReports(false)}
         onUndone={(r) => { setToast(t("mtRepUndoneToast").replace("{f}", r.file_name)); void load(); }} />}
+      {showLimit && days !== null && rows && <LimitDialog days={days} rows={rows} canAct={canAct} onClose={() => setShowLimit(false)}
+        onSaved={(d) => { setShowLimit(false); setDays(d); setToast(t("mtLimSaved").replace("{d}", dText(d))); void load(); }} />}
       <Toast text={toast} onDone={() => setToast(null)} />
     </div>
   );

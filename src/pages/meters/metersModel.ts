@@ -3,9 +3,9 @@ import { fold, latin } from "@/pages/review/reviewModel";
 import { meterNo, resultValues } from "@/pages/hexing/hexingModel";
 
 export type MeterFilters = {
-  team: string; feeder: string; hexing: "" | HexingState; comm: "" | "yes" | "no" | "none"; issue: "" | "open" | "none"; q: string;
+  team: string; feeder: string; hexing: "" | HexingState; comm: "" | "yes" | "no" | "none"; issue: "" | "open" | "none"; old: "" | "yes"; q: string;
 };
-export const NO_FILTERS: MeterFilters = { team: "", feeder: "", hexing: "", comm: "", issue: "", q: "" };
+export const NO_FILTERS: MeterFilters = { team: "", feeder: "", hexing: "", comm: "", issue: "", old: "", q: "" };
 
 /** The meters the filters let through (the database sorts them, newest accepted first). */
 export function metersShown(rows: ControlMeter[], f: MeterFilters): ControlMeter[] {
@@ -19,6 +19,7 @@ export function metersShown(rows: ControlMeter[], f: MeterFilters): ControlMeter
     if (f.comm === "none" && r.comm !== null) return false;
     if (f.issue === "open" && !r.issue_id) return false;
     if (f.issue === "none" && r.issue_id) return false;
+    if (f.old === "yes" && !r.outdated) return false;
     if (words.length) {
       const hay = fold(latin([r.customer_name, r.customer_account, r.new_serial, r.task_id].filter(Boolean).join(" ")));
       if (!words.every((w) => hay.includes(w))) return false;
@@ -27,16 +28,43 @@ export function metersShown(rows: ControlMeter[], f: MeterFilters): ControlMeter
   });
 }
 
-/** The five cards at the top. */
+/** The six cards at the top. */
 export function meterCounts(rows: ControlMeter[]) {
-  let registered = 0, yes = 0, no = 0, issues = 0;
+  let registered = 0, yes = 0, no = 0, issues = 0, old = 0;
   for (const r of rows) {
     if (r.hexing === "registered") registered++;
     if (r.comm === true) yes++;
     if (r.comm === false) no++;
     if (r.issue_id) issues++;
+    if (r.outdated) old++;
   }
-  return { all: rows.length, registered, yes, no, issues };
+  return { all: rows.length, registered, yes, no, issues, old };
+}
+
+/** "accepted": as the database sends them (newest accepted first). "new" / "old": by last update. */
+export type MeterSort = "accepted" | "new" | "old";
+export function sortMeters(rows: ControlMeter[], sort: MeterSort): ControlMeter[] {
+  if (sort === "accepted") return rows;
+  const at = (r: ControlMeter) => (r.updated_at ? Date.parse(r.updated_at) : 0);
+  return [...rows].sort((a, b) => (sort === "new" ? at(b) - at(a) : at(a) - at(b)) || a.task_id.localeCompare(b.task_id));
+}
+
+/** "3 days ago" / "قبل 3 أيام" (Western digits in both languages). */
+export function ago(iso: string | null, lang: "ar" | "en", now = Date.now()): string {
+  if (!iso) return "—";
+  const sec = Math.round((Date.parse(iso) - now) / 1000);
+  const abs = Math.abs(sec);
+  const [n, unit]: [number, Intl.RelativeTimeFormatUnit] = abs < 60 ? [sec, "second"] : abs < 3600 ? [Math.round(sec / 60), "minute"]
+    : abs < 86400 ? [Math.round(sec / 3600), "hour"] : [Math.round(sec / 86400), "day"];
+  try {
+    return new Intl.RelativeTimeFormat(lang === "ar" ? "ar-u-nu-latn" : "en", { numeric: "auto" }).format(n, unit);
+  } catch { return `${Math.abs(n)} ${unit}`; }
+}
+
+/** Whole days the communication information has been waiting: since the last check, or since registration if never checked. */
+export function staleDays(r: ControlMeter, now = Date.now()): number | null {
+  const from = r.comm_at ?? (r.hexing === "registered" ? r.hexing_at : null);
+  return from ? Math.floor((now - Date.parse(from)) / 86400000) : null;
 }
 
 // ── HEXING's communication report ────────────────────────────────────────────────────────────────
@@ -103,4 +131,20 @@ export function commRows(headers: string[], data: string[][], c: CommChoice): Co
     out.push({ m, ok: good, seen: ti >= 0 ? parseSeen(r[ti] ?? "") : null, raw });
   }
   return out;
+}
+
+/** "3 days" / "3 أيام": the key and number for the right Arabic form. */
+export function daysKey(n: number): ["mtDay1" | "mtDay2" | "mtDays3" | "mtDays11", string] {
+  return [n === 1 ? "mtDay1" : n === 2 ? "mtDay2" : n <= 10 ? "mtDays3" : "mtDays11", String(n)];
+}
+
+/** How many meters a limit of `days` would mark outdated (the database's own rule, for the setting's preview). */
+export function outdatedWith(rows: ControlMeter[], days: number, now = Date.now()): number {
+  let n = 0;
+  for (const r of rows) {
+    if (r.hexing !== "registered") continue;
+    const from = r.comm_at ?? r.hexing_at;
+    if (from && now - Date.parse(from) > days * 86400000) n++;
+  }
+  return n;
 }

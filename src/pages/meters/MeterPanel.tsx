@@ -6,6 +6,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { personNames } from "@/data/lists";
 import { closeIssue, markComm, meterHistory, type ControlMeter, type HistoryItem } from "@/data/control";
 import { Chip, HX_CHIP } from "./meterBits";
+import { ago, daysKey, staleDays } from "./metersModel";
 import { IssueDialog } from "./IssueDialog";
 
 type Props = { meter: ControlMeter; canAct: boolean; wide: boolean; onClose: () => void; onChanged: (toast: string) => void };
@@ -20,7 +21,7 @@ const REVIEW: Record<string, StringKey> = {
 const nameCache: Record<string, string> = {};
 
 export function MeterPanel({ meter: m, canAct, wide, onClose, onChanged }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [hist, setHist] = useState<HistoryItem[] | null>(null);
   const [names, setNames] = useState<Record<string, string>>(() => ({ ...nameCache }));
   const [failed, setFailed] = useState(false);
@@ -98,6 +99,14 @@ export function MeterPanel({ meter: m, canAct, wide, onClose, onChanged }: Props
         <button type="button" onClick={onClose} aria-label={t("ifClose")} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-paper-3"><Icon name="x" className="h-4 w-4" /></button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 [&>*]:shrink-0">
+        {m.updated_at && (
+          <p className="mb-2 mt-0 flex items-center gap-1.5 text-[12px] text-muted"><Icon name="clock" className="h-3.5 w-3.5" />
+            {t("mtUpdLine").replace("{a}", ago(m.updated_at, lang)).replace("{d}", fmtDateTime(m.updated_at))}</p>
+        )}
+        {m.outdated && (() => {
+          const [k, v] = daysKey(staleDays(m) ?? 0), d = t(k).replace("{n}", v);
+          return <div className="mb-2.5"><Chip cls="whitespace-normal border border-dashed border-gold bg-[#fff1d6] text-warn" icon="clock" text={t(m.comm_at ? "mtOldWhy" : "mtOldWhyReg").replace("{d}", d)} /></div>;
+        })()}
         <div className="grid grid-cols-2 gap-2">
           {box(t("mtStAccepted"), <Chip cls="bg-[#e5f3ea] text-ok" icon="check" text={t("mtHvAccepted")} />, m.reviewed_at ? `${by(m.reviewed_by)} · ${fmtDateTime(m.reviewed_at)}` : null)}
           {box("HEXING", <Chip cls={hxc[1]} icon={hxc[2]} text={t(hxc[0])} />,
