@@ -17,6 +17,7 @@ import { TodayPage } from "@/pages/field/TodayPage";
 import { NetworkPage } from "@/pages/network/NetworkPage";
 import { HexingPage } from "@/pages/hexing/HexingPage";
 import { MetersPage } from "@/pages/meters/MetersPage";
+import { TicketsPage } from "@/pages/tickets/TicketsPage";
 import { ReviewPage } from "@/pages/review/ReviewPage";
 
 // The map and its library load only when the map is opened (keeps the rest of the app light).
@@ -40,6 +41,7 @@ function PageRoute() {
   if (page === "review") return <ReviewPage />;
   if (page === "hexing") return <HexingPage />;
   if (page === "meters") return <MetersPage />;
+  if (page === "tickets") return <TicketsPage />;
   // The field supervisor's map comes with their tasks (phase 12); the network is not theirs to read yet.
   if (page === "map" && role !== "supervisor") return <Suspense fallback={<div className="h-full animate-pulse rounded-card bg-paper-3" />}><MapPage /></Suspense>;
   if (page === menu[0]) return <HomePage page={page} />;

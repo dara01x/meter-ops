@@ -8,8 +8,11 @@ import { closeIssue, markComm, meterHistory, type ControlMeter, type HistoryItem
 import { Chip, HX_CHIP } from "./meterBits";
 import { ago, daysKey, staleDays } from "./metersModel";
 import { IssueDialog } from "./IssueDialog";
+import { Link } from "react-router-dom";
+import type { Ticket } from "@/data/tickets";
+import { OpenTicketDialog } from "@/pages/tickets/OpenTicketDialog";
 
-type Props = { meter: ControlMeter; canAct: boolean; wide: boolean; onClose: () => void; onChanged: (toast: string) => void };
+type Props = { meter: ControlMeter; ticket: Ticket | null; canAct: boolean; wide: boolean; onClose: () => void; onChanged: (toast: string) => void };
 
 const REVIEW: Record<string, StringKey> = {
   sent: "mtHvSent", accepted: "mtHvAccepted", returned: "mtHvReturned", sent_again: "mtHvSentAgain", reopened: "mtHvReopened", edited: "mtHvEdited",
@@ -20,7 +23,7 @@ const REVIEW: Record<string, StringKey> = {
 /** Names stay between panel reloads, so they do not flash "—". */
 const nameCache: Record<string, string> = {};
 
-export function MeterPanel({ meter: m, canAct, wide, onClose, onChanged }: Props) {
+export function MeterPanel({ meter: m, ticket, canAct, wide, onClose, onChanged }: Props) {
   const { t, lang } = useLanguage();
   const [hist, setHist] = useState<HistoryItem[] | null>(null);
   const [names, setNames] = useState<Record<string, string>>(() => ({ ...nameCache }));
@@ -30,6 +33,7 @@ export function MeterPanel({ meter: m, canAct, wide, onClose, onChanged }: Props
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [issueOpen, setIssueOpen] = useState(false);
+  const [ticketOpen, setTicketOpen] = useState(false);
   const [client] = useState(() => crypto.randomUUID());
 
   useEffect(() => {
@@ -122,11 +126,17 @@ export function MeterPanel({ meter: m, canAct, wide, onClose, onChanged }: Props
             <div className="flex flex-wrap gap-1.5">
               <button type="button" onClick={() => setMode("yes")} className="inline-flex items-center gap-1.5 rounded-ctl border border-[#9fd0b1] bg-paper px-3 py-2 text-[12.5px] font-semibold text-ok"><Icon name="check" className="h-4 w-4" />{t("mtComm1")}</button>
               <button type="button" onClick={() => setMode("no")} className="inline-flex items-center gap-1.5 rounded-ctl border border-[#e9a39b] bg-paper px-3 py-2 text-[12.5px] font-semibold text-bad"><Icon name="x" className="h-4 w-4" />{t("mtComm0")}</button>
-              {m.issue_id
-                ? <button type="button" onClick={() => setMode("close")} className="inline-flex items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 py-2 text-[12.5px] font-semibold"><Icon name="check" className="h-4 w-4" />{t("mtCloseIssue")}</button>
-                : <button type="button" onClick={() => setIssueOpen(true)} className="inline-flex items-center gap-1.5 rounded-ctl border border-[#e6c78e] bg-paper px-3 py-2 text-[12.5px] font-semibold text-[#8a5f13]"><Icon name="alert" className="h-4 w-4" />{t("mtOpenIssue")}</button>}
+              {m.issue_id && !ticket && <button type="button" onClick={() => setMode("close")} className="inline-flex items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 py-2 text-[12.5px] font-semibold"><Icon name="check" className="h-4 w-4" />{t("mtCloseIssue")}</button>}
+              {!m.issue_id && <button type="button" onClick={() => setIssueOpen(true)} className="inline-flex items-center gap-1.5 rounded-ctl border border-[#e6c78e] bg-paper px-3 py-2 text-[12.5px] font-semibold text-[#8a5f13]"><Icon name="alert" className="h-4 w-4" />{t("mtOpenIssue")}</button>}
+              {!ticket && <button type="button" onClick={() => setTicketOpen(true)} className="inline-flex items-center gap-1.5 rounded-ctl bg-navy px-3 py-2 text-[12.5px] font-semibold text-white"><Icon name="tickets" className="h-4 w-4" />{t("tcDlgT")}</button>}
             </div>
           </>
+        )}
+        {ticket && (
+          <Link to={`/tickets?open=${ticket.id}`} className="mt-3 flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-[12.5px] hover:bg-paper-2">
+            <Icon name="tickets" className="h-4 w-4 text-navy" /><span className="flex-1">{t("tcIssueWithTicket").replace("{c}", ticket.code)}</span>
+            <b className="text-[12px] text-navy"><bdi>{ticket.code}</bdi></b>
+          </Link>
         )}
         <div className="mb-2 mt-4 text-[12px] font-semibold text-muted">{t("mtHistory")}</div>
         {failed ? <p className="text-sm text-bad">{t("hxLoadFailed")}</p> : !hist ? <p className="text-sm text-muted">{t("loading")}</p> : (
@@ -146,6 +156,7 @@ export function MeterPanel({ meter: m, canAct, wide, onClose, onChanged }: Props
           <button type="button" disabled={busy} onClick={stop} className="rounded-ctl border border-line px-4 py-2.5 text-sm">{t("cancel")}</button>
         </div>
       )}
+      {ticketOpen && <OpenTicketDialog meter={m} onClose={() => setTicketOpen(false)} onDone={(k) => { setTicketOpen(false); onChanged(t("tcOpenedToast").replace("{c}", k.code)); }} />}
       {issueOpen && <IssueDialog meter={m} onClose={() => setIssueOpen(false)} onDone={() => { setIssueOpen(false); onChanged(t("mtIssueToast")); }} />}
     </section>
   );

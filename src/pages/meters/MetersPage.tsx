@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { usePerson } from "@/app/session";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -6,6 +7,8 @@ import type { StringKey } from "@/i18n/strings";
 import { fmtDateTime } from "@/lib/dates";
 import { readSheet } from "@/lib/readSheet";
 import { lastReportColumns, listMeters, listReports, outdatedLimit, type CommReport, type ControlMeter, type HexingState } from "@/data/control";
+import { listTickets, type Ticket } from "@/data/tickets";
+import { openTicketByMeter } from "@/pages/tickets/ticketsModel";
 import { Toast } from "@/pages/users/Toast";
 import { ago, daysKey, metersShown, meterCounts, NO_FILTERS, sortMeters, type MeterFilters, type MeterSort } from "./metersModel";
 import { MeterPanel } from "./MeterPanel";
@@ -44,7 +47,9 @@ export function MetersPage() {
   const [failed, setFailed] = useState(false);
   const [f, setF] = useState<MeterFilters>(NO_FILTERS);
   const [limit, setLimit] = useState(PAGE);
-  const [open, setOpen] = useState<string | null>(null);
+  const [sp, setSp] = useSearchParams();
+  const [open, setOpen] = useState<string | null>(() => sp.get("open"));
+  const [tickets, setTickets] = useState<Map<string, Ticket>>(() => new Map());
   const [toast, setToast] = useState<string | null>(null);
   const [upload, setUpload] = useState<{ name: string; table: string[][]; remembered: unknown } | null>(null);
   const [reports, setReports] = useState<CommReport[] | null>(null);
@@ -60,12 +65,14 @@ export function MetersPage() {
 
   const load = useCallback(async () => {
     try {
-      const [m, r, l] = await Promise.all([listMeters(), canAct ? listReports() : Promise.resolve([]), outdatedLimit().catch(() => null)]);
+      const [m, r, l, k] = await Promise.all([listMeters(), canAct ? listReports() : Promise.resolve([]), outdatedLimit().catch(() => null), listTickets().catch(() => null)]);
       setRows(m); setReports(r); setFailed(false);
+      if (k) setTickets(openTicketByMeter(k));
       if (l) setDays(l.days);
     } catch { setFailed(true); }
   }, [canAct]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (sp.has("open")) setSp({}, { replace: true }); }, [sp, setSp]);
   useEffect(() => {
     const id = setInterval(() => { if (document.visibilityState === "visible" && !upload && !showReports && !showLimit) void load(); }, 60_000);
     return () => clearInterval(id);
@@ -111,7 +118,8 @@ export function MetersPage() {
   );
   const issue = (r: ControlMeter) => !r.issue_id ? <span className="text-muted">—</span> : (
     <><Chip cls="bg-[#fbf1de] text-[#8a5f13]" icon="alert" text={t("mtIssueOpen")} />
-      {r.issue_reason && <small className="mt-0.5 block text-[11px] text-muted">{t(`mtR_${r.issue_reason}` as StringKey)}</small>}</>
+      {r.issue_reason && <small className="mt-0.5 block text-[11px] text-muted">{t(`mtR_${r.issue_reason}` as StringKey)}</small>}
+      {tickets.get(r.id) && <small className="mt-0.5 block text-[11px] font-semibold text-navy"><bdi>{tickets.get(r.id)!.code}</bdi></small>}</>
   );
 
   const select = "h-10 rounded-ctl border border-line bg-paper px-3 text-[13.5px] outline-none";
@@ -258,7 +266,7 @@ export function MetersPage() {
           {list}
           {openRow && (
             <div className={wide ? "sticky top-0 h-[calc(100vh-150px)] min-h-[480px]" : ""}>
-              <MeterPanel key={`${openRow.id}-${openRow.comm}-${openRow.comm_at}-${openRow.issue_id}`} meter={openRow} canAct={canAct} wide={wide}
+              <MeterPanel key={`${openRow.id}-${openRow.comm}-${openRow.comm_at}-${openRow.issue_id}-${tickets.get(openRow.id)?.id}`} meter={openRow} ticket={tickets.get(openRow.id) ?? null} canAct={canAct} wide={wide}
                 onClose={() => setOpen(null)} onChanged={(msg) => { setToast(msg); void load(); }} />
             </div>
           )}
