@@ -32,7 +32,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 | Contract summary | `docs/contract.md` (first version due 1 Jan 2027) |
 | Brand | `docs/brand.md`, `public/brand/` |
 | Decisions (full log) | `docs/decisions.md` |
-| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form, review, hexing, control-room, tickets, stock) |
+| How each built part works | `docs/system/*.md` (app-shell, users-and-lists, tasks, field-app, network, map, mini-form, review, hexing, control-room, tickets, stock, dashboards) |
 | Plan, phase table, build log | `PLAN.md` |
 | Start here (new agent / new account) | `docs/HANDOFF.md` |
 | Design-page kit · test helpers | `docs/artifacts/kit/README.md` · `scripts/dev/README.md` |
@@ -55,7 +55,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-11, 13, 14, 16, 18-27 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
+- **Built and live:** phases 1-11, 13, 14, 16, 18-28 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
 - **Phase 16 (offline outbox):** database live (2026-12-11). Screens **built, tested live (test data deleted) and pushed 2026-12-11**: IndexedDB outbox, start/stop and meters offline, outbox sheet, "needs a fix". **Not done:** sending with the app closed (Background Sync, Android). See `docs/system/field-app.md`.
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
@@ -64,13 +64,13 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Phases 21-22 (HEXING):** database + screens built, tested live (test data deleted) and pushed 2026-12-11/12. Control room makes HX-0001… Excel files of accepted meters, then uploads HEXING's result (xlsx/csv, columns picked once); refused meters come back to Ready with the reason; undo with a reason. Waiting for HEXING's import template. See `docs/system/hexing.md`.
 - **Phase 17 skipped (2026-12-11):** nothing to move: both apps already use the same `installations` table.
 - **Phases 23-24 (control room, Meters page):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Four statuses per accepted meter; communication by hand or by report (undo with a reason); technical issues; last update, "outdated" mark (limit 3 days), Table / Map switch. See `docs/system/control-room.md`.
-- **Phases 25-26 (tickets):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Open a ticket from a meter, assign / move with a reason; engineer starts, writes the fix with 1-3 photos, sends for the check; control room closes or sends back; reopen with a reason. No real engineer account yet. See `docs/system/tickets.md`.
-- **Phase 27 (meter stock):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Stock page: receive, issue, return, damaged as movements SM-0001… with undo; installed read from installations; by team with "needs attention". See `docs/system/stock.md`.
-- **Next:** 28 (dashboards 1), then 29-30. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
+- **Phases 25-27 (tickets, stock):** built, tested live (test data deleted) and pushed 2026-12-12. Tickets: assign / move, engineer fix with photos, control room check, reopen. Stock: movements SM-0001… with undo. No real engineer account yet. See `docs/system/tickets.md`, `stock.md`.
+- **Phase 28 (dashboards 1):** built, tested live (test data deleted) and pushed 2026-12-12. Overview + Field work tabs, periods, team filter, Excel export (manager, planner, admin). See `docs/system/dashboards.md`.
+- **Next:** 29 (dashboards 2), then 30. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
-- 2026-12-12 · Phase 27: "Start" (design), "Phase 27 approved", "Start" (database), "Push to main", "Start" (screens), "Run cleanup again", "Push to main" → phase 27 built and pushed (stayed on Opus).
-- 2026-12-12 · Phases 25-26: each went "Start" (design) → approved → "Start" (database) → "Run test again" / "Yes" (cleanup) → "Push to main" → "Start" (screens) → "Push to main" (stayed on Opus).
+- 2026-12-12 · Phase 28: "Start" (design), "Phase 28 approved", "Push to main" (database), "Start" (screens), "Push to main" → phase 28 built and pushed (stayed on Opus).
+- 2026-12-12 · Phases 25-27: each went "Start" (design) → approved → "Start" (database) → "Push to main" → "Start" (screens) → cleanup ("Run cleanup again") → "Push to main" (stayed on Opus).
 - 2026-12-12 · "right now the encharmst forms are not being send to omeds account that is becasue i said dont send tohem to him but what i meant is that the thing should still goto omed, but the payment details would not appear to him, ask question before you do the change" → asked 3 questions (review like normal, hide payment parts only, include in HEXING: all "Recommended"), built, "Push to main".
 - 2026-12-11/12 · Phases 21-24: each went "Start" (design) → approved → "Start" (database) → "Push to main" → "Start" (screens) → "Push to main" (stayed on Opus). Phase 21 open points taken as suggested: encroachment meters left out (changed 2026-12-12), best-guess columns until HEXING's template arrives.
 - 2026-12-11 · "This is way too long. I told you to make it short and simple." · "This is a lot of long and confused text. Just tell me the main point" → answers in a few bullet lines only.
@@ -93,10 +93,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-12: Phase 28: read-only dashboards worked out on the server (`dash_overview`, `dash_field`) for admin, manager, planner; Excel export; targets once tasks exist.
 - 2026-12-12: Phase 27: each meter followed by its number; movements SM-0001… (receive, issue, return, damage) by admin and planner, undo with a reason; installed read from installations; manager, office, control read.
 - 2026-12-12: Phase 26: engineer starts, records the fix with 1-3 photos (private `ticket-photos`), sends for the check; control room closes (closes the meter's issue too) or sends back with a reason; reopen with a reason and an engineer.
 - 2026-12-12: Encroachment records go to Omed (payment parts hidden from him) and, once accepted, into HEXING files.
-- 2026-12-12: Phase 25 database: tickets from a meter's technical issue, one open per meter, assigned and reassigned (with a reason) by the control room.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
