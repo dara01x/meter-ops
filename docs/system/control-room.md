@@ -1,8 +1,8 @@
-# Control room: the Meters page (phase 23, built 2026-12-12)
+# Control room: the Meters page (phases 23 and 24, built 2026-12-12)
 
 One row per accepted meter with its four statuses: **accepted in review · HEXING · communication · technical issue**.
 The control room marks communication by hand or uploads the communication report, and opens / closes technical issues.
-Design copy: `docs/artifacts/phase-23-control-room.html`.
+Design copies: `docs/artifacts/phase-23-control-room.html`, `docs/artifacts/phase-24-control-room-map.html`.
 
 ## Database (migration `20261212120000_control_room`, additive; installations and the mini form untouched)
 - `meter_comm_reports` (each uploaded report: file name, who, when, row count, communicating / not / ignored, `columns` = the column choice, `client_id` unique, undo by/at/reason).
@@ -20,6 +20,13 @@ Design copy: `docs/artifacts/phase-23-control-room.html`.
 - `metersModel.ts`: filters, counts, column guessing, last-seen time parsing (Iraq time, day first, Excel day numbers) + tests.
 - Menu: control room, engineer (read only), admin, manager.
 
+## Phase 24: last update, outdated, map (migration `20261212150000_control_outdated`)
+- `control_settings` (one row: `outdated_days`, 3 to start, 1-60; changed_by/at) and `control_setting_changes` (old → new, who, when). Read: the same five roles. Changed only by `set_outdated_days(days)` (control, admin; the same number changes nothing).
+- `control_meters()` was dropped and made again with two more columns: `updated_at` = newest of accepted, HEXING file/result, communication check, issue opened/closed; `outdated` = registered in HEXING and the last communication check (or the registration if never checked) older than the limit. Worked out on every read, so it is never late.
+- Screens: sixth card "Outdated" (a filter), "Last update" column ("3 days ago", full time on hover) with the gold "Outdated" tag, sort by newest / oldest update, button "Outdated after N days" → `LimitDialog.tsx` (number, how many meters it would mark, change log; read only for other roles). Meter panel: last update line and why it is outdated.
+- Table / Map switch (kept per device). `MetersMap.tsx` loads with the map library only when opened; the same filters and cards apply; colour by communication, HEXING or technical issue; outdated = gold ring; streets or satellite (the Map page's base maps); meters with no usable GPS are counted in the legend; tapping a point opens the meter panel.
+
 ## Notes
 - The real communication report layout is unknown; columns are picked by the control room until a real file arrives.
 - Tested live 2026-12-12 with a temporary control account (hand marks, issue open/close, xlsx report with one unknown number, undo with reason, English, phone); test data deleted, counts checked.
+- Phase 24 tested live 2026-12-12 (back-dated test file and checks: 3 outdated, limit 7 → 2, back to 3; sort; map in both colours; English, phone); test data and the temporary account deleted, the limit back to 3 with no log.

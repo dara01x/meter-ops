@@ -65,9 +65,11 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Phase 22 (HEXING's result):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Control room uploads HEXING's result (xlsx/csv), picks the columns once, checks, saves; refused meters come back to Ready with the reason; undo with a reason. See `docs/system/hexing.md`.
 - **Phase 17 skipped (2026-12-11):** nothing to move: both apps already use the same `installations` table.
 - **Phase 23 (control room, Meters page):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Four statuses per accepted meter; communication by hand or by report (undo with a reason); technical issues open/close. See `docs/system/control-room.md`.
-- **Next:** 24-30. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report.
+- **Phase 24 (control room: last update, outdated, map):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Last-update column, "outdated" mark (limit 3 days, changed by control room/admin, logged), Table / Map switch on the Meters page. See `docs/system/control-room.md`.
+- **Next:** 25-30 (tickets first). 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-12 · Phase 24: "Start" (design), "Phase 24 approved", "Start" (database), "Push to main", "Start" (screens), "Run cleanup again", "Push to main" → phase 24 built and pushed (stayed on Opus).
 - 2026-12-12 · Phase 23: "Start" (design), "Phase 23 approved", "start" (database), "Push to main", "Start" (screens), "Push to main" → phase 23 built and pushed (stayed on Opus).
 - 2026-12-11/12 · Phase 22: "Start" (design), "Yes" (design approved), "Start" (database), "Yes" (run the test again), "Push to main", "Start" (screens, stayed on Opus), "Push to main" → phase 22 built and pushed.
 - 2026-12-11 · "Phase 21 approved", "Start", "start on Opus", "Push to main", "Push" → phase 21 built on Opus (Dara chose not to switch). Two open points taken as suggested: encroachment meters left out; best-guess columns until HEXING's template arrives.
@@ -91,9 +93,9 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-12: Phase 24 approved and built: "outdated" = registered in HEXING and the last communication check (or the registration) is older than the limit (3 days to start, 1-60, logged); last update = newest change in any status; map inside the Meters page.
 - 2026-12-12: Phase 23 (control room) approved and built: three new tables; communication = latest check not undone (by hand or report); one open issue per meter, closed with a note; report columns picked by the control room.
 - 2026-12-12: Phase 22 (HEXING's result) approved and built: two new tables; matched by meter number to the newest file; refused meters back to Ready; undo with a reason; columns picked by the control room until a real result file arrives.
-- 2026-12-11: Phase 21 (HEXING file) approved and built: new tables only; encroachment meters left out; columns are a best guess until HEXING's template arrives.
 - 2026-12-11: Phase 16 approved. Late times are worked out from the phone's delay (time of the action vs. the phone's clock at sending), so a wrong phone clock does not matter.
 
 ## Keep these notes alive

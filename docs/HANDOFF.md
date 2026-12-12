@@ -85,7 +85,8 @@ to `main` is applied to the live database within a few minutes.** That is why mi
 | **21 HEXING file** | done 2026-12-11 (see `docs/system/hexing.md`; waiting for HEXING's template) |
 | **22 HEXING result** | done 2026-12-12 (see `docs/system/hexing.md`) |
 | **23 Control room (Meters page)** | done 2026-12-12 (see `docs/system/control-room.md`) |
-| 24-30 | planned (tickets, stock, dashboards, final testing) |
+| **24 Control room: last update, outdated, map** | done 2026-12-12 (see `docs/system/control-room.md`) |
+| 25-30 | planned (tickets, stock, dashboards, final testing) |
 
 ### Mini form — client edits (all live; details `docs/system/mini-form.md`)
 Auto installation numbers `INS-0001…`, seal/coupon photos, view-only account (`viewer`), office edits details, new look,

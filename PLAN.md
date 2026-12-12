@@ -11,9 +11,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-11, 13, 14, 16 and 18-23 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 24-30 planned.
+- **Phase:** 1-11, 13, 14, 16 and 18-24 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 25-30 planned.
 - **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; a `temp payment manager` account with the `payments` role exists).
-- **Next:** phase 24 → 25-30 (12 on hold; 17 skipped).
+- **Next:** phase 25 → 26-30 (12 on hold; 17 skipped).
 - **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
 - **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.
 
@@ -149,7 +149,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 21 | HEXING export | Approved meters to Excel | **done 2026-12-11** | copy `docs/artifacts/phase-21-hexing-export.html`; how it works: `docs/system/hexing.md` |
 | 22 | HEXING import | Import the result file and update each meter's HEXING status | **done 2026-12-12** | copy `docs/artifacts/phase-22-hexing-import.html`; how it works: `docs/system/hexing.md` |
 | 23 | Control room: four statuses | Per-meter statuses (approved, registered, communicating, technical issue) with filters | done | 2026-12-12 |
-| 24 | Control room: outdated and map | Last-updated time, outdated marking, map of all meters | planned | |
+| 24 | Control room: outdated and map | Last-updated time, outdated marking, map of all meters | done | 2026-12-12 |
 
 ### Block D · Tickets, dashboards, stock (milestone 1 Jan)
 | # | Phase | What it delivers | Status | Artifact / approved |
@@ -187,6 +187,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-12 · **Phase 24 built and pushed** (Opus): migration `control_outdated` (`control_settings` + `control_setting_changes`, `set_outdated_days`, `control_meters` remade with `updated_at` and `outdated`; tested in a rolled-back transaction; pushed, applied, advisor clean), Meters page: Outdated card and filter, Last update column, sort by update, `LimitDialog.tsx`, `MetersMap.tsx` (lazy, MapLibre, colour by status, gold ring), outdated reason in the panel. Fixed while testing: map box collapsed (MapLibre's `position: relative`), a zoom expression inside `case`. Tested live with a temporary control account; test data deleted, counts checked.
 - 2026-12-12 · **Phase 23 built and pushed** (Opus): migration `control_room` (comm reports, comm checks, technical issues; tested in a rolled-back transaction; pushed, applied, advisor clean), `src/data/control.ts`, `src/pages/meters/` (Meters page, panel with history, issue dialog, communication report upload with column matching, reports with undo), `metersModel.ts` + tests, ~95 strings, menu for control / engineer / admin / manager. Tested live with a temporary control account; test data deleted, counts checked.
 - 2026-12-12 · **Phase 22 built and pushed** (Opus): migration `hexing_result` (tested in a rolled-back transaction, one fix: newest file by code when two share a time; pushed, applied, advisor clean), `src/lib/readSheet.ts` (xlsx/csv reader, no library) + tests, column matching in `hexingModel.ts` + tests, `UploadDialog.tsx`, results and undo in `FilePanel.tsx`, refused tag in Ready, 55 strings. Tested live with a temporary control account (xlsx and csv, partial then full, same file again = nothing new, undo with reason); test data deleted, counters reset.
 - 2026-12-11 · **Phase 21 built and pushed** (Opus): migration `hexing_export` (tested in a rolled-back transaction, then live), `src/lib/xlsx.ts` (+ tests), `src/data/hexing.ts`, `src/pages/hexing/*`, 51 strings, admin menu + HEXING. Tested live with a temporary control account; test file deleted, counters reset.
