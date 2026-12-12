@@ -7,7 +7,7 @@ import type { StringKey } from "@/i18n/strings";
 import { listTickets, TICKET_STATUSES, ticketEngineers, type Ticket, type TicketEngineer, type TicketStatus } from "@/data/tickets";
 import { Toast } from "@/pages/users/Toast";
 import { ago } from "@/pages/meters/metersModel";
-import { LIVE_STATUSES, myTickets, NO_TICKET_FILTERS, ticketCounts, ticketsShown, type TicketFilters } from "./ticketsModel";
+import { myTickets, NO_TICKET_FILTERS, ticketCounts, ticketsShown, type TicketFilters } from "./ticketsModel";
 import { PriorityChip, StatusChip } from "./ticketBits";
 import { TicketPanel } from "./TicketPanel";
 
@@ -21,7 +21,7 @@ const useWide = () => {
   return wide;
 };
 
-// The Tickets page (phase 25): every technical ticket with its status, priority and engineer. The control room and
+// The Tickets page (phases 25-26): every technical ticket with its status, priority and engineer. The control room and
 // the admin assign and move tickets; an engineer starts with their own tickets; office and managers only read.
 export function TicketsPage() {
   const { t, lang } = useLanguage();
@@ -65,10 +65,10 @@ export function TicketsPage() {
   const chips = (
     <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label={t("tcColStatus")}>
       {(["all", ...TICKET_STATUSES] as (TicketStatus | "all")[]).map((s) => {
-        const on = f.status === s, later = s !== "all" && !LIVE_STATUSES.includes(s);
+        const on = f.status === s;
         return (
-          <button key={s} type="button" onClick={() => up("status", s)} aria-pressed={on} title={later ? t("tcSoon") : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] ${on ? "bg-navy font-semibold text-white" : later ? "border border-dashed border-line-2 text-muted" : "border border-line bg-paper text-ink"}`}>
+          <button key={s} type="button" onClick={() => up("status", s)} aria-pressed={on}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] ${on ? "bg-navy font-semibold text-white" : "border border-line bg-paper text-ink"}`}>
             <b className="tabular-nums">{counts[s]}</b>{s === "all" ? t("tcAll") : t(`tcSt_${s}` as StringKey)}
           </button>
         );

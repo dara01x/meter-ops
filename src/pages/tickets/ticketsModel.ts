@@ -6,9 +6,6 @@ import { TICKET_STATUSES, type Priority, type Ticket, type TicketStatus } from "
 export type TicketFilters = { status: TicketStatus | "all"; engineer: string; priority: Priority | "all"; team: string; q: string };
 export const NO_TICKET_FILTERS: TicketFilters = { status: "all", engineer: "all", priority: "all", team: "all", q: "" };
 
-/** The statuses that phase 25 can reach; the others are shown dashed until phase 26. */
-export const LIVE_STATUSES: TicketStatus[] = ["open", "assigned"];
-
 /** Arabic and Kurdish digits to Latin, lower case, no extra spaces. */
 const fold = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
   .toLowerCase().replace(/\s+/g, " ").trim();
@@ -46,4 +43,23 @@ export function openTicketByMeter(rows: Ticket[]): Map<string, Ticket> {
   const m = new Map<string, Ticket>();
   for (const r of rows) if (r.status !== "closed") m.set(r.installation_id, r);
   return m;
+}
+
+/** A length of time in words, the two largest parts: "1 hour, 20 minutes" / "ساعة واحدة و20 دقيقة" (Western digits). */
+export function span(ms: number, lang: "ar" | "en"): string {
+  const min = Math.max(0, Math.round(ms / 60000));
+  const parts: [number, "day" | "hour" | "minute"][] = [[Math.floor(min / 1440), "day"], [Math.floor((min % 1440) / 60), "hour"], [min % 60, "minute"]];
+  const loc = lang === "ar" ? "ar-u-nu-latn" : "en";
+  const used = parts.filter(([n]) => n > 0).slice(0, 2);
+  if (!used.length) used.push([0, "minute"]);
+  const words = used.map(([n, u]) => {
+    try { return new Intl.NumberFormat(loc, { style: "unit", unit: u, unitDisplay: "long" }).format(n); } catch { return `${n} ${u}`; }
+  });
+  return words.join(lang === "ar" ? " و" : ", ");
+}
+
+/** The ticket's times: how long until work started, how long the repair took, and the whole time (so far, or until closed). */
+export function ticketTimes(k: Pick<Ticket, "assigned_at" | "started_at" | "repaired_at" | "opened_at" | "closed_at">, now = Date.now()) {
+  const d = (a: string | null, b: string | null) => (a && b ? Date.parse(b) - Date.parse(a) : null);
+  return { toStart: d(k.assigned_at, k.started_at), repair: d(k.started_at, k.repaired_at), whole: k.closed_at ? d(k.opened_at, k.closed_at)! : now - Date.parse(k.opened_at) };
 }

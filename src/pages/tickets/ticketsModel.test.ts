@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Ticket } from "@/data/tickets";
-import { myTickets, NO_TICKET_FILTERS, openTicketByMeter, ticketCounts, ticketsShown } from "./ticketsModel";
+import { myTickets, NO_TICKET_FILTERS, openTicketByMeter, span, ticketCounts, ticketsShown, ticketTimes } from "./ticketsModel";
 
 const tk = (o: Partial<Ticket>): Ticket => ({
   id: "t", code: "TK-0001", installation_id: "i1", task_id: "INS-0001", customer_name: "Zainab Ali", customer_account: "330100000001",
   new_serial: "14566800001", team: "Team 01", feeder: null, area: "Al-Katoon", latitude: null, longitude: null, issue_id: 1,
   issue_reason: "no_comm", issue_note: null, priority: "normal", need: null, status: "open", engineer_id: null, engineer_name: null,
-  assigned_at: null, opened_by: null, opened_at: "2026-12-12T08:00:00Z", closed_at: null, updated_at: null, ...o,
+  assigned_at: null, opened_by: null, opened_at: "2026-12-12T08:00:00Z", closed_at: null, updated_at: null,
+  started_at: null, repaired_at: null, repair_note: null, repair_photos: null, sent_check_at: null, closed_by: null, comm: null, comm_at: null, ...o,
 });
 
 const rows = [
@@ -42,5 +43,20 @@ describe("tickets list", () => {
   it("one ticket not closed per meter", () => {
     const m = openTicketByMeter(rows);
     expect(m.get("i1")?.id).toBe("a"); expect(m.size).toBe(3);
+  });
+});
+
+describe("ticket times", () => {
+  it("words the two largest parts", () => {
+    expect(span(80 * 60000, "en")).toBe("1 hour, 20 minutes");
+    expect(span((2 * 1440 + 4 * 60 + 9) * 60000, "en")).toBe("2 days, 4 hours");
+    expect(span(20000, "en")).toBe("0 minutes");
+    expect(span(45 * 60000, "ar")).toMatch(/45/);
+  });
+  it("measures start, repair and the whole time", () => {
+    const k = { opened_at: "2026-12-12T08:00:00Z", assigned_at: "2026-12-12T09:00:00Z", started_at: "2026-12-12T12:00:00Z", repaired_at: "2026-12-12T13:20:00Z", closed_at: null };
+    const x = ticketTimes(k, Date.parse("2026-12-13T08:00:00Z"));
+    expect([x.toStart, x.repair, x.whole]).toEqual([3 * 3600000, 80 * 60000, 24 * 3600000]);
+    expect(ticketTimes({ ...k, started_at: null, repaired_at: null, closed_at: "2026-12-12T10:00:00Z" })).toEqual({ toStart: null, repair: null, whole: 2 * 3600000 });
   });
 });
