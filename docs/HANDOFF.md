@@ -86,6 +86,7 @@ to `main` is applied to the live database within a few minutes.** That is why mi
 | **22 HEXING result** | done 2026-12-12 (see `docs/system/hexing.md`) |
 | **23 Control room (Meters page)** | done 2026-12-12 (see `docs/system/control-room.md`) |
 | **24 Control room: last update, outdated, map** | done 2026-12-12 (see `docs/system/control-room.md`) |
+| **25 Tickets: open and assign** | done 2026-12-12 (see `docs/system/tickets.md`; no real engineer account yet) |
 | 25-30 | planned (tickets, stock, dashboards, final testing) |
 
 ### Mini form — client edits (all live; details `docs/system/mini-form.md`)
