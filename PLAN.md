@@ -11,10 +11,10 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 
 ## 1. Current position
 *(Replace at the end of every step.)*
-- **Phase:** 1-11, 13, 14, 16 and 18-26 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 27-30 planned.
+- **Phase:** 1-11, 13, 14, 16 and 18-27 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 28-30 planned.
 - **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; a `temp payment manager` account with the `payments` role exists).
 - **2026-12-12:** encroachment records now go to Omed for review (no payment parts) and into HEXING files once accepted.
-- **Next:** phase 27 → 28-30 (12 on hold; 17 skipped).
+- **Next:** phase 28 → 29-30 (12 on hold; 17 skipped).
 - **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
 - **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.
 
@@ -157,7 +157,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 |---|---|---|---|---|
 | 25 | Tickets: create and assign | Open a ticket from a meter problem; assign an engineer | done | 2026-12-12 |
 | 26 | Tickets: workflow and history | Statuses to Closed, reopen, full history | done | 2026-12-12 |
-| 27 | Meter stock | Warehouse, installed, returned, damaged as movements | planned | |
+| 27 | Meter stock | Warehouse, installed, returned, damaged as movements | done | 2026-12-12 |
 | 28 | Dashboards 1 | Executive overview and field operations, Excel export | planned | |
 | 29 | Dashboards 2 | GIS and distribution, meter monitoring, technical operations | planned | |
 | 30 | Final testing and polish | Every item of the contract works, Arabic and English checked, phone checked | planned | |
@@ -189,6 +189,7 @@ in its artifact and in the build log, not here.*
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
 - 2026-12-12 · **Phase 25 built and pushed** (Opus): migration `tickets` (`tickets`, `ticket_events`, open / assign / list / history / engineers, `close_meter_issue` refuses an issue with an open ticket; tested in a rolled-back transaction; pushed, applied, advisor clean), `src/data/tickets.ts`, `src/pages/tickets/` (Tickets page, panel with assign / move and history, open-ticket window from the meter panel, engineer's "Mine"), `ticketsModel.ts` + tests, 70 strings (`tc…`; `tk…` is the Tasks page's), ticket number in the Meters issue column, Tickets in the control and admin menus. Tested live with a temporary control account and two temporary engineers; test data deleted, counter reset.
+- 2026-12-12 · **Phase 27 built and pushed** (Opus): design approved ("Phase 27 approved"); migration `meter_stock` (stock meters, movements SM-0001…, check / move / undo, installed read from installations; tested in a rolled-back transaction; pushed, applied, advisor clean); Stock page with cards, meters, by team with "needs attention", movements with undo, new movement dialog (typed, pasted, ranges, scan, Excel), Excel export, phone layout; `stockModel` + 10 tests; ~130 strings (`sk…`). Tested live with a temporary planner and office account; test data deleted, counter reset.
 - 2026-12-12 · **Phase 26 built and pushed** (Opus): migration `ticket_work` (work columns, `ticket-photos` bucket, start / repair / unrepair / send / check / reopen, move while in progress, list with communication now; tested in a rolled-back transaction; pushed, applied, advisor clean), TicketPanel engineer steps with photo upload, control room check, reopen, history photo counts, `span` / `ticketTimes` + tests, ~50 strings. Tested live with a temporary control account and two engineers; test data deleted, counter reset.
 - 2026-12-12 · **Encroachment records to the reviewer** (Opus): mini form and Review page show them (payment plan hidden from `office`), migration `encroachment_to_hexing` puts accepted ones in HEXING files. Tested live (view only); pushed.
 - 2026-12-12 · **Phase 24 built and pushed** (Opus): migration `control_outdated` (`control_settings` + `control_setting_changes`, `set_outdated_days`, `control_meters` remade with `updated_at` and `outdated`; tested in a rolled-back transaction; pushed, applied, advisor clean), Meters page: Outdated card and filter, Last update column, sort by update, `LimitDialog.tsx`, `MetersMap.tsx` (lazy, MapLibre, colour by status, gold ring), outdated reason in the panel. Fixed while testing: map box collapsed (MapLibre's `position: relative`), a zoom expression inside `case`. Tested live with a temporary control account; test data deleted, counts checked.
