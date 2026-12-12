@@ -1,4 +1,4 @@
-import type { DashAttention, DashAttentionKind, DashField, DashOverview } from "@/data/dash";
+import type { DashAttention, DashAttentionKind, DashField, DashMap, DashMonitor, DashOverview, DashPoint, DashTech } from "@/data/dash";
 import type { StringKey } from "@/i18n/strings";
 import type { Cell, Sheet } from "@/lib/xlsx";
 import { iraqDay } from "@/lib/dates";
@@ -110,4 +110,72 @@ export function workbook(t: T, o: DashOverview, f: DashField, filters: { period:
     { name: t("dbXlTechs"), rows: techs }, { name: t("dbXlFeeders"), rows: feeders }, { name: t("dbXlReturns"), rows: reasons },
     { name: t("dbAttT"), rows: att },
   ];
+}
+
+// ---- Phase 29: map, monitoring, technical work ----
+
+/** Hours → a short duration: minutes under an hour, hours under two days, then days (one decimal). */
+export function dur(t: T, h: number | null | undefined): string {
+  if (h == null) return "—";
+  const r1 = (x: number) => String(Math.round(x * 10) / 10);
+  if (h < 1) return t("dbDurMin").replace("{n}", String(Math.max(1, Math.round(h * 60))));
+  if (h < 48) return t("dbDurH").replace("{n}", r1(h));
+  return t("dbDurD").replace("{n}", r1(h / 24));
+}
+
+export type PointCat = "inst" | "acc" | "reg" | "comm" | "issue";
+export const POINT_CATS: PointCat[] = ["inst", "acc", "reg", "comm", "issue"];
+/** Where a meter is now, for its colour: an open issue first, then communicating, registered, accepted, installed. */
+export function pointCat(p: DashPoint): PointCat {
+  if (p[10]) return "issue";
+  if (p[9] === true) return "comm";
+  if (p[8] === "registered") return "reg";
+  if (p[7] === "approved") return "acc";
+  return "inst";
+}
+
+/** Coverage colour steps (share of customers with a meter in a square). */
+export const RAMP = ["#f7ecd6", "#efd3a0", "#e2b062", "#d49836", "#a8721f"];
+export const rampStep = (share: number) => (share <= 0 ? -1 : share < 0.1 ? 0 : share < 0.25 ? 1 : share < 0.5 ? 2 : share < 0.75 ? 3 : 4);
+
+/** Transformers that have meters, most meters first. */
+export const usedTransformers = (m: DashMap) => m.transformers.filter((x) => x[6] > 0);
+
+const hoursOf = (a: string | null | undefined, b: string | null | undefined) =>
+  a && b ? Math.round(((new Date(b).getTime() - new Date(a).getTime()) / 3_600_000) * 10) / 10 : null;
+const ageDays = (since: string | null, now: number) => (since ? Math.floor((now - new Date(since).getTime()) / 86_400_000) : null);
+const local = (ts: string | null | undefined) =>
+  ts ? new Date(ts).toLocaleString("en-GB", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }) : null;
+
+/** The sheets of phase 29, added to the workbook for the parts this person may read. */
+export function workbook2(t: T, d: { m?: DashMap; v?: DashMonitor; k?: DashTech }, now = Date.now()): Sheet[] {
+  const out: Sheet[] = [];
+  if (d.m) {
+    const m = d.m, tr = new Map(m.transformers.map((x) => [x[0], x]));
+    out.push({ name: t("dbXlTrs"), rows: [[t("dbMpTrName"), t("dbMpFeeder"), t("dbMpAround"), t("dbCInstalled"), t("dbMpShare"), t("dbXlLat"), t("dbXlLon")],
+      ...usedTransformers(m).map((x) => [x[1], x[2], x[5], x[6], x[5] ? pct(x[6], x[5]) : null, x[3], x[4]])] });
+    out.push({ name: t("dbXlPos"), rows: [[t("dbColTask"), t("dbColSerial"), t("dbTmTeam"), t("dbXlLat"), t("dbXlLon"), t("dbXlAcc"), t("dbMpTrName"), t("dbMpFeeder"), t("dbXlDist"), t("dbXlStatus")],
+      ...m.points.map((p) => { const x = p[11] != null ? tr.get(p[11]) : undefined;
+        return [p[1], p[2], p[3], p[4], p[5], p[6], x?.[1] ?? null, x?.[2] ?? null, p[12], t(`dbMpC_${pointCat(p)}`)]; })] });
+  }
+  if (d.v) {
+    const v = d.v;
+    out.push({ name: t("dbXlSteps"), rows: [[t("dbMoStep"), t("dbXlN"), t("dbXlAvgH"), t("dbXlP90H")],
+      ...v.steps.map((x) => [t(`dbMoSt_${x.step}`), x.n, x.avg_h, x.p90_h])] });
+    out.push({ name: t("dbXlWait"), rows: [[t("dbMoStep"), t("dbColTask"), t("dbColSerial"), t("dbTmTeam"), t("dbXlSince"), t("dbXlDays")],
+      ...v.waiting_list.map((x) => [t(`dbMoW_${x.step}`), x.task_id, x.new_serial, x.team, local(x.since), ageDays(x.since, now)])] });
+    out.push({ name: t("dbXlComm"), rows: [[t("dbDay"), t("dbCComm"), t("dbFNotComm")], ...v.comm_daily.map((x) => [x.day, x.comm, x.not_comm]),
+      [], [t("dbFdName"), t("dbMoReg"), t("dbMoNot"), t("dbMoOld")], ...v.feeders.map((x) => [x.feeder, x.registered, x.not_comm, x.outdated])] });
+  }
+  if (d.k) {
+    const k = d.k;
+    out.push({ name: t("dbXlTk"), rows: [[t("dbTkTicket"), t("dbColTask"), t("dbColSerial"), t("dbTmTeam"), t("dbTkEng"), t("dbXlStatus"), t("dbXlPriority"),
+      t("dbXlOpenAt"), t("dbXlStartAt"), t("dbXlSentAt"), t("dbXlCloseAt"), t("dbXlFixH")],
+      ...k.tickets.map((x) => [x.code, x.task_id, x.new_serial, x.team, x.engineer, t(`tcSt_${x.status}` as StringKey), t(`tcPr_${x.priority}` as StringKey),
+        local(x.opened_at), local(x.started_at), local(x.sent_at), local(x.closed_at), hoursOf(x.opened_at, x.closed_at)]),
+      [], [t("dbTkEng"), t("dbTkAssigned"), t("dbTkClosed"), t("dbTkOpen"), t("dbXlFixH"), t("dbTkBackCol")],
+      ...k.engineers.map((x) => [x.engineer, x.assigned, x.closed, x.open, x.fix_avg_h, x.sent_back]),
+      [], [t("dbTkIsT"), t("dbXlCount")], ...k.reasons.map((x) => [t(`mtR_${x.reason}` as StringKey), x.n])] });
+  }
+  return out;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { DashField, DashOverview } from "@/data/dash";
-import { attentionCounts, buckets, dayList, hhmm, pct, pct1, periodRange, reasonKey, sumBy, workbook } from "./dashModel";
+import type { DashField, DashMap, DashMonitor, DashOverview, DashPoint, DashTech } from "@/data/dash";
+import { attentionCounts, buckets, dayList, dur, hhmm, pct, pct1, periodRange, pointCat, rampStep, reasonKey, sumBy, workbook, workbook2 } from "./dashModel";
 
 describe("period", () => {
   const now = new Date("2026-12-12T22:30:00Z"); // already 13 Dec in Iraq
@@ -54,5 +54,49 @@ describe("workbook", () => {
     expect(w[1].rows[1]).toEqual(["2026-12-08", 2, 2, 2]);
     expect(w[2].rows[1]).toEqual(["Team 01", 3, 2, 1.5, 2, 0, 1, 1, "08:20", "10:00", 50, null]);
     expect(w[6].rows[1]).toEqual(["dbAtt_not_comm", "INS-0001", "14566880100", "Team 01"]);
+  });
+});
+
+
+describe("phase 29 helpers", () => {
+  const t = ((k: string) => ({ dbDurMin: "{n} min", dbDurH: "{n} h", dbDurD: "{n} days" } as Record<string, string>)[k] ?? k) as never;
+  it("formats durations", () => {
+    expect(dur(t, null)).toBe("—");
+    expect(dur(t, 0.25)).toBe("15 min");
+    expect(dur(t, 0.001)).toBe("1 min");
+    expect(dur(t, 7.04)).toBe("7 h");
+    expect(dur(t, 47.9)).toBe("47.9 h");
+    expect(dur(t, 72)).toBe("3 days");
+  });
+  it("colours a meter by where it is now", () => {
+    const p = (status: string, hexing: string | null, comm: boolean | null, issue: boolean): DashPoint =>
+      ["id", "INS-1", "1", "Team 01", 33.7, 44.6, 5, status, hexing, comm, issue, 1, 10];
+    expect(pointCat(p("pending", null, null, false))).toBe("inst");
+    expect(pointCat(p("returned", null, null, false))).toBe("inst");
+    expect(pointCat(p("approved", "not_sent", null, false))).toBe("acc");
+    expect(pointCat(p("approved", "registered", false, false))).toBe("reg");
+    expect(pointCat(p("approved", "registered", true, false))).toBe("comm");
+    expect(pointCat(p("approved", "registered", true, true))).toBe("issue");
+  });
+  it("steps the coverage colour", () => {
+    expect([0, 0.05, 0.1, 0.3, 0.6, 1].map(rampStep)).toEqual([-1, 0, 1, 2, 3, 4]);
+  });
+  it("adds only the sheets this person may read", () => {
+    const m: DashMap = { cell: { lat: 1, lon: 1 }, cards: { meters: 1, no_gps: 0, transformers_used: 1, transformers: 2, customers: 10, started_customers: 4, started_meters: 1, weak_gps: 0, outside: 0 },
+      points: [["id", "INS-1", "123", "Team 01", 33.7, 44.6, 8, "approved", "registered", true, false, 7, 42]], cells: [[1, 1, 4, 1]],
+      transformers: [[7, "T 01", "F 1", 33.7, 44.6, 4, 1], [8, "T 02", null, 33.8, 44.7, null, 0]] };
+    const v: DashMonitor = { from: "2026-12-01", to: "2026-12-02", cards: { accepted: 1, registered: 1, communicating: 1, not_communicating: 0, outdated: 0, outdated_days: 3, acc_to_reg_h: 2 },
+      steps: [{ step: "review", n: 1, avg_h: 1, p90_h: 1 }], waiting: [], waiting_list: [{ step: "review", task_id: "INS-2", new_serial: "9", team: "Team 01", since: "2026-12-01T00:00:00Z" }],
+      comm_daily: [{ day: "2026-12-01", comm: 1, not_comm: 0 }], feeders: [], refusals: [] };
+    const k: DashTech = { from: null, to: null, cards: { opened: 0, closed: 0, open_now: 0, urgent_now: 0, fix_avg_h: null, sent_back: 0, reopened: 0 },
+      daily: [], stages: [], engineers: [], reasons: [], open: [],
+      tickets: [{ code: "TK-1", task_id: "INS-1", new_serial: "123", team: "Team 01", engineer: "E", status: "closed", priority: "normal", opened_at: "2026-12-01T00:00:00Z", closed_at: "2026-12-01T06:30:00Z" }] };
+    const all = workbook2(t, { m, v, k }, Date.parse("2026-12-03T12:00:00Z"));
+    expect(all.map((s) => s.name)).toEqual(["dbXlTrs", "dbXlPos", "dbXlSteps", "dbXlWait", "dbXlComm", "dbXlTk"]);
+    expect(all[0].rows).toEqual([expect.any(Array), ["T 01", "F 1", 4, 1, "25%", 33.7, 44.6]]);
+    expect(all[1].rows[1]).toEqual(["INS-1", "123", "Team 01", 33.7, 44.6, 8, "T 01", "F 1", 42, "dbMpC_comm"]);
+    expect(all[3].rows[1][5]).toBe(2);
+    expect(all[5].rows[1][11]).toBe(6.5);
+    expect(workbook2(t, { v, k }).map((s) => s.name)).toEqual(["dbXlSteps", "dbXlWait", "dbXlComm", "dbXlTk"]);
   });
 });
