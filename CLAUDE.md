@@ -55,7 +55,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-11, 13, 14, 16, 18-22 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
+- **Built and live:** phases 1-11, 13, 14, 16, 18-26 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
 - **Phase 16 (offline outbox):** database live (2026-12-11). Screens **built, tested live (test data deleted) and pushed 2026-12-11**: IndexedDB outbox, start/stop and meters offline, outbox sheet, "needs a fix". **Not done:** sending with the app closed (Background Sync, Android). See `docs/system/field-app.md`.
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`).
@@ -67,15 +67,14 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Phase 23 (control room, Meters page):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Four statuses per accepted meter; communication by hand or by report (undo with a reason); technical issues open/close. See `docs/system/control-room.md`.
 - **Phase 24 (control room: last update, outdated, map):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Last-update column, "outdated" mark (limit 3 days, changed by control room/admin, logged), Table / Map switch on the Meters page. See `docs/system/control-room.md`.
 - **Phase 25 (tickets: open and assign):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Tickets page, open a ticket from a meter, assign / move with a reason, engineer's "Mine". No real engineer account yet. See `docs/system/tickets.md`.
-- **Next:** 26 (ticket work steps), then 27-30. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report.
+- **Phase 26 (tickets: work, check, close, reopen):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Engineer starts, writes the fix with 1-3 photos, sends for the check; control room closes or sends back; reopen with a reason. See `docs/system/tickets.md`.
+- **Next:** 27 (spare parts from stock), then 28-30. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-12 · Phase 26: "Start" (design), "Phase 26 approved", "Start" (database), "Run test again", "Push to main", "Start" (screens), "Push to main" → phase 26 built and pushed (stayed on Opus).
 - 2026-12-12 · "right now the encharmst forms are not being send to omeds account that is becasue i said dont send tohem to him but what i meant is that the thing should still goto omed, but the payment details would not appear to him, ask question before you do the change" → asked 3 questions (review like normal, hide payment parts only, include in HEXING: all "Recommended"), built, "Push to main".
 - 2026-12-12 · Phase 25: "Start" (design), "Start" (database), "Yes" (cleanup and push), "Start" (screens), "Push to main" → phase 25 built and pushed (stayed on Opus).
-- 2026-12-12 · Phase 24: "Start" (design), "Phase 24 approved", "Start" (database), "Push to main", "Start" (screens), "Run cleanup again", "Push to main" → phase 24 built and pushed (stayed on Opus).
-- 2026-12-12 · Phase 23: "Start" (design), "Phase 23 approved", "start" (database), "Push to main", "Start" (screens), "Push to main" → phase 23 built and pushed (stayed on Opus).
-- 2026-12-11/12 · Phase 22: "Start" (design), "Yes" (design approved), "Start" (database), "Yes" (run the test again), "Push to main", "Start" (screens, stayed on Opus), "Push to main" → phase 22 built and pushed.
-- 2026-12-11 · "Phase 21 approved", "Start", "start on Opus", "Push to main", "Push" → phase 21 built on Opus (Dara chose not to switch). Two open points taken as suggested: encroachment meters left out; best-guess columns until HEXING's template arrives.
+- 2026-12-11/12 · Phases 21-24: each went "Start" (design) → approved → "Start" (database) → "Push to main" → "Start" (screens) → "Push to main" (stayed on Opus). Phase 21 open points taken as suggested: encroachment meters left out (changed 2026-12-12), best-guess columns until HEXING's template arrives.
 - 2026-12-11 · "This is way too long. I told you to make it short and simple." · "This is a lot of long and confused text. Just tell me the main point" → answers in a few bullet lines only.
 - 2026-12-11 · Phase 17: "What do you recommend?" → checked read-only: nothing to move; skipped.
 - 2026-12-11 · "No, I don't want in any way anything that we do right now to affect the mini phone, because the entire company stuff is running on the mini app right now." → **Nothing we build may change how the mini form works.** Phase 17 is designed to leave it untouched: copy or read, never alter, never move its records, until Dara says the company can switch.
@@ -96,10 +95,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-12: Phase 26: engineer starts, records the fix with 1-3 photos (private `ticket-photos`), sends for the check; control room closes (closes the meter's issue too) or sends back with a reason; reopen with a reason and an engineer.
 - 2026-12-12: Encroachment records go to Omed (payment parts hidden from him) and, once accepted, into HEXING files.
 - 2026-12-12: Phase 25 database: tickets from a meter's technical issue, one open per meter, assigned and reassigned (with a reason) by the control room.
 - 2026-12-12: Phase 24 approved and built: "outdated" = registered in HEXING and the last communication check (or the registration) is older than the limit (3 days to start, 1-60, logged); last update = newest change in any status; map inside the Meters page.
-- 2026-12-12: Phase 23 (control room) approved and built: three new tables; communication = latest check not undone (by hand or report); one open issue per meter, closed with a note; report columns picked by the control room.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
