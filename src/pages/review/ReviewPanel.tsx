@@ -6,6 +6,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { metresBetween, type PhotoKey } from "@/data/install";
 import { installationHistory, photoUrls, recordPlace, reviewInstallation, REASONS, type Flag, type FlagKind, type HistoryItem, type Reason, type ReviewRow, type Where } from "@/data/review";
 import { checkList, photoPaths, stateOf } from "./reviewModel";
+import { EncPill } from "./ReviewBits";
 import { StatePill } from "./ReviewBits";
 
 const MiniMap = lazy(() => import("./MiniMap"));
@@ -150,7 +151,7 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, o
       {checks.map(({ kind, flag }) => (
         <div key={kind} className={`mb-1.5 flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] ${flag ? "bg-[#fffbf2]" : "bg-[#f6fbf8]"}`}>
           <span className={`grid h-[22px] w-[22px] flex-none place-items-center rounded-[7px] ${flag ? "bg-[#fbf1de] text-[#8a5f13]" : "bg-[#e5f3ea] text-[#1b7f4b]"}`}><Icon name={flag ? "alert" : "check"} className="h-3.5 w-3.5" /></span>
-          <b className="font-semibold">{flag ? flagText(t, flag) : t(PASS_KEY[kind])}</b>
+          <b className="font-semibold">{flag ? flagText(t, flag) : t(kind === "account" && row.is_encroachment && !row.customer_account ? "rvPAccountEnc" : PASS_KEY[kind])}</b>
         </div>
       ))}
     </>
@@ -211,7 +212,7 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, o
             <button onClick={onNext} disabled={!hasNext} aria-label={t("rvNext")} className="grid h-7 w-7 place-items-center rounded-[9px] border border-line disabled:opacity-35"><Icon name="arrow" className="h-3.5 w-3.5 rtl:-scale-x-100" /></button>
           </span>
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted"><bdi>{code}</bdi><span>·</span><bdi>{row.team}</bdi><span>·</span><bdi dir="ltr">{position}</bdi></div>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted"><bdi>{code}</bdi><span>·</span><bdi>{row.team}</bdi><span>·</span><bdi dir="ltr">{position}</bdi>{row.is_encroachment && <span className="ms-1"><EncPill /></span>}</div>
         {!returning && (
           <div className="mt-2.5 flex gap-0.5 rounded-[11px] bg-[#eef1f6] p-[3px]" role="tablist">
             {tabs.map(([k, l]) => (

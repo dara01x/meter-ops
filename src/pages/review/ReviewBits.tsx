@@ -10,6 +10,12 @@ const ST: Record<RowState, [StringKey, string]> = {
 };
 
 /** The state of a record in review: waiting, sent again, returned, accepted. */
+/** The mark of an encroachment customer's record (no account number; the payments are not shown here). */
+export function EncPill() {
+  const { t } = useLanguage();
+  return <span className="whitespace-nowrap rounded-full bg-[#fbf1de] px-2 py-0.5 text-[11.5px] font-semibold text-[#8a5f13]">{t("mtEncroach")}</span>;
+}
+
 export function StatePill({ state }: { state: RowState }) {
   const { t } = useLanguage();
   const [k, cls] = ST[state];

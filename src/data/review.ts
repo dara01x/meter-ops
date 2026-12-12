@@ -23,14 +23,14 @@ export type ReviewRow = {
   latitude: number; longitude: number; gps_accuracy_m: number | null;
   photo_old: string | null; photo_new: string; photo_final: string; photo_seal_top: string | null; photo_seal_bottom: string | null; photo_coupon: string | null;
   notes: string | null; status: InstallStatus; review_note: string | null; reviewed_by: string | null; reviewed_at: string | null;
-  submitted_by: string; submitted_at: string; captured_at: string | null; source: "mini" | "app"; new_serial_scanned: boolean;
+  submitted_by: string; submitted_at: string; captured_at: string | null; source: "mini" | "app"; new_serial_scanned: boolean; is_encroachment: boolean;
   checks: Flag[]; return_reasons: Reason[] | null; retake_photos: PhotoKey[] | null; resent_at: string | null; work_task: string | null;
 };
-const COLS = "id, task_id, team, technician, customer_name, customer_account, customer_id, area, feeder, transformer, transformer_id, meter_type, old_serial, old_reading, new_serial, new_reading, latitude, longitude, gps_accuracy_m, photo_old, photo_new, photo_final, photo_seal_top, photo_seal_bottom, photo_coupon, notes, status, review_note, reviewed_by, reviewed_at, submitted_by, submitted_at, captured_at, source, new_serial_scanned, checks, return_reasons, retake_photos, resent_at, work_task";
+const COLS = "id, task_id, team, technician, customer_name, customer_account, customer_id, area, feeder, transformer, transformer_id, meter_type, old_serial, old_reading, new_serial, new_reading, latitude, longitude, gps_accuracy_m, photo_old, photo_new, photo_final, photo_seal_top, photo_seal_bottom, photo_coupon, notes, status, review_note, reviewed_by, reviewed_at, submitted_by, submitted_at, captured_at, source, new_serial_scanned, is_encroachment, checks, return_reasons, retake_photos, resent_at, work_task";
 
-/** Every record for the review (the encroachment ones stay in the mini form), oldest first. */
+/** Every record for the review, encroachment ones too (their payment parts are not read here), oldest first. */
 export async function listReview(): Promise<ReviewRow[]> {
-  return readAll<ReviewRow>((a, b) => supabase.from("installations").select(COLS).eq("is_encroachment", false).order("submitted_at").order("id").range(a, b) as never);
+  return readAll<ReviewRow>((a, b) => supabase.from("installations").select(COLS).order("submitted_at").order("id").range(a, b) as never);
 }
 
 /** Accept (reasons empty) or return (reasons needed) one record. The database checks the role and the status. */
@@ -84,7 +84,7 @@ export async function recordPlace(r: Pick<ReviewRow, "customer_id" | "customer_a
 
 /** The records sent back to this supervisor (mini form records too), oldest first. */
 export async function listMyReturned(userId: string): Promise<ReviewRow[]> {
-  const { data, error } = await supabase.from("installations").select(COLS).eq("submitted_by", userId).eq("status", "returned").eq("is_encroachment", false).order("reviewed_at");
+  const { data, error } = await supabase.from("installations").select(COLS).eq("submitted_by", userId).eq("status", "returned").order("reviewed_at");
   if (error) throw error;
   return data as unknown as ReviewRow[];
 }

@@ -7,7 +7,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { listReview, type ReviewRow } from "@/data/review";
 import { Toast } from "@/pages/users/Toast";
 import { ReviewPanel, flagText } from "./ReviewPanel";
-import { StatePill } from "./ReviewBits";
+import { EncPill, StatePill } from "./ReviewBits";
 import { afterAction, neighbour, shownRows, stateOf, tabCounts, type Filters, type Range, type Tab } from "./reviewModel";
 
 const TABS: [Tab, StringKey][] = [["pending", "rvTabPending"], ["returned", "rvTabReturned"], ["approved", "rvTabApproved"], ["all", "rvTabAll"]];
@@ -108,7 +108,7 @@ export function ReviewPage() {
             <tr key={r.id} onClick={() => setSel(r.id)} aria-selected={r.id === openId}
               className={`cursor-pointer border-t border-line ${r.id === openId ? "bg-gold-50 shadow-[inset_3px_0_0_#d49836] rtl:shadow-[inset_-3px_0_0_#d49836]" : "hover:bg-paper-2"}`}>
               <td className="whitespace-nowrap px-3 py-2.5 font-semibold"><bdi>{r.task_id}</bdi></td>
-              <td className="max-w-[220px] px-3 py-2.5"><b className="block truncate font-semibold"><bdi>{r.customer_name || "—"}</bdi></b><small className="block text-[11.5px] text-muted"><bdi dir="ltr">{r.customer_account}</bdi></small></td>
+              <td className="max-w-[220px] px-3 py-2.5"><b className="block truncate font-semibold"><bdi>{r.customer_name || "—"}</bdi></b>{r.is_encroachment && !r.customer_account ? <span className="mt-0.5 block"><EncPill /></span> : <small className="block text-[11.5px] text-muted"><bdi dir="ltr">{r.customer_account}</bdi>{r.is_encroachment && <span className="ms-1.5"><EncPill /></span>}</small>}</td>
               <td className="whitespace-nowrap px-3 py-2.5"><bdi>{r.team}</bdi></td>
               <td className="whitespace-nowrap px-3 py-2.5">{t(TYPE_SHORT[r.meter_type])}</td>
               <td className="px-3 py-2.5">{warnBadge(r)}</td>
@@ -125,7 +125,7 @@ export function ReviewPage() {
         <button key={r.id} onClick={() => setSel(r.id)} className="rounded-tile border border-line bg-paper p-3 text-start shadow-card">
           <span className="flex items-center justify-between gap-2"><b className="truncate text-[15px]"><bdi>{r.customer_name || r.customer_account}</bdi></b><StatePill state={stateOf(r)} /></span>
           <span className="mt-0.5 block text-[12px] text-muted"><bdi>{r.task_id}</bdi> · <bdi>{r.team}</bdi> · <bdi>{fmtDateTime(r.submitted_at)}</bdi></span>
-          <span className="mt-2 flex flex-wrap items-center gap-1.5">{warnBadge(r)}</span>
+          <span className="mt-2 flex flex-wrap items-center gap-1.5">{r.is_encroachment && <EncPill />}{warnBadge(r)}</span>
         </button>
       ))}
     </div>

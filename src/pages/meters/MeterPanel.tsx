@@ -110,7 +110,7 @@ export function MeterPanel({ meter: m, canAct, wide, onClose, onChanged }: Props
         <div className="grid grid-cols-2 gap-2">
           {box(t("mtStAccepted"), <Chip cls="bg-[#e5f3ea] text-ok" icon="check" text={t("mtHvAccepted")} />, m.reviewed_at ? `${by(m.reviewed_by)} · ${fmtDateTime(m.reviewed_at)}` : null)}
           {box("HEXING", <Chip cls={hxc[1]} icon={hxc[2]} text={t(hxc[0])} />,
-            [m.hexing_file, m.hexing_at && fmtDateTime(m.hexing_at), m.hexing === "refused" ? m.hexing_msg : null].filter(Boolean).join(" · ") || (m.is_encroachment ? t("mtEncroach") : null), m.hexing === "refused")}
+            [m.hexing_file, m.hexing_at && fmtDateTime(m.hexing_at), m.hexing === "refused" ? m.hexing_msg : null].filter(Boolean).join(" · ") || null, m.hexing === "refused")}
           {box(t("mtStComm"), m.comm === null ? <Chip cls="bg-paper-3 text-muted" text={t("mtCommNone")} /> : <Chip cls={m.comm ? "bg-[#e5f3ea] text-ok" : "bg-[#fbe9e3] text-bad"} icon={m.comm ? "check" : "x"} text={t(m.comm ? "mtComm1" : "mtComm0")} />,
             m.comm_at ? [t("mtCheckedOn").replace("{d}", fmtDateTime(m.comm_at)), m.comm_hand ? t("mtByHand") : null, m.comm_seen_at ? t("mtSeenOn").replace("{d}", fmtDateTime(m.comm_seen_at)) : null].filter(Boolean).join(" · ") : null, m.comm === false)}
           {box(t("mtStIssue"), m.issue_id ? <Chip cls="bg-[#fbf1de] text-[#8a5f13]" icon="alert" text={t("mtIssueOpen")} /> : <Chip cls="bg-paper-3 text-muted" text={t("mtIssueNone")} />,

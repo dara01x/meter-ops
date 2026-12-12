@@ -7,7 +7,7 @@ const row = (o: Partial<ReviewRow>): ReviewRow => ({
   area: "A", feeder: "F", transformer: "T1", transformer_id: null, meter_type: "single_phase", old_serial: null, old_reading: null, new_serial: "14566876232", new_reading: 0,
   latitude: 33.7, longitude: 44.6, gps_accuracy_m: 10, photo_old: null, photo_new: "n", photo_final: "f", photo_seal_top: "t", photo_seal_bottom: "b", photo_coupon: "c",
   notes: null, status: "pending", review_note: null, reviewed_by: null, reviewed_at: null, submitted_by: "u", submitted_at: "2026-12-10T10:00:00Z", captured_at: null,
-  source: "mini", new_serial_scanned: false, checks: [], return_reasons: null, retake_photos: null, resent_at: null, work_task: null, ...o,
+  source: "mini", new_serial_scanned: false, is_encroachment: false, checks: [], return_reasons: null, retake_photos: null, resent_at: null, work_task: null, ...o,
 });
 const F: Filters = { tab: "pending", team: "", type: "", range: "all", warnOnly: false, q: "" };
 const NOW = Date.parse("2026-12-11T12:00:00Z");
