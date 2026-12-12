@@ -13,7 +13,9 @@ Everything below marked *planned* is a proposal until Dara agrees; when he does,
 *(Replace at the end of every step.)*
 - **Phase:** 1-11, 13, 14, 16 and 18-24 done (17 skipped) (15 folded into 14). 12 on hold (engineer's question 9). 25-30 planned.
 - **Side work done:** mini form client edits, last one **encroachment payments** (2026-12-11: database + screens live; a `temp payment manager` account with the `payments` role exists).
-- **Next:** phase 25 → 26-30 (12 on hold; 17 skipped).
+- **Phase 25:** database live 2026-12-12; screens next.
+- **2026-12-12:** encroachment records now go to Omed for review (no payment parts) and into HEXING files once accepted.
+- **Next:** phase 25 screens → 26-30 (12 on hold; 17 skipped).
 - **Waiting on others:** the engineer's 9 answers (question 9 decides phase 12 and how customers link to transformers).
 - **2026-12-11:** project moved to a new Claude account; start with `docs/HANDOFF.md`.
 
@@ -154,7 +156,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 ### Block D · Tickets, dashboards, stock (milestone 1 Jan)
 | # | Phase | What it delivers | Status | Artifact / approved |
 |---|---|---|---|---|
-| 25 | Tickets: create and assign | Open a ticket from a meter problem; assign an engineer | planned | |
+| 25 | Tickets: create and assign | Open a ticket from a meter problem; assign an engineer | database done | 2026-12-12 |
 | 26 | Tickets: workflow and history | Statuses to Closed, reopen, full history | planned | |
 | 27 | Meter stock | Warehouse, installed, returned, damaged as movements | planned | |
 | 28 | Dashboards 1 | Executive overview and field operations, Excel export | planned | |

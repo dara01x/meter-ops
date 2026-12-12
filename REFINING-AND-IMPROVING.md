@@ -180,3 +180,9 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 - **What Dara said:** "I want the style of question to be multiple choice… list four choices with the other choice and what you recommend."
 - **Rule for next time:** when a decision is needed, ask it as 4 numbered options plus my recommendation (marked), and let Dara answer with the numbers. If Dara declines the question tool and just talks, treat his message as the answer; do not ask again.
 - **How to check:** are there 4 numbered options and one marked recommendation?
+
+### 2026-12-12 · "Don't send them to him" meant "hide the payments"
+- **What I did:** read "encroachment records skip Omed's review" literally and left them out of his lists completely (and out of HEXING files).
+- **What Dara said:** "what I meant is that the thing should still go to Omed, but the payment details would not appear to him, ask question before you do the change so i make sure you understood".
+- **Rule for next time:** when a client asks to keep something from a person, ask whether they mean the whole record or only part of it before building.
+- **How to check:** did I confirm what exactly is hidden, from whom, and what still flows on?

@@ -7,9 +7,9 @@ be sent again. Design copies: `docs/artifacts/phase-21-hexing-export.html`, `doc
 ## Database (migration `20261211230000_hexing_export`, additive; installations and the mini form untouched)
 - `hexing_files` (code HX-0001 from `private.hexing_file_seq`, made_by, made_at, meter_count, status waiting / cancelled / done, cancel by/at/reason, `client_id` unique) and `hexing_file_meters` (file, installation, `row` jsonb = the Excel row as sent). Read: control, admin, office, engineer, manager. No direct writes; nothing deleted.
 - `private.hexing_row(i)` builds the row (stable keys: meter_no, meter_type, account_no, customer_name, area, feeder, transformer, latitude, longitude, install_date (Iraq day), installation_no, old_meter_no, old_reading, new_reading). `hexing_same(sent, now)` compares only the keys that were sent.
-- **Ready** (`hexing_ready()`, control/admin): status approved, not encroachment, and not in a file still in force, or changed since the last one (`changed_from` = that file's code).
+- **Ready** (`hexing_ready()`, control/admin): status approved (encroachment meters too, since 2026-12-12), and not in a file still in force, or changed since the last one (`changed_from` = that file's code).
 - `make_hexing_file(ids, client)`: control/admin; checks again (still ready, meter number present, none repeated), one file at a time (advisory lock); same client id → same file. `cancel_hexing_file(id, reason)`: reason required, only while waiting; meters go back to Ready. `hexing_files_list()` (with `changed` count) and `hexing_file(id)` (meters with state same / changed / not_accepted).
-- Encroachment meters are left out (no account number) until the company says how HEXING registers them.
+- Encroachment meters are included since 2026-12-12 (Dara); until then they were left out. Some have no account number.
 
 ## Database, phase 22 (migration `20261212090000_hexing_result`, additive)
 - `hexing_imports` (file name, who, when, row count, registered / refused / same / ignored, `columns` = the column choice, `client_id` unique, undo by/at/reason) and `hexing_results` (import, file, installation, registered / refused, HEXING's message, `raw` row). Read: control, admin, office, engineer, manager. No direct writes; nothing deleted.
