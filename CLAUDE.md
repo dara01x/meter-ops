@@ -59,10 +59,11 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`). **2026-12-13:** seal numbers (typed, required) + Omed's seals sheet (.xlsx); 542 old seal numbers read from photos, marked for Omed to check. Omed can turn older records into تجاوز (plan, first due date, first payment); they then show in Payments (Omed converted 8 the same day). The form keeps typed values across tabs and refreshes. تجاوز phone optional, added later by Omed or the payments officer.
 - **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way. **2026-12-12:** encroachment records now go to Omed for review (payment parts hidden from him) and, once accepted, into HEXING files.
-- **Phase 30 (final testing):** run 2026-12-13, test data deleted. All 10 contract items work; report + Arabic client checklist: https://claude.ai/artifact/LxM58XyBVcAm2LTn7hEX1D (copy `docs/artifacts/phase-30-report/`). Fixed: meters map zoom ignores far GPS points. **Waiting for Dara:** dashboard "% of target" fix written and tested (migration `20261213100000_dash_target_on_tasks`, not pushed), 4 "coming soon" menu pages (build or hide), remove old default rights for signed-out visitors (database), mini-form data clean-up (feeder spellings, bad GPS).
-- **Next:** Dara's 4 decisions above. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
+- **Phase 30 (final testing):** run 2026-12-13, test data deleted. All 10 contract items work; report + Arabic client checklist: https://claude.ai/artifact/LxM58XyBVcAm2LTn7hEX1D (copy `docs/artifacts/phase-30-report/`). Fixed: meters map zoom ignores far GPS points. Dashboard "% of target" fixed and live (migration `20261213100000_dash_target_on_tasks`). Unused table rights (TRUNCATE, REFERENCES, TRIGGER, MAINTAIN) removed from signed-out and signed-in users: migration `20261213120000_revoke_unused_table_rights` tested, **not pushed**. **Waiting for Dara:** 4 "coming soon" menu pages (build or hide), mini-form data clean-up (feeder spellings, bad GPS).
+- **Next:** Dara's 2 decisions above. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-13 · "Push to main" (target migration) → live. "Remove permissions" → migration written and tested.
 - 2026-12-13 · "what is this fix and why do we need it" → explained; "fix" → dashboard target migration written and tested.
 - 2026-12-13 · Phase 30: "Start" (test run).
 - 2026-12-13 · Phase 30: "Start phase 30" (design) → "Approved with checklist".
@@ -94,10 +95,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-13: Unused table rights (TRUNCATE etc.) removed from signed-out and signed-in users; dashboard % of target counts only meters on tasks.
 - 2026-12-13: Phase 30 run: 10/10 items work; 1 bug and 3 choices wait for Dara; meters map zoom fixed.
 - 2026-12-13: تجاوز phone optional; Omed or the payments officer adds it later (checked, kept in history).
 - 2026-12-13: Omed turns older records into encroachment records (plan, first due date he chooses, first payment if taken); they show in Payments.
-- 2026-12-13: Mini form seal numbers: typed and required, office corrects, seals sheet .xlsx; old ones read from photos and marked.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
