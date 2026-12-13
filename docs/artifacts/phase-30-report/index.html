@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 30 · Final test results</title>
+<meta name="claude:search" content="Results of the final end-to-end test of a smart meter operations system: pass or fail for each of the 10 contract items with screenshots, checks across all screens, four decisions for the owner, and an Arabic checklist the client can tick.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#051e39;--gold:#d49836;--bg:light-dark(#ffffff,#051e39);--band:light-dark(#f3f5f8,#0b2a4d);--ink:light-dark(#0d1b2a,#eef2f7);--mute:light-dark(#55657a,#a9b8cb);--line:light-dark(#dfe5ec,#1d3d63);--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#a3620a,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff;padding:36px 0 30px}
+header small{color:var(--gold);font-weight:600}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:6px 0 12px;font-weight:700}
+header p{max-width:760px;color:#d7e0ea;margin:0}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--band)}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:760px}
+:root[data-theme=dark] .it .n{background:var(--gold);color:var(--navy)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--band);color:var(--mute);margin:2px 4px 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.ck{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
+.ck b{display:block;margin-bottom:4px}.ck p{margin:0;font-size:15px;color:var(--mute)}
+.open{display:grid;gap:8px}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.op .who{font-size:12px;font-weight:600;color:var(--warn);white-space:nowrap}
+.q{background:var(--navy);color:#fff;padding:40px 0}
+.q h2{color:#fff}.q p{color:#d7e0ea;max-width:760px}
+.q .ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.q .c{padding:16px;border-radius:16px;border:1px solid #1d3d63;background:#0b2a4d}
+.q .c b{color:var(--gold)}.q .c p{margin:4px 0 0;font-size:15px}
+footer{padding:20px 0;font-size:13px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.sum div{background:#0b2a4d;border:1px solid #1d3d63;border-radius:14px;padding:14px}
+.sum b{display:block;font-size:30px;color:var(--gold);line-height:1.1}.sum span{font-size:13px;color:#c9d6e4}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.it .n{width:40px;height:40px;border-radius:12px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700}
+.hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.it p{margin:6px 0;font-size:15px}.it .nt{color:var(--warn);font-size:14px}
+.it img{display:block;max-width:100%;max-height:300px;margin-top:8px;border-radius:10px;border:1px solid var(--line)}
+.pl{font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.pl.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.pl.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-inline-end:8px}
+.q .rec{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:var(--navy);background:var(--gold);padding:2px 10px;border-radius:99px}
+.ar{font-family:"Noto Kufi Arabic",Tahoma,sans-serif;direction:rtl;text-align:right}
+.ar .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.ar-it{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);break-inside:avoid}
+.ar-it h3{margin:0 0 8px;font-size:18px;display:flex;gap:10px;align-items:center}
+.ar-it h3 span{width:32px;height:32px;border-radius:10px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:15px}
+.ar-it ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.ar-it input{width:18px;height:18px;accent-color:var(--gold);vertical-align:-3px;margin-inline-end:6px}
+.ar-note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.pr{margin:0 0 18px;font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 16px;background:var(--navy);color:#fff;cursor:pointer}
+@media print{header,.q,section:not(.ar),footer,.pr{display:none}.ar{padding:0;background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<small>Meter Ops · phase 30 of 30 · test results</small>
+<h1>All 10 contract items work end to end on the live app</h1>
+<p>One test meter went through the whole chain with a temporary account for each of the 7 roles, on a phone and a computer, in Arabic and English. One bug found, four things need your decision, and all test data is deleted.</p>
+<div class="sum"><div><b>10 / 10</b><span>contract items work</span></div><div><b>1</b><span>bug (dashboard target %)</span></div><div><b>4</b><span>decisions for you</span></div><div><b>0</b><span>test records left</span></div></div>
+</div></header>
+<section><div class="w">
+<h2>The 10 contract items</h2>
+<p class="lead">Numbered as in Article 2 of the contract. Each was run on screen and checked in the database.</p>
+<div class="items"><article class="it"><div class="n">1</div><div><div class="hd"><b>Planning and task assignment</b><span class="pl ok">Pass</span></div><p>Planner made T-0001 (feeder, transformer, target 2, priority), moved it from tomorrow to today, assigned it to a supervisor on the board.</p><p class="nt">The substation field shows “—” until the engineer&#x27;s network answers arrive.</p><img src="img/1-plan.jpg" alt="Planning and task assignment screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">2</div><div><div class="hd"><b>Field app on the phone</b><span class="pl ok">Pass</span></div><p>Start work with GPS; meter 1 sent online, meter 2 saved with no internet and sent by itself when it returned. 2 records, 12 photos, no doubles; the offline one kept its real capture time.</p><p class="nt">Barcode camera was tested in phase 14, not re-run here.</p><img src="img/2-offline.jpg" alt="Field app on the phone screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">3</div><div><div class="hd"><b>Office review with checks</b><span class="pl ok">Pass</span></div><p>Reviewer saw all 6 photos and the map, returned one meter (reason + retake photo), the supervisor fixed it on the phone, the reviewer accepted both. History shows every step.</p><img src="img/3-review.jpg" alt="Office review with checks screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">4</div><div><div class="hd"><b>HEXING by Excel</b><span class="pl ok">Pass</span></div><p>File HX-0001 made with the 2 meters (14 columns, correct values). A made-up result file: 1 registered, 1 refused; the refused meter came back to Ready with HEXING&#x27;s reason. Undo with a reason, then upload again.</p><p class="nt">Columns are still a best guess until HEXING&#x27;s template arrives.</p><img src="img/4-hexing.jpg" alt="HEXING by Excel screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">5</div><div><div class="hd"><b>Control room, four statuses</b><span class="pl ok">Pass</span></div><p>Accepted, HEXING, communication and technical issue shown separately; communication saved by hand; an issue logged and closed; last update and the map work.</p><p class="nt">Fixed: the map zoomed out too far because 3 real records have GPS far outside the network; it now zooms to the group and leaves such points out of the zoom only.</p><img src="img/5-meters.jpg" alt="Control room, four statuses screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">6</div><div><div class="hd"><b>Technical tickets</b><span class="pl ok">Pass</span></div><p>Ticket TK-0001 opened from the meter, the engineer started, repaired with 2 photos and sent for check on a phone; control room saw the photos, closed it, then reopened it.</p><p class="nt">No real engineer account yet.</p><img src="img/6-ticket.jpg" alt="Technical tickets screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">7</div><div><div class="hd"><b>Accounts and roles</b><span class="pl ok">Pass · note</span></div><p>Each of the 7 roles sees only its menu; every other page shows “not for your role”. In the database a supervisor could not approve, see other people, or give their own account the admin role; engineer, office and planner refusals all held.</p><p class="nt">4 menu items are still “coming soon” pages (see decisions).</p></div></article>
+<article class="it"><div class="n">8</div><div><div class="hd"><b>Dashboards with Excel</b><span class="pl warn">Works · 1 bug</span></div><p>All 5 tabs load; numbers match the tables (283 installed, 281 accepted, 2 returned, Team 01 98 / 96); the Excel opens with 13 sheets.</p><p class="nt">Bug: “% of target” showed 14150% (see decisions).</p><img src="img/8-dash.jpg" alt="Dashboards with Excel screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">9</div><div><div class="hd"><b>Meter stock</b><span class="pl ok">Pass</span></div><p>Receive 12, hand 6 to Team 01, return one (reason needed), one damaged; counts matched; undo works and is refused when a later move depends on it; Excel downloads. Office sees stock read-only.</p><img src="img/9-stock.jpg" alt="Meter stock screenshot" loading="lazy"></div></article>
+<article class="it"><div class="n">10</div><div><div class="hd"><b>Network map, Arabic and English</b><span class="pl ok">Pass</span></div><p>All 32,287 customers and 969 transformers drawn within 5 seconds even on the slow test machine (about 1.6 s on a computer). Every screen switches to English with nothing left in Arabic except real names; Arabic digits ١٢ become 12.</p><img src="img/10-map.jpg" alt="Network map, Arabic and English screenshot" loading="lazy"></div></article></div>
+</div></section>
+<section><div class="w">
+<h2>Checks across everything</h2>
+<p class="lead">These apply to every screen.</p>
+<div class="cols"><div class="ck"><b><span class="dot"></span>Phone and computer</b><p>Screens checked at both sizes; nothing cut off.</p></div>
+<div class="ck"><b><span class="dot"></span>Speed</b><p>Map 1.6 s, meters list 1.4 s, all 32,287 points within 5 s on a slow machine.</p></div>
+<div class="ck"><b><span class="dot"></span>No hidden errors</b><p>Browser console clean on every screen (one expected 400 when an undo is refused).</p></div>
+<div class="ck"><b><span class="dot"></span>Security</b><p>Advisor: one warning only (leaked-password check needs a paid plan). A signed-out visitor reads nothing except the team and feeder list the mini form needs to sign up.</p></div>
+<div class="ck"><b><span class="dot"></span>Times and digits</b><p>Times shown in Iraq time (20:30 for 17:30 UTC); Arabic digits accepted.</p></div>
+<div class="ck"><b><span class="dot"></span>Mini form untouched</b><p>No change to its code or its records; Omed kept working in it during the test.</p></div></div>
+</div></section>
+<div class="q"><div class="w">
+<h2>Decisions for you</h2>
+<p>Nothing here was changed. The first and third are database changes, so they wait for your yes.</p>
+<div class="ch"><div class="c"><b>Dashboard “% of target” is wrong</b><p>It divides all installed meters (most come from the mini form, with no task) by the targets of tasks. Fix: count only meters installed on those tasks. A small database function change.</p><span class="rec">Fix now (recommended)</span></div>
+<div class="c"><b>4 menu items are still “coming soon”</b><p>Teams (planner), My records (supervisor), Records (reviewer, manager), Settings (admin). Either build them before handover or hide them from the menus.</p><span class="rec">Your choice</span></div>
+<div class="c"><b>Old default permissions for signed-out visitors</b><p>15 tables still carry Postgres&#x27;s default TRUNCATE / TRIGGER rights for signed-out visitors. They can&#x27;t be used through the web, but removing them is cleaner. A database change; it doesn&#x27;t touch the mini form.</p><span class="rec">Remove (recommended)</span></div>
+<div class="c"><b>Data to clean in mini form records</b><p>The feeder is typed 14 different ways (“01 - الشهيد”, “الشهيد - 01”, “شهيد١”…), and 3 records have GPS far outside the network. Omed can correct them, or we link them to the network feeder when the supervisors move to the app.</p><span class="rec">Later, at the move</span></div></div>
+</div></div>
+<section><div class="w">
+<h2>Still waiting on the company</h2>
+<p class="lead">These can't be tested until they arrive.</p>
+<div class="open"><div class="op"><span class="who">Company</span><span>HEXING&#x27;s import template and a real result file</span></div>
+<div class="op"><span class="who">Company</span><span>A real communication report</span></div>
+<div class="op"><span class="who">Company</span><span>The starting list of meters for stock</span></div>
+<div class="op"><span class="who">Company</span><span>The engineer&#x27;s 9 network answers (question 9 blocks phase 12)</span></div>
+<div class="op"><span class="who">Company</span><span>A real engineer account</span></div></div>
+</div></section>
+<section class="ar" lang="ar"><div class="w">
+<h2>قائمة فحص النظام</h2>
+<p class="lead">لكل بند خطوات بسيطة. ضع علامة عند نجاح كل خطوة واكتب أي ملاحظة.</p>
+<button class="pr" onclick="print()">طباعة القائمة</button>
+<div class="grid"><div class="ar-it"><h3><span>1</span>المهام</h3><ul><li><label><input type="checkbox"> افتح «المهام» بحساب المخطط واضغط «مهمة جديدة».</label></li><li><label><input type="checkbox"> اختر اليوم والمغذي والمحولات وعدد العدادات والأولوية، ثم احفظ.</label></li><li><label><input type="checkbox"> اضغط «تعيين» واختر المشرف. تنتقل المهمة إلى «معيّنة».</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>2</span>تطبيق الهاتف</h3><ul><li><label><input type="checkbox"> افتح الرابط بهاتف المشرف وثبّت التطبيق.</label></li><li><label><input type="checkbox"> افتح المهمة واضغط «ابدأ العمل».</label></li><li><label><input type="checkbox"> اضغط «تركيب عداد»، املأ الاستمارة، صوّر الصور الست، أرسل.</label></li><li><label><input type="checkbox"> اقطع الإنترنت وأرسل عداداً آخر: يُحفظ في الهاتف.</label></li><li><label><input type="checkbox"> أعد الإنترنت: يُرسل وحده ولا يتكرر.</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>3</span>مراجعة المكتب</h3><ul><li><label><input type="checkbox"> افتح «المراجعة» بحساب المراجع وافتح العداد الجديد.</label></li><li><label><input type="checkbox"> أرجعه مع سبب واطلب إعادة صورة.</label></li><li><label><input type="checkbox"> صحّحه المشرف من الهاتف، ثم اقبله في المكتب.</label></li><li><label><input type="checkbox"> تأكد أن «السجل» يُظهر كل خطوة ومن قام بها.</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>4</span>ملفات هيكسنغ</h3><ul><li><label><input type="checkbox"> افتح «هيكسنغ» بحساب غرفة السيطرة.</label></li><li><label><input type="checkbox"> حدّد العدادات المقبولة واصنع الملف، وافتحه في Excel.</label></li><li><label><input type="checkbox"> ارفع ملف نتيجة هيكسنغ: يعود المرفوض إلى «جاهزة للإرسال» مع السبب.</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>5</span>غرفة السيطرة</h3><ul><li><label><input type="checkbox"> افتح «العدادات»: لكل عداد أربع حالات منفصلة.</label></li><li><label><input type="checkbox"> سجّل «يتصل» أو «لا يتصل» لعداد.</label></li><li><label><input type="checkbox"> انتقل إلى «خريطة» وتأكد من ظهور العدادات.</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>6</span>التذاكر الفنية</h3><ul><li><label><input type="checkbox"> من العداد اضغط «فتح تذكرة فنية» واختر المهندس.</label></li><li><label><input type="checkbox"> بحساب المهندس على الهاتف: «بدء العمل»، ثم «أُنجز الإصلاح» مع صورتين، ثم أرسل للفحص.</label></li><li><label><input type="checkbox"> في غرفة السيطرة: أغلق التذكرة، ثم جرّب إعادة فتحها.</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>7</span>الحسابات والأدوار</h3><ul><li><label><input type="checkbox"> ادخل بكل دور وتأكد أن القائمة تُظهر صفحاته فقط.</label></li><li><label><input type="checkbox"> اكتب عنوان صفحة دور آخر: تظهر «هذه الصفحة ليست لدورك».</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>8</span>لوحات المتابعة</h3><ul><li><label><input type="checkbox"> افتح «لوحات المتابعة» بحساب المدير وتنقّل بين التبويبات الخمسة.</label></li><li><label><input type="checkbox"> قارن رقماً أو رقمين بما تعرفه من الميدان.</label></li><li><label><input type="checkbox"> اضغط «تصدير Excel» وافتح الملف.</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>9</span>المخزن</h3><ul><li><label><input type="checkbox"> استلم أرقام عدادات في المخزن، ثم سلّم بعضها لفريق.</label></li><li><label><input type="checkbox"> أرجع عداداً مع سبب وسجّل عداداً تالفاً.</label></li><li><label><input type="checkbox"> تأكد أن الأعداد في البطاقات تطابق الحركات، وجرّب «تراجع».</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div>
+<div class="ar-it"><h3><span>10</span>الخريطة واللغة</h3><ul><li><label><input type="checkbox"> افتح «الخريطة»: تظهر المحولات والمشتركون.</label></li><li><label><input type="checkbox"> ابحث عن محولة أو رقم حساب.</label></li><li><label><input type="checkbox"> اضغط «English» وتأكد أن الشاشة كلها بالإنجليزية، ثم ارجع إلى العربية.</label></li><li><label><input type="checkbox"> اكتب رقماً بالأرقام العربية (مثل ١٢) وتأكد أنه يُقبل.</label></li></ul><p class="ar-note">ملاحظات: ______________________________</p></div></div>
+</div></section>
+<footer><div class="w">Test data: 7 temporary accounts, 1 task, 2 meters, 15 photos, 1 HEXING file, 1 ticket and 12 stock numbers, all deleted; number counters reset. The mini form was only checked, never changed.</div></footer>
+</body>
+</html>

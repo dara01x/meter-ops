@@ -6,6 +6,7 @@ import type { StringKey } from "@/i18n/strings";
 import type { ControlMeter } from "@/data/control";
 import { MAP_COLORS } from "@/pages/map/mapModel";
 import { addIcons, addLayers, setBase, setLabelLang, STREETS_STYLE } from "@/pages/map/mapStyle";
+import { fitBox } from "./metersModel";
 
 // Phase 24: the meters on a map, coloured by one of their statuses; an outdated meter has a gold ring.
 // Uses the Map page's base maps (streets / satellite). Loaded only when the map view is opened (see MetersPage).
@@ -88,9 +89,8 @@ export default function MetersMap({ rows, colorBy, selected, fitKey, onPick }: P
     const map = mapRef.current; if (!map || !ready || !points.length || fitted.current === fitKey) return;
     const first = fitted.current === null;
     fitted.current = fitKey;
-    let w = 180, s = 90, e = -180, n = -90;
-    for (const r of points) { w = Math.min(w, r.longitude!); e = Math.max(e, r.longitude!); s = Math.min(s, r.latitude!); n = Math.max(n, r.latitude!); }
-    map.fitBounds([[w, s], [e, n]], { padding: 50, maxZoom: 16, duration: first ? 0 : 500 });
+    const box = fitBox(points); if (!box) return;
+    map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: 50, maxZoom: 16, duration: first ? 0 : 500 });
   }, [ready, points, fitKey]);
 
   useEffect(() => { const map = mapRef.current; if (map && ready) map.setFilter("mt-sel", ["==", ["get", "id"], selected ?? ""]); }, [ready, selected]);

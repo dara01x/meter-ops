@@ -55,20 +55,15 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 
 ## Where we are now
 *(Replace at the end of every step.)*
-- **Built and live:** phases 1-11, 13, 14, 16, 18-28 (+15 photos inside 14): shell, sign-in, 7 roles, users, lists, network data, network browse, map, tasks, assign board, field install + today, start/stop work, installation form with barcode and photos.
-- **Phase 16 (offline outbox):** database live (2026-12-11). Screens **built, tested live (test data deleted) and pushed 2026-12-11**: IndexedDB outbox, start/stop and meters offline, outbox sheet, "needs a fix". **Not done:** sending with the app closed (Background Sync, Android). See `docs/system/field-app.md`.
+- **Built, tested live (test data deleted) and pushed:** phases 1-11, 13-16, 18-29 (17 skipped: both apps already share `installations`). Shell, sign-in, 7 roles, users, lists, network, map, tasks, assign board, field app (start/stop, install form with barcode and photos, offline outbox; **not done:** sending with the app closed), office review (return, fix, accept), HEXING Excel out / result in (waiting for HEXING's template), control room Meters page (4 statuses, communication, issues, outdated, map), tickets, stock, dashboards (5 tabs, Excel). How each works: `docs/system/*.md`.
 - **Network:** East Baqubah loaded from the engineer's KMZ (36 feeders, 969 transformers, 32,287 customers); 9 questions wait for the engineer (Network page). **Question 9: the customer → transformer link in the file is wrong** (positions are right); the map hides it, Browse shows a note. Phase 12 waits for it.
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`). **2026-12-13:** seal numbers (typed, required) + Omed's seals sheet (.xlsx); 542 old seal numbers read from photos, marked for Omed to check. Omed can turn older records into تجاوز (plan, first due date, first payment); they then show in Payments (Omed converted 8 the same day). The form keeps typed values across tabs and refreshes. تجاوز phone optional, added later by Omed or the payments officer.
 - **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way. **2026-12-12:** encroachment records now go to Omed for review (payment parts hidden from him) and, once accepted, into HEXING files.
-- **Phases 18-20 (office review):** database live (2026-12-11) and screens **built, tested live (test data deleted) and pushed 2026-12-11**: reviewer's Review page (tabs, filters, photos, map, checks, history, accept / return with reasons and retake photos), supervisor's "returned to you" box + Fix screen (online and offline via the outbox). See `docs/system/review.md`.
-- **Phases 21-22 (HEXING):** database + screens built, tested live (test data deleted) and pushed 2026-12-11/12. Control room makes HX-0001… Excel files of accepted meters, then uploads HEXING's result (xlsx/csv, columns picked once); refused meters come back to Ready with the reason; undo with a reason. Waiting for HEXING's import template. See `docs/system/hexing.md`.
-- **Phase 17 skipped (2026-12-11):** nothing to move: both apps already use the same `installations` table.
-- **Phases 23-24 (control room, Meters page):** database + screens built, tested live (test data deleted) and pushed 2026-12-12. Four statuses per accepted meter; communication by hand or by report (undo with a reason); technical issues; last update, "outdated" mark (limit 3 days), Table / Map switch. See `docs/system/control-room.md`.
-- **Phases 25-27 (tickets, stock):** built, tested live (test data deleted) and pushed 2026-12-12. Tickets: assign / move, engineer fix with photos, control room check, reopen. Stock: movements SM-0001… with undo. No real engineer account yet. See `docs/system/tickets.md`, `stock.md`.
-- **Phases 28-29 (dashboards):** built, tested live (test data deleted) and pushed 2026-12-12. Overview, Field work, Map, Meter monitoring, Technical work tabs; periods, team filter, Excel export (manager, planner, admin; control room sees monitoring and technical work). See `docs/system/dashboards.md`.
-- **Next:** 30 (final testing): design approved 2026-12-13 (report + Arabic client checklist); test not started. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
+- **Phase 30 (final testing):** run 2026-12-13, test data deleted. All 10 contract items work; report + Arabic client checklist: https://claude.ai/artifact/LxM58XyBVcAm2LTn7hEX1D (copy `docs/artifacts/phase-30-report/`). Fixed: meters map zoom ignores far GPS points. **Waiting for Dara:** dashboard "% of target" bug (database function), 4 "coming soon" menu pages (build or hide), remove old default rights for signed-out visitors (database), mini-form data clean-up (feeder spellings, bad GPS).
+- **Next:** Dara's 4 decisions above. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-13 · Phase 30: "Start" (test run).
 - 2026-12-13 · Phase 30: "Start phase 30" (design) → "Approved with checklist".
 - 2026-12-13 · "some تجاوزات the phone number was not entered… I think we should make the phone number optional for the تجاوزات form, and if they want, they can add it later in the edit feature. What do you think?" → "Omed + payments officer (Recommended)", "Push to main" (migration).
 - 2026-12-13 · "WHEN THEY ENTRED THE NUMBERS AND FIEKD IN THE FIRST TAB AND THEN SWITCH TO THE MYB RECORDS TAB AND THEN CAME BACK TO THE OTHER TABM THEIR INPUT AND THE THINGS THEY FILL ARE GONE ONLY THE IMAGES ARE LEFT" → "START" (on Opus), "Run cleanup again".
@@ -98,10 +93,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-13: Phase 30 run: 10/10 items work; 1 bug and 3 choices wait for Dara; meters map zoom fixed.
 - 2026-12-13: تجاوز phone optional; Omed or the payments officer adds it later (checked, kept in history).
 - 2026-12-13: Omed turns older records into encroachment records (plan, first due date he chooses, first payment if taken); they show in Payments.
 - 2026-12-13: Mini form seal numbers: typed and required, office corrects, seals sheet .xlsx; old ones read from photos and marked.
-- 2026-12-12: Phase 29: `dash_map` (nearest transformer by position), `dash_monitor`, `dash_tech`; control room sees monitoring and technical work.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.

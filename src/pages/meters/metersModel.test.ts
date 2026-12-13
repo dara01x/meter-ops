@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ControlMeter } from "@/data/control";
-import { ago, commFits, commRows, guessComm, meterCounts, metersShown, NO_FILTERS, parseSeen, sortMeters, staleDays } from "./metersModel";
+import { ago, commFits, commRows, fitBox, guessComm, meterCounts, metersShown, NO_FILTERS, parseSeen, sortMeters, staleDays } from "./metersModel";
 
 const m = (p: Partial<ControlMeter>): ControlMeter => ({
   id: "x", task_id: "INS-0001", customer_name: "علي", customer_account: "3301", new_serial: "14566", team: "Team 01", area: null, feeder: "F1",
@@ -62,5 +62,17 @@ describe("Communication report", () => {
   it("keeps last time's choice only if it fits", () => {
     expect(commFits({ meter: "Meter Address", status: "=ok", ok: [], seen: "" }, headers)).toBe(true);
     expect(commFits({ meter: "Meter Address", status: "Status", ok: [], seen: "" }, headers)).toBe(false);
+  });
+});
+
+describe("Map fit", () => {
+  const p = (lat: number, lng: number) => ({ latitude: lat, longitude: lng });
+  it("leaves out points far from the others", () => {
+    const pts = [p(33.729, 44.656), p(33.73, 44.657), p(33.728, 44.655), p(33.684, 44.603)];
+    expect(fitBox(pts)).toEqual([44.655, 33.728, 44.657, 33.73]);
+  });
+  it("keeps everything when all points are far apart or few", () => {
+    expect(fitBox([p(33.7, 44.6), p(33.8, 44.7)])).toEqual([44.6, 33.7, 44.7, 33.8]);
+    expect(fitBox([])).toBeNull();
   });
 });

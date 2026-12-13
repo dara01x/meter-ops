@@ -148,3 +148,18 @@ export function outdatedWith(rows: ControlMeter[], days: number, now = Date.now(
   }
   return n;
 }
+
+/** The box to zoom the map to: [west, south, east, north]. Points more than 3 km from the middle of the group (a bad GPS
+ *  fix) are left out of the zoom only, unless that would leave out half of them. */
+export function fitBox(points: { latitude: number | null; longitude: number | null }[]): [number, number, number, number] | null {
+  const all = points.filter((r) => r.latitude != null && r.longitude != null) as { latitude: number; longitude: number }[];
+  if (!all.length) return null;
+  const mid = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+  const lat0 = mid(all.map((r) => r.latitude)), lng0 = mid(all.map((r) => r.longitude));
+  const km = (r: { latitude: number; longitude: number }) => Math.hypot((r.latitude - lat0) * 111, (r.longitude - lng0) * 111 * Math.cos((lat0 * Math.PI) / 180));
+  const near = all.filter((r) => km(r) <= 3);
+  const use = near.length * 2 >= all.length ? near : all;
+  let w = 180, s = 90, e = -180, n = -90;
+  for (const r of use) { w = Math.min(w, r.longitude); e = Math.max(e, r.longitude); s = Math.min(s, r.latitude); n = Math.max(n, r.latitude); }
+  return [w, s, e, n];
+}

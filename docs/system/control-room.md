@@ -25,6 +25,7 @@ Design copies: `docs/artifacts/phase-23-control-room.html`, `docs/artifacts/phas
 - `control_meters()` was dropped and made again with two more columns: `updated_at` = newest of accepted, HEXING file/result, communication check, issue opened/closed; `outdated` = registered in HEXING and the last communication check (or the registration if never checked) older than the limit. Worked out on every read, so it is never late.
 - Screens: sixth card "Outdated" (a filter), "Last update" column ("3 days ago", full time on hover) with the gold "Outdated" tag, sort by newest / oldest update, button "Outdated after N days" → `LimitDialog.tsx` (number, how many meters it would mark, change log; read only for other roles). Meter panel: last update line and why it is outdated.
 - Table / Map switch (kept per device). `MetersMap.tsx` loads with the map library only when opened; the same filters and cards apply; colour by communication, HEXING or technical issue; outdated = gold ring; streets or satellite (the Map page's base maps); meters with no usable GPS are counted in the legend; tapping a point opens the meter panel.
+- The map zooms to the group of meters shown (`fitBox` in `metersModel.ts`): points more than 3 km from the middle (bad GPS) are left out of the zoom only, unless that is half of them (2026-12-13, found in phase 30).
 
 ## Notes
 - The real communication report layout is unknown; columns are picked by the control room until a real file arrives.
