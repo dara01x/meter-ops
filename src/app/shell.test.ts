@@ -7,6 +7,9 @@ describe("roles and menus", () => {
   it("has the seven roles of the contract", () => {
     expect(ROLE_KEYS).toEqual(["planner", "supervisor", "reviewer", "control", "engineer", "manager", "admin"]);
   });
+  it("hides the pages that are not built yet", () => {
+    for (const r of ROLE_KEYS) for (const k of ["teams", "mine", "records", "settings"]) expect(ROLES[r].menu).not.toContain(k);
+  });
   it("every menu item is a known page, without repeats", () => {
     for (const r of ROLE_KEYS) {
       const menu = ROLES[r].menu;
