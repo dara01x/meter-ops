@@ -22,6 +22,8 @@ export type DashOverview = {
 export type DashTeam = {
   team: string; installed: number; days: number; accepted: number; returned: number; waiting: number; techs: number;
   first_avg: number | null; last_avg: number | null; gap: number | null; target: number | null;
+  /** Meters installed on the tasks that make up the target (not every meter: most have no task). */
+  done: number | null;
 };
 export type DashField = {
   from: string | null; to: string | null;

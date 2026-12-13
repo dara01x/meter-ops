@@ -19,7 +19,7 @@ export function FieldView({ f }: { f: DashField }) {
   const ret = (x: { returned: number; installed: number }) => <bdi dir="ltr">{x.returned} ({pct1(x.returned, x.installed)})</bdi>;
   const hours = (x: { first_avg: number | null; last_avg: number | null }) => <bdi dir="ltr">{hhmm(x.first_avg)} – {hhmm(x.last_avg)}</bdi>;
   const gap = (g: number | null) => (g == null ? "—" : fill(t("dbMin"), { n: g }));
-  const target = (x: { installed: number; target: number | null }) => (x.target ? `${n(x.target)} (${pct(x.installed, x.target)})` : "—");
+  const target = (x: { done: number | null; target: number | null }) => (x.target ? <bdi dir="ltr">{n(x.done ?? 0)} / {n(x.target)} ({pct(x.done ?? 0, x.target)})</bdi> : "—");
   const hasTarget = !!a.target;
 
   const teams = f.teams.map((x) => x.team);
@@ -40,7 +40,7 @@ export function FieldView({ f }: { f: DashField }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-        <Kpi value={n(a.installed)} label={t("dbKInst")} sub={hasTarget ? fill(t("dbTargetPct"), { p: pct(a.installed, a.target!) }) : ""} />
+        <Kpi value={n(a.installed)} label={t("dbKInst")} sub={hasTarget ? fill(t("dbTargetPct"), { p: pct(a.done ?? 0, a.target!) }) : ""} />
         <Kpi value={perDay(a)} label={t("dbKPerDay")} sub={fill(t("dbKDays"), { n: a.days })} />
         <Kpi value={pct1(a.returned, a.installed)} label={t("dbKRet")} sub={fill(t("dbKRetSub"), { a: a.returned, b: a.installed })} tone={a.returned ? "text-bad" : "text-ink"} />
         <Kpi value={n(a.techs)} label={t("dbKTechs")} />

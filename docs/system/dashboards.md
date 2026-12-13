@@ -13,7 +13,9 @@ Design copy: `docs/artifacts/phase-28-dashboards.html`. **Nothing is written**; 
   outdated, tickets, urgent tickets, damaged).
 - `dash_field(from, to, team)` → json: `all` (installed, work days, accepted, returned, waiting, teams, technicians, first / last
   install time average, gap, target), `teams`, `team_days`, `reasons` (return reasons, "none" when not given), `techs`.
-  Targets come from tasks (none yet, so the target column is hidden).
+  Targets come from tasks (none yet, so the target column is hidden). The % is `done` ÷ `target`: `done` = meters installed
+  on those same tasks (`installations.work_task`), not all meters (migration `20261213100000_dash_target_on_tasks`, found in phase 30:
+  one task of 2 showed 14150%). Excel Teams sheet has a "Done on tasks" column.
 
 ## Screens (`src/pages/dashboards/`, data `src/data/dash.ts`)
 - **Dashboards page** (menu: manager first, planner after Tasks, admin after Home). Tabs Overview / Field work; period chips

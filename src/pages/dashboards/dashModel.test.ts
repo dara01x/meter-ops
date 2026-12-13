@@ -46,13 +46,13 @@ describe("workbook", () => {
     const o = { from: "2026-12-08", to: "2026-12-09", cards: { installed: 3, accepted: 2, waiting: 1, waiting_oldest: null, returned_now: 0, sent_hexing: 0, registered: 0, refused: 0, communicating: 0, not_communicating: 0, outdated: 0, issues_open: 0, tickets_open: 0, tickets_urgent: 0, previous: 1, installed_all: 3, customers: 10, outdated_days: 3 },
       daily: [{ day: "2026-12-08", installed: 2, accepted: 2 }, { day: "2026-12-09", installed: 1, accepted: 0 }], feeders: [{ feeder: "F1", installed: 3, accepted: 2, registered: 0, communicating: 0 }],
       attention: [{ kind: "not_comm", task_id: "INS-0001", new_serial: "14566880100", team: "Team 01" }] } as DashOverview;
-    const f = { from: "2026-12-08", to: "2026-12-09", all: { installed: 3, days: 2, accepted: 2, returned: 0, waiting: 1, techs: 1, first_avg: 500, last_avg: 600, gap: 50, target: null, teams: 1 },
-      teams: [{ team: "Team 01", installed: 3, days: 2, accepted: 2, returned: 0, waiting: 1, techs: 1, first_avg: 500, last_avg: 600, gap: 50, target: null }],
+    const f = { from: "2026-12-08", to: "2026-12-09", all: { installed: 3, days: 2, accepted: 2, returned: 0, waiting: 1, techs: 1, first_avg: 500, last_avg: 600, gap: 50, target: null, done: null, teams: 1 },
+      teams: [{ team: "Team 01", installed: 3, days: 2, accepted: 2, returned: 0, waiting: 1, techs: 1, first_avg: 500, last_avg: 600, gap: 50, target: null, done: null }],
       team_days: [{ team: "Team 01", day: "2026-12-08", n: 2 }, { team: "Team 01", day: "2026-12-09", n: 1 }], reasons: [{ reason: "none", n: 1 }], techs: [{ technician: "Ali", team: "Team 01", installed: 3, returned: 0 }] } as DashField;
     const w = workbook((k) => k, o, f, { period: "x", team: "y" });
     expect(w.map((s) => s.name)).toEqual(["dbXlSummary", "dbXlDaily", "dbXlTeams", "dbXlTechs", "dbXlFeeders", "dbXlReturns", "dbAttT"]);
     expect(w[1].rows[1]).toEqual(["2026-12-08", 2, 2, 2]);
-    expect(w[2].rows[1]).toEqual(["Team 01", 3, 2, 1.5, 2, 0, 1, 1, "08:20", "10:00", 50, null]);
+    expect(w[2].rows[1]).toEqual(["Team 01", 3, 2, 1.5, 2, 0, 1, 1, "08:20", "10:00", 50, null, null]);
     expect(w[6].rows[1]).toEqual(["dbAtt_not_comm", "INS-0001", "14566880100", "Team 01"]);
   });
 });

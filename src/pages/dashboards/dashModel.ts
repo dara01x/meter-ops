@@ -97,8 +97,8 @@ export function workbook(t: T, o: DashOverview, f: DashField, filters: { period:
   const teams = f.teams.map((x) => x.team);
   const daily: Cell[][] = [[t("dbDay"), t("dbCInstalled"), t("dbCAccepted"), ...teams],
     ...o.daily.map((d) => [d.day, d.installed, d.accepted, ...teams.map((tm) => fd.get(`${tm}|${d.day}`) ?? 0)])];
-  const teamRows: Cell[][] = [[t("dbTmTeam"), t("dbCInstalled"), t("dbTmDays"), t("dbTmPerDay"), t("dbCAccepted"), t("dbTmReturned"), t("dbCWaiting"), t("dbTmTechs"), t("dbTmFirst"), t("dbTmLast"), t("dbTmGap"), t("dbTmTarget")],
-    ...f.teams.map((x) => [x.team, x.installed, x.days, x.days ? Math.round((x.installed / x.days) * 10) / 10 : null, x.accepted, x.returned, x.waiting, x.techs, hhmm(x.first_avg), hhmm(x.last_avg), x.gap, x.target])];
+  const teamRows: Cell[][] = [[t("dbTmTeam"), t("dbCInstalled"), t("dbTmDays"), t("dbTmPerDay"), t("dbCAccepted"), t("dbTmReturned"), t("dbCWaiting"), t("dbTmTechs"), t("dbTmFirst"), t("dbTmLast"), t("dbTmGap"), t("dbTmTarget"), t("dbTmDone")],
+    ...f.teams.map((x) => [x.team, x.installed, x.days, x.days ? Math.round((x.installed / x.days) * 10) / 10 : null, x.accepted, x.returned, x.waiting, x.techs, hhmm(x.first_avg), hhmm(x.last_avg), x.gap, x.target, x.done])];
   const techs: Cell[][] = [[t("dbTcName"), t("dbTmTeam"), t("dbCInstalled"), t("dbTmReturned")], ...f.techs.map((x) => [x.technician, x.team, x.installed, x.returned])];
   const feeders: Cell[][] = [[t("dbFdName"), t("dbCInstalled"), t("dbCAccepted"), t("dbCRegistered"), t("dbCComm")],
     ...o.feeders.map((x) => [x.feeder, x.installed, x.accepted, x.registered, x.communicating])];
