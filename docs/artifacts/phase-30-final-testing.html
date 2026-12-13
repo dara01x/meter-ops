@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 30 · Final testing</title>
+<meta name="claude:search" content="A test plan for the last phase of a smart meter operations system: the whole chain from planning to repair tickets is walked with one temporary account per role, on phone and computer, in Arabic and English. Lists each promised item with how it is tested, the checks that run across everything, the steps, and the open items. Navy and gold page with a metro-line diagram of the chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#051e39;--gold:#d49836;--bg:light-dark(#ffffff,#051e39);--band:light-dark(#f3f5f8,#0b2a4d);--ink:light-dark(#0d1b2a,#eef2f7);--mute:light-dark(#55657a,#a9b8cb);--line:light-dark(#dfe5ec,#1d3d63);--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#a3620a,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff;padding:36px 0 30px}
+header small{color:var(--gold);font-weight:600}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:6px 0 12px;font-weight:700}
+header p{max-width:760px;color:#d7e0ea;margin:0}
+.chain{background:var(--navy);color:#fff;padding:8px 0 40px}
+.track{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;position:relative;margin-top:10px}
+.st{position:relative;padding:44px 12px 0 0}
+.st:before{content:"";position:absolute;top:17px;inset-inline:0;height:6px;background:var(--gold)}
+.st:first-child:before{inset-inline-start:14px}.st:last-child:before{inset-inline-end:calc(100% - 20px)}
+.st i{position:absolute;top:8px;inset-inline-start:0;width:24px;height:24px;border-radius:50%;background:#fff;border:6px solid var(--gold)}
+.st b{display:block;font-size:15px}.st span{display:block;font-size:13px;color:#b9c7d8}
+.st em{font-style:normal;font-size:12px;color:var(--gold)}
+.chain .note{font-size:13px;color:#b9c7d8;margin-top:22px}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--band)}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:760px}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.it .n{width:40px;height:40px;border-radius:12px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700}
+:root[data-theme=dark] .it .n{background:var(--gold);color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .it .n{background:var(--gold);color:var(--navy)}}
+.it b{display:block}.it p{margin:4px 0 6px;font-size:15px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--band);color:var(--mute);margin:2px 4px 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.ck{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
+.ck b{display:block;margin-bottom:4px}.ck p{margin:0;font-size:15px;color:var(--mute)}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+ol.steps li:before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:700}
+ol.steps b{display:block}ol.steps span{color:var(--mute);font-size:15px}
+.open{display:grid;gap:8px}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.op .who{font-size:12px;font-weight:600;color:var(--warn);white-space:nowrap}
+.q{background:var(--navy);color:#fff;padding:40px 0}
+.q h2{color:#fff}.q p{color:#d7e0ea;max-width:760px}
+.q .ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.q .c{padding:16px;border-radius:16px;border:1px solid #1d3d63;background:#0b2a4d}
+.q .c b{color:var(--gold)}.q .c p{margin:4px 0 0;font-size:15px}
+footer{padding:20px 0;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="w">
+<small>Meter Ops · phase 30 of 30 · design for approval</small>
+<h1>Final testing: every promised item, walked end to end on the live app</h1>
+<p>No new screens in this phase. I run the whole chain with one temporary account per role, on a phone and a computer, in Arabic and English. I fix what breaks, delete all test data, and give you a pass / fail report for each contract item.</p>
+</div></header>
+
+<div class="chain"><div class="w">
+<div class="track" id="track"></div>
+<p class="note">One test meter (and a few more) travels this line. Every step is checked on screen and in the database, with a screenshot.</p>
+</div></div>
+
+<section><div class="w">
+<h2>The 10 contract items and how each is tested</h2>
+<p class="lead">Numbered as in Article 2 of the contract. Each one ends as pass, fixed, or open (with the reason).</p>
+<div class="items" id="items"></div>
+</div></section>
+
+<section><div class="w">
+<h2>Checks that run across everything</h2>
+<p class="lead">These apply to every screen, not to one item.</p>
+<div class="cols" id="checks"></div>
+</div></section>
+
+<section><div class="w">
+<h2>How the test runs</h2>
+<p class="lead">The same safe way as every phase so far.</p>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section><div class="w">
+<h2>Open items the report will list, not hide</h2>
+<p class="lead">These cannot pass in this phase because they wait on someone else or were left for later. The report names each one.</p>
+<div class="open" id="open"></div>
+</div></section>
+
+<div class="q"><div class="w">
+<h2>Is the plan right?</h2>
+<p>One choice for you: who the report is for.</p>
+<div class="ch">
+<div class="c"><b>Report for you, plus a client checklist (recommended)</b><p>Your pass / fail report, and an Arabic checklist the client can tick during their 7-day test (same items, plain steps, no technical words).</p></div>
+<div class="c"><b>Report for you only</b><p>Pass / fail per item with screenshots and what was fixed. The client tests in their own way.</p></div>
+</div>
+<p style="margin-top:18px">Not in this phase: training and user guides, moving the supervisors from the mini form, handing over the Supabase and Vercel accounts. Those belong to the handover week (1 to 7 January).</p>
+</div></div>
+
+<footer><div class="w">The test uses made-up names and numbers on temporary accounts; everything is deleted afterwards. The mini form is only checked, never changed.</div></footer>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const chain = [
+  ['Plan', 'Planner', 'computer'], ['Install', 'Field supervisor', 'phone, online and offline'], ['Review', 'Office reviewer', 'return, fix, accept'],
+  ['HEXING', 'Control room', 'Excel out, result in'], ['Monitor', 'Control room', '4 statuses, map'], ['Repair', 'Engineer', 'ticket to closed'],
+  ['Stock and dashboards', 'Planner, manager', 'counts match']
+];
+document.getElementById('track').innerHTML = chain.map(([a, b, c]) => `<div class="st"><i></i><b>${esc(a)}</b><span>${esc(b)}</span><em>${esc(c)}</em></div>`).join('');
+
+const items = [
+  ['Planning and task assignment', 'Planner makes a task with every field (date, team, supervisor, location, substation, feeder, transformers, type, target, priority), assigns it, moves it on the board.', ['Planner', 'Computer']],
+  ['Field app on the phone', 'Open the link as an installed app, sign in, map and house list, Start / Stop with time and GPS, the full form, barcode from a photo, photos, send. Then offline: two meters saved with no internet, sent by themselves when it returns, no doubles.', ['Supervisor', 'Phone']],
+  ['Office review with automatic checks', 'The checks show on a meter with problems; return with a reason and retake photos; the supervisor fixes it; the reviewer accepts.', ['Office reviewer', 'Supervisor']],
+  ['HEXING by Excel, three steps', 'Export accepted meters to an Excel file, open it, import a made-up result file; refused meters come back with the reason; undo with a reason.', ['Control room', 'Computer']],
+  ['Control room, four statuses', 'Each meter shows accepted, in HEXING, communicating and technical issue separately; last update; the "outdated" mark; the map of all meters.', ['Control room', 'Computer']],
+  ['Technical tickets', 'Open, assigned, in progress, repair done with photos, waiting for check, closed; then reopen; the history shows every step and who did it.', ['Control room', 'Engineer']],
+  ['Accounts and roles', 'Each of the 7 roles sees only its own menus; every action a role must not do is refused by the database, not only hidden on screen.', ['All roles']],
+  ['Dashboards with Excel', 'After the walk, every number on the 5 tabs matches the tables; the Excel export opens with all sheets.', ['Manager', 'Planner']],
+  ['Meter stock', 'Receive, issue to a team, install, return, damage; the counts match the movements; undo works.', ['Planner', 'Admin']],
+  ['Database, map, Arabic and English', 'The network map loads all layers; every screen in both languages, with no English left on Arabic screens and numbers and dates reading the right way.', ['All screens']]
+];
+document.getElementById('items').innerHTML = items.map(([t, p, tags], i) => `<div class="it"><span class="n">${i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p>${tags.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>`).join('');
+
+const checks = [
+  ['Phone and computer', 'Every screen at phone size and computer size; nothing cut off or overlapping.'],
+  ['Speed', 'First load, the map with all customers, and lists longer than 1,000 rows.'],
+  ['No hidden errors', 'The browser console stays clean on every screen.'],
+  ['Security', 'The database security check is clean; a signed-out visitor gets nothing; no role reads another role\'s data.'],
+  ['Times and digits', 'Every date in Iraq time; Arabic digits accepted wherever a number is typed.'],
+  ['Mini form untouched', 'Only checked: sending, review and payments still work. Nothing in it is changed.']
+];
+document.getElementById('checks').innerHTML = checks.map(([b, p]) => `<div class="ck"><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
+
+const steps = [
+  ['Temporary accounts', 'One per role, all named tmp-, made on the live app.'],
+  ['Walk the chain', 'An automatic browser runs every step on phone and computer sizes, in both languages, and takes a screenshot at each one.'],
+  ['Role and security tests', 'In the database, each role tries what it must not do. These tests roll back, so nothing stays.'],
+  ['Fix what fails', 'Small fixes (text, layout, a wrong count) straight away. Anything bigger, or any database change, I ask you first.'],
+  ['Clean up', 'All test data and accounts deleted, counts checked, number counters reset.'],
+  ['Report and push', 'Pass / fail per item with screenshots; fixes pushed only after your yes.']
+];
+document.getElementById('steps').innerHTML = steps.map(([b, s]) => `<li><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join('');
+
+const open = [
+  ['Company', 'HEXING\'s import template and a real result file (the Excel columns are a best guess until then).'],
+  ['Company', 'A real communication report, to check the upload against.'],
+  ['Company', 'The starting list of meters in stock.'],
+  ['Engineer', 'The 9 network questions; question 9 (customer to transformer link) keeps phase 12 on hold.'],
+  ['Company', 'A real engineer account (only test engineers so far).'],
+  ['Later', 'Sending from the phone while the app is closed (Android background sending) is not built.'],
+  ['Handover', 'Supervisors still use the mini form; they move to the full app in the handover week.']
+];
+document.getElementById('open').innerHTML = open.map(([w, t]) => `<div class="op"><span class="who">${esc(w)}</span><span>${esc(t)}</span></div>`).join('');
+}
+</script>
+</body>
+</html>

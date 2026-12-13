@@ -160,7 +160,7 @@ Status: planned → artifact shown → approved → building → done. Dates are
 | 27 | Meter stock | Warehouse, installed, returned, damaged as movements | done | 2026-12-12 |
 | 28 | Dashboards 1 | Executive overview and field operations, Excel export | done | 2026-12-12 |
 | 29 | Dashboards 2 | GIS and distribution, meter monitoring, technical operations | done | 2026-12-12 |
-| 30 | Final testing and polish | Every item of the contract works, Arabic and English checked, phone checked | planned | |
+| 30 | Final testing and polish | Every item of the contract works, Arabic and English checked, phone checked; pass / fail report + Arabic client checklist | design approved 2026-12-13 (https://claude.ai/artifact/JnjYFaZjXspbdGCqwbzoPF, copy `docs/artifacts/phase-30-final-testing.html`) | |
 
 ### Side work · mini form changes asked by the client (outside the 30 phases)
 | Change | Status | Design |
