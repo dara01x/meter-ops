@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-16: Phase 31 added: the mini form's client features (seal numbers, encroachment switch, payments screens, seals sheet, older records to encroachment, delete, typed values kept) are brought into the full app before the teams switch (Dara: "yes add it").
 - 2026-12-16: Omed (office) and admin may erase an installation forever with a reason (Dara: "Erase it forever", "Any, reason required", "Approved build it"). Record, history, payments and photos go; one line stays in `installation_deletions` (admin only). Refused when the meter is in HEXING, a ticket/issue/communication check or stock. A deliberate exception to "a record never disappears".
 - 2026-12-16: Mini form office tables draw each digit in an equal-width box so numbers line up, keeping Poppins (Dara: "Build option A" over a number font change; "Push to main"). Display only.
 - 2026-12-13: The 4 unbuilt pages are hidden from the menus (Dara: "Hide them now"): Teams (planner), My records (supervisor), Records (reviewer, manager), Settings (admin). Their entries in `src/app/pages.ts` stay, so each can be built later as a small phase and put back in `ROLES`; a test keeps them out of the menus until then.
