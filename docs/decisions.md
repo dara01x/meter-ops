@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-17: The payments officer signs in to the full app too (menu: Payments, My account); the admin also sees Payments. Plan amounts are set by the admin at the end of the Lists page; new amounts apply to new installations only.
 - 2026-12-17: Full-app review: Omed's Edit changes team, area, feeder and transformer only on mini-form records; app records take them from their task. Excel leaves out the payment plan (Omed does not see it). Office edits are not shown in the history tab (same as the mini form).
 - 2026-12-17: Full-app records: an encroachment customer typed by hand needs no account number (name required), as in the mini form (Dara: "Clean up and push"). Migration `20261217000000_app_encroachment_no_account`; the mini form's records are not touched.
 - 2026-12-16: Phase 31 approved with the viewer read-only Records page (Dara: "Approved with viewer"). The supervisor's fix of a returned meter may also correct the seal numbers (migration `resend_seal_numbers`).

@@ -4,8 +4,8 @@ import { JOURNEY, ROLES, ROLE_KEYS, roleFromDb, rolesWithPage, splitTabs } from 
 import { strings } from "../i18n/strings";
 
 describe("roles and menus", () => {
-  it("has the seven roles of the contract", () => {
-    expect(ROLE_KEYS).toEqual(["planner", "supervisor", "reviewer", "control", "engineer", "manager", "admin"]);
+  it("has the seven roles of the contract and the payments officer", () => {
+    expect(ROLE_KEYS).toEqual(["planner", "supervisor", "reviewer", "control", "engineer", "manager", "payments", "admin"]);
   });
   it("hides the pages that are not built yet", () => {
     for (const r of ROLE_KEYS) for (const k of ["teams", "mine", "records", "settings"]) expect(ROLES[r].menu).not.toContain(k);
@@ -33,6 +33,8 @@ describe("roles from the database", () => {
     expect(roleFromDb("control")).toBe("control");
     expect(roleFromDb("engineer")).toBe("engineer");
     expect(roleFromDb("manager")).toBe("manager");
+    expect(roleFromDb("payments")).toBe("payments");
+    expect(roleFromDb("viewer")).toBeNull(); // phase 31 part 4
     expect(roleFromDb("reviewer")).toBeNull(); // the database calls it 'office'
     expect(roleFromDb("boss")).toBeNull();
     expect(roleFromDb(null)).toBeNull();

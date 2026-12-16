@@ -7,6 +7,7 @@ import type { StringKey } from "@/i18n/strings";
 import { listItems, type ListItem, type ListKind } from "@/data/lists";
 import { Toast } from "@/pages/users/Toast";
 import { EditItem, KIND_LOOK } from "./EditItem";
+import { PlanAmounts } from "./PlanAmounts";
 
 const TABS: { kind: ListKind; label: StringKey; add: StringKey; search: StringKey }[] = [
   { kind: "team", label: "listTeams", add: "newTeam", search: "searchTeams" },
@@ -223,6 +224,7 @@ export function ListsPage() {
           onClose={() => setEdit(null)}
           onDone={(m) => { setEdit(null); setToast(m); void load(); }} />
       )}
+      <PlanAmounts onSaved={setToast} />
       <Toast text={toast} onDone={() => setToast(null)} />
     </div>
   );

@@ -19,6 +19,7 @@ import { HexingPage } from "@/pages/hexing/HexingPage";
 import { MetersPage } from "@/pages/meters/MetersPage";
 import { TicketsPage } from "@/pages/tickets/TicketsPage";
 import { ReviewPage } from "@/pages/review/ReviewPage";
+import { PaymentsPage } from "@/pages/payments/PaymentsPage";
 import { StockPage } from "@/pages/stock/StockPage";
 import { DashboardsPage } from "@/pages/dashboards/DashboardsPage";
 
@@ -41,6 +42,7 @@ function PageRoute() {
   if (page === "today") return <TodayPage />;
   if (page === "network") return <NetworkPage />;
   if (page === "review") return <ReviewPage />;
+  if (page === "payments") return <PaymentsPage />;
   if (page === "hexing") return <HexingPage />;
   if (page === "meters") return <MetersPage />;
   if (page === "tickets") return <TicketsPage />;

@@ -5,7 +5,7 @@ import type { Hue } from "./hues";
 export type PageKey =
   | "home" | "tasks" | "teams" | "network" | "map" | "today" | "mine" | "profile"
   | "review" | "records" | "meters" | "hexing" | "tickets" | "dashboards" | "stock"
-  | "users" | "lists" | "settings";
+  | "users" | "lists" | "settings" | "payments";
 
 type PageInfo = { icon: IconName; hue: Hue; phase: number; ar: [string, string]; en: [string, string] };
 
@@ -27,6 +27,7 @@ export const PAGES: Record<PageKey, PageInfo> = {
   stock: { hue: "gold", icon: "stock", phase: 27, ar: ["المخزن", "حركة العدادات من المخزن إلى التركيب."], en: ["Stock", "Meters from the warehouse to installed."] },
   users: { hue: "violet", icon: "teams", phase: 4, ar: ["المستخدمون", "الحسابات والأدوار."], en: ["Users", "Accounts and roles."] },
   lists: { hue: "teal", icon: "lists", phase: 5, ar: ["القوائم", "الفرق والمغذيات والمحولات."], en: ["Lists", "Teams, feeders and transformers."] },
+  payments: { hue: "gold", icon: "cash", phase: 31, ar: ["الدفعات", "دفعات زبائن التجاوز: المسدد والمتبقي والمتأخر."], en: ["Payments", "Encroachment customers' payments: paid, left and late."] },
   settings: { hue: "slate", icon: "settings", phase: 4, ar: ["الإعدادات", "إعدادات النظام."], en: ["Settings", "System settings."] },
 };
 
