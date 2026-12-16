@@ -53,3 +53,16 @@ describe("review list", () => {
     expect(checkList({ source: "mini", checks: [] })).toHaveLength(6);
   });
 });
+
+describe("seals sheet", () => {
+  it("lists the records oldest first, numbered, with the company's Arabic headings", async () => {
+    const { sealsSheet } = await import("@/data/review");
+    const s = sealsSheet([
+      row({ id: "b", submitted_at: "2026-12-10T12:00:00Z", customer_name: "B", old_serial: "9", new_serial: "22", seal_top_no: "301", seal_bottom_no: "302" }),
+      row({ id: "a", submitted_at: "2026-12-10T08:00:00Z", customer_name: "A", new_serial: "11" }),
+    ]);
+    expect(s[0]).toEqual(["ت", "الاسم", "رقم الحساب", "رقم المقياس", "رقم المقياس الجديد", "رقم الختم العلوي", "رقم الختم السفلي"]);
+    expect(s[1]).toEqual([1, "A", "330100000001", null, "11", null, null]);
+    expect(s[2]).toEqual([2, "B", "330100000001", "9", "22", "301", "302"]);
+  });
+});

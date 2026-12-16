@@ -6,10 +6,11 @@ import { fmtDateTime } from "@/lib/dates";
 import { metresBetween, type PhotoKey } from "@/data/install";
 import { installationHistory, photoUrls, recordPlace, reviewInstallation, REASONS, type Flag, type FlagKind, type HistoryItem, type Reason, type ReviewRow, type Where } from "@/data/review";
 import { checkList, photoPaths, stateOf } from "./reviewModel";
-import { EncPill } from "./ReviewBits";
-import { StatePill } from "./ReviewBits";
+import { EncPill, EqNum, StatePill } from "./ReviewBits";
+import { DeleteRecord, EditRecord, MakeEncroachment } from "./OfficeTools";
 
 const MiniMap = lazy(() => import("./MiniMap"));
+const toolBtn = "inline-flex items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-60";
 
 type TabKey = "photos" | "checks" | "history";
 const PH_LABEL: Record<PhotoKey, StringKey> = { old: "ifPhOld", new: "ifPhNew", final: "ifPhFinal", seal_top: "ifPhSealTop", seal_bottom: "ifPhSealBottom", coupon: "ifPhCoupon" };
@@ -17,7 +18,8 @@ const REASON_KEY: Record<Reason, StringKey> = { photo: "rvRPhoto", serial: "rvRS
 const FLAG_KEY: Record<FlagKind, StringKey> = { serial: "rvFSerial", account: "rvFAccount", far: "rvFFar", gps: "rvFGps", other: "rvFOther", hour: "rvFHour", late: "rvFLate", work: "rvFWork", area: "rvFArea" };
 const PASS_KEY: Record<FlagKind, StringKey> = { serial: "rvPSerial", account: "rvPAccount", far: "rvPFar", gps: "rvPGps", other: "rvPOther", hour: "rvPHour", late: "rvPLate", work: "rvPWork", area: "rvPArea" };
 const TYPE_KEY = { single_phase: "ifSingle", three_phase: "ifThree", ct: "ifCt" } as const;
-const FIELD_KEY: Record<string, StringKey> = { new_serial: "rvFldNewSerial", old_serial: "rvFldOldSerial", new_reading: "rvFldNewReading", old_reading: "rvFldOldReading", technician: "rvFldTech", meter_type: "rvFldType", notes: "rvFldNotes" };
+const FIELD_KEY: Record<string, StringKey> = { new_serial: "rvFldNewSerial", old_serial: "rvFldOldSerial", new_reading: "rvFldNewReading", old_reading: "rvFldOldReading", technician: "rvFldTech", meter_type: "rvFldType", notes: "rvFldNotes",
+  customer_account: "rvFldAccount", customer_name: "rvFldName", seal_top_no: "rvFldSealTop", seal_bottom_no: "rvFldSealBottom", team: "rvFldTeam", area: "rvFldArea", feeder: "rvFldFeeder", transformer: "rvFldTransformer" };
 const ACT_KEY = { sent: "rvHSent", accepted: "rvHAccepted", returned: "rvHReturned", sent_again: "rvHSentAgain", reopened: "rvHReopened", edited: "rvHEdited" } as const;
 
 /** The warning written out: "86 m from the customer". */
@@ -27,13 +29,15 @@ export function flagText(t: (k: StringKey) => string, f: Flag): string {
 }
 
 type Props = {
-  row: ReviewRow; position: string; hasPrev: boolean; hasNext: boolean; canAct: boolean;
+  row: ReviewRow; position: string; hasPrev: boolean; hasNext: boolean; canAct: boolean; teams: string[];
   onPrev: () => void; onNext: () => void; onClose: () => void; onDone: (r: ReviewRow, kind: "approved" | "returned") => void; onStale: () => void;
+  /** Phase 31: a record edited or turned into encroachment (reload), or deleted (it leaves the list). */
+  onChanged: (msg: string) => void; onDeleted: (r: ReviewRow, msg: string) => void;
 };
 
 // One record for the reviewer: photos and map, the checks, the history, and Accept / Return with a reason.
 // Computer: a panel beside the list. Phone: a full screen with the buttons pinned at the foot.
-export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, onNext, onClose, onDone, onStale }: Props) {
+export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, teams, onPrev, onNext, onClose, onDone, onStale, onChanged, onDeleted }: Props) {
   const { lang, t } = useLanguage();
   const [tab, setTab] = useState<TabKey>("photos");
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -46,6 +50,7 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, o
   const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tool, setTool] = useState<"edit" | "enc" | "del" | null>(null);
 
   const photos = useMemo(() => photoPaths(row).filter((p) => p.path), [row]);
   const checks = useMemo(() => checkList(row), [row]);
@@ -72,6 +77,7 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, o
   // Keyboard: A accept, R return, arrows browse, Esc closes the picture, then the form, then the panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (tool) return; // the open tool panel has the keyboard
       const el = e.target as HTMLElement | null;
       if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) { if (e.key === "Escape") el.blur(); return; }
       const rtl = document.documentElement.dir === "rtl";
@@ -92,11 +98,13 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, o
   });
 
   const kv: [string, React.ReactNode][] = [
-    [t("rvDNewSerial"), <><bdi dir="ltr">{row.new_serial}</bdi>{row.new_serial_scanned && <small className="ms-1 text-muted">{t("rvDScanned")}</small>}</>],
-    [t("rvDOldSerial"), row.old_serial ? <bdi dir="ltr">{row.old_serial}</bdi> : "—"],
+    [t("rvDNewSerial"), <><EqNum v={row.new_serial} />{row.new_serial_scanned && <small className="ms-1 text-muted">{t("rvDScanned")}</small>}</>],
+    [t("rvDOldSerial"), <EqNum v={row.old_serial} />],
     [t("rvDOldReading"), row.old_reading ?? "—"], [t("rvDNewReading"), row.new_reading ?? "—"],
     [t("rvDTech"), row.technician || "—"], [t("rvDType"), t(TYPE_KEY[row.meter_type])],
-    [t("rvDAccount"), <bdi dir="ltr">{row.customer_account || "—"}</bdi>], [t("rvDTransformer"), <bdi>{row.transformer || "—"}</bdi>],
+    [t("rvDAccount"), <EqNum v={row.customer_account} />], [t("rvDTransformer"), <bdi>{row.transformer || "—"}</bdi>],
+    [t("rvDTop"), <EqNum v={row.seal_top_no} />], [t("rvDBottom"), <EqNum v={row.seal_bottom_no} />],
+    ...(row.is_encroachment ? [[t("rvDPhone"), row.customer_phone ? <EqNum v={row.customer_phone} /> : t("rvNoPhone")] as [string, React.ReactNode]] : []),
     [t("rvDCaptured"), row.captured_at ? <bdi>{fmtDateTime(row.captured_at)}</bdi> : "—"], [t("rvDArrived"), <bdi>{fmtDateTime(row.submitted_at)}</bdi>],
     [t("rvDAccuracy"), row.gps_accuracy_m != null ? <bdi>±{Math.round(row.gps_accuracy_m)} m</bdi> : "—"], [t("rvDArea"), <bdi>{row.area}</bdi>],
   ];
@@ -136,6 +144,7 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, o
   const kvView = (
     <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[12.5px]">
       {kv.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[11px] text-muted">{k}</dt><dd className="m-0 truncate font-semibold">{v}</dd></div>)}
+      {row.seal_from_photo && <div className="col-span-2"><span className="rounded-full bg-gold-50 px-2 py-0.5 text-[11.5px] font-semibold text-gold-700">{t("rvFromPhoto")}</span></div>}
       {row.notes && <div className="col-span-2"><dt className="text-[11px] text-muted">{t("rvDNotes")}</dt><dd className="m-0 font-semibold">{row.notes}</dd></div>}
       {row.review_note && row.status !== "pending" && <div className="col-span-2"><dt className="text-[11px] text-muted">{t("rvDReviewNote")}</dt><dd className="m-0 font-semibold">{row.review_note}</dd></div>}
     </dl>
@@ -242,10 +251,19 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, onPrev, o
               {row.status !== "approved" && <button disabled={busy} onClick={() => void act(true)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-ctl bg-ok px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 md:flex-none"><Icon name="check" className="h-4 w-4" />{t("rvAccept")}</button>}
               {row.status !== "returned" && <button disabled={busy} onClick={() => { setReturning(true); setErr(null); }} className="inline-flex flex-1 items-center justify-center gap-2 rounded-ctl border-[1.5px] border-[#e9a39b] bg-paper px-4 py-2.5 text-sm font-semibold text-bad md:flex-none"><Icon name="arrow" className="h-4 w-4 -scale-x-100 rtl:scale-x-100" />{t("rvReturn")}</button>}
               <span className="ms-auto hidden max-w-[150px] text-end text-[10.5px] leading-tight text-muted md:block">{t("rvKeys")}</span>
+              <div className="flex w-full flex-wrap gap-1.5">
+                <button disabled={busy} onClick={() => setTool("edit")} className={toolBtn}><Icon name="pencil" className="h-3.5 w-3.5" />{t("rvEdit")}</button>
+                {!row.is_encroachment && <button disabled={busy} onClick={() => setTool("enc")} className={toolBtn}><Icon name="house" className="h-3.5 w-3.5" />{t("rvMakeEnc")}</button>}
+                <button disabled={busy} onClick={() => setTool("del")} className={`${toolBtn} text-bad`}><Icon name="trash" className="h-3.5 w-3.5" />{t("rvDelete")}</button>
+              </div>
             </>
           )}
         </div>
       )}
+
+      {tool === "edit" && <EditRecord row={row} teams={teams} onClose={() => setTool(null)} onSaved={(m) => { setTool(null); onChanged(m); }} />}
+      {tool === "enc" && <MakeEncroachment row={row} onClose={() => setTool(null)} onSaved={(m) => { setTool(null); onChanged(m); }} />}
+      {tool === "del" && <DeleteRecord row={row} onClose={() => setTool(null)} onDeleted={(m) => { setTool(null); onDeleted(row, m); }} />}
 
       {zoom !== null && photos[zoom] && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label={t(PH_LABEL[photos[zoom].key])} onClick={() => setZoom(null)}>

@@ -4,10 +4,12 @@ import { usePerson } from "@/app/session";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { fmtDateTime } from "@/lib/dates";
-import { listReview, type ReviewRow } from "@/data/review";
+import { listReview, recordsSheet, sealsSheet, type ReviewRow } from "@/data/review";
+import { makeXlsx, saveFile } from "@/lib/xlsx";
+import { iraqDay } from "@/lib/dates";
 import { Toast } from "@/pages/users/Toast";
 import { ReviewPanel, flagText } from "./ReviewPanel";
-import { EncPill, StatePill } from "./ReviewBits";
+import { EncPill, EqNum, StatePill } from "./ReviewBits";
 import { afterAction, neighbour, shownRows, stateOf, tabCounts, type Filters, type Range, type Tab } from "./reviewModel";
 
 const TABS: [Tab, StringKey][] = [["pending", "rvTabPending"], ["returned", "rvTabReturned"], ["approved", "rvTabApproved"], ["all", "rvTabAll"]];
@@ -63,6 +65,15 @@ export function ReviewPage() {
     void load();
   };
   const stale = () => { setToast(t("rvChanged")); void load(); };
+  const changed = (msg: string) => { setToast(msg); void load(); };
+  const deleted = (r: ReviewRow, msg: string) => { setSel(afterAction(list, r.id)); setRows((x) => (x ?? []).filter((y) => y.id !== r.id)); setToast(msg); void load(); };
+  // Excel of the records on screen (same tab, filters and search), and the seals sheet laid out like the company's paper list.
+  const [exporting, setExporting] = useState(false);
+  const excel = async () => {
+    setExporting(true);
+    try { saveFile(makeXlsx([{ name: "Records", rows: await recordsSheet(list) }]), `installations-${iraqDay()}.xlsx`); } finally { setExporting(false); }
+  };
+  const seals = () => saveFile(makeXlsx([{ name: "Seals", rows: sealsSheet(list), rtl: true }]), `seals-${iraqDay()}.xlsx`);
 
   const warnBadge = (r: ReviewRow) => r.checks.length
     ? <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#fbf1de] px-2 py-0.5 text-[11.5px] font-semibold text-[#8a5f13]" title={r.checks.map((c) => flagText(t, c)).join(" · ")}><Icon name="alert" className="h-3 w-3" />{r.checks.length === 1 ? t("rvWarn1") : t("rvWarnN").replace("{n}", String(r.checks.length))}</span>
@@ -89,6 +100,12 @@ export function ReviewPage() {
           <span className="ms-3 text-muted"><Icon name="search" className="h-4 w-4" /></span>
           <input value={f.q} onChange={(e) => up("q", e.target.value)} placeholder={t("rvSearch")} aria-label={t("rvSearch")} className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" />
         </div>
+        {canAct && (
+          <span className="flex gap-2 md:ms-auto">
+            <button type="button" disabled={!list.length || exporting} onClick={() => void excel()} className="flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[13px] font-semibold disabled:opacity-50"><Icon name="download" className="h-4 w-4" />{t("rvExcel")}</button>
+            <button type="button" disabled={!list.length} onClick={seals} className="flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[13px] font-semibold disabled:opacity-50"><Icon name="file" className="h-4 w-4" />{t("rvSeals")}</button>
+          </span>
+        )}
       </div>
     </>
   );
@@ -108,7 +125,7 @@ export function ReviewPage() {
             <tr key={r.id} onClick={() => setSel(r.id)} aria-selected={r.id === openId}
               className={`cursor-pointer border-t border-line ${r.id === openId ? "bg-gold-50 shadow-[inset_3px_0_0_#d49836] rtl:shadow-[inset_-3px_0_0_#d49836]" : "hover:bg-paper-2"}`}>
               <td className="whitespace-nowrap px-3 py-2.5 font-semibold"><bdi>{r.task_id}</bdi></td>
-              <td className="max-w-[220px] px-3 py-2.5"><b className="block truncate font-semibold"><bdi>{r.customer_name || "—"}</bdi></b>{r.is_encroachment && !r.customer_account ? <span className="mt-0.5 block"><EncPill /></span> : <small className="block text-[11.5px] text-muted"><bdi dir="ltr">{r.customer_account}</bdi>{r.is_encroachment && <span className="ms-1.5"><EncPill /></span>}</small>}</td>
+              <td className="max-w-[220px] px-3 py-2.5"><b className="block truncate font-semibold"><bdi>{r.customer_name || "—"}</bdi></b>{r.is_encroachment && !r.customer_account ? <span className="mt-0.5 block"><EncPill /></span> : <small className="block text-[11.5px] text-muted"><EqNum v={r.customer_account} />{r.is_encroachment && <span className="ms-1.5"><EncPill /></span>}</small>}</td>
               <td className="whitespace-nowrap px-3 py-2.5"><bdi>{r.team}</bdi></td>
               <td className="whitespace-nowrap px-3 py-2.5">{t(TYPE_SHORT[r.meter_type])}</td>
               <td className="px-3 py-2.5">{warnBadge(r)}</td>
@@ -144,8 +161,8 @@ export function ReviewPage() {
             <div className="min-w-0">{list.length ? <>{table}{cards}</> : empty}</div>
             {open && (
               <div className={wide ? "sticky top-0 h-[calc(100vh-190px)] min-h-[480px]" : ""}>
-                <ReviewPanel key={open.id} row={open} position={`${at + 1}/${list.length}`} hasPrev={!!neighbour(list, open.id, -1)} hasNext={!!neighbour(list, open.id, 1)} canAct={canAct}
-                  onPrev={() => setSel(neighbour(list, open.id, -1))} onNext={() => setSel(neighbour(list, open.id, 1))} onClose={() => setSel(null)} onDone={done} onStale={stale} />
+                <ReviewPanel key={open.id} row={open} position={`${at + 1}/${list.length}`} hasPrev={!!neighbour(list, open.id, -1)} hasNext={!!neighbour(list, open.id, 1)} canAct={canAct} teams={teams}
+                  onChanged={changed} onDeleted={deleted} onPrev={() => setSel(neighbour(list, open.id, -1))} onNext={() => setSel(neighbour(list, open.id, 1))} onClose={() => setSel(null)} onDone={done} onStale={stale} />
               </div>
             )}
           </div>
