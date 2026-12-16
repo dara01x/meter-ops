@@ -60,10 +60,11 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Mini form:** in daily use; client edits applied one by one (see `docs/system/mini-form.md`). Omed is the reviewer (`office`). **2026-12-13:** seal numbers (typed, required) + Omed's seals sheet (.xlsx); 542 old seal numbers read from photos, marked for Omed to check. Omed can turn older records into تجاوز (plan, first due date, first payment); they then show in Payments (Omed converted 8 the same day). The form keeps typed values across tabs and refreshes. تجاوز phone optional, added later by Omed or the payments officer.
 - **Encroachment payments (mini form):** done and pushed 2026-12-11 (database + screens, tested live, test data deleted). A payments account exists (`temp payment manager`, made 2026-12-11 with a temporary password given to Dara); the real employee's account can be made the same way. **2026-12-12:** encroachment records now go to Omed for review (payment parts hidden from him) and, once accepted, into HEXING files.
 - **Phase 30 (final testing):** run 2026-12-13, test data deleted. All 10 contract items work; report + Arabic client checklist: https://claude.ai/artifact/LxM58XyBVcAm2LTn7hEX1D (copy `docs/artifacts/phase-30-report/`). Fixed: meters map zoom ignores far GPS points. Dashboard "% of target" fixed and live (migration `20261213100000_dash_target_on_tasks`). Unused table rights (TRUNCATE, REFERENCES, TRIGGER, MAINTAIN) removed from signed-out and signed-in users: migration `20261213120000_revoke_unused_table_rights` live. The 4 unbuilt menu pages (Teams, My records, Records, Settings) hidden from the menus (`src/app/roles.ts`; page entries kept for later), live. **Later:** mini-form data clean-up (feeder spellings, bad GPS), at the move to the app.
-- **2026-12-14/16:** Simple step pages for Dara to explain the system to the client: Step 1 · Plan https://claude.ai/artifact/9V3dZGd7egb6uWHGHnQNre (steps 2-6 to follow in the same style). Mini form: numbers in Omed's tables now line up (equal-width digits), live.
+- **2026-12-14/16:** Simple step pages for Dara to explain the system to the client: Step 1 · Plan https://claude.ai/artifact/9V3dZGd7egb6uWHGHnQNre (steps 2-6 to follow in the same style). Mini form: numbers in Omed's tables now line up (equal-width digits), live. Omed can delete a record forever with a reason: built and tested, **migration `20261216140000_mini_form_delete_installation` waiting for Dara's push OK**.
 - **Next:** step pages 2-6; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-16 · "also make omed able to delete installations" → "Erase it forever", "Any, reason required (Recommended)", design approved ("Approved build it").
 - 2026-12-16 · Client photo: "although these numbers are the same a ount it seems like some numbers are less than other becuse they are not the same scale, how can we fix this and show me in an artifact befor you built" → "Build option A", "Push to main".
 - 2026-12-14 · "no i meant a explainer for each step and make it simpler to understnad and get so i can explain to the client" → Step 1 page.
 - 2026-12-13 · "Push to main" (rights migration) → live. "Hide them now" (the 4 "coming soon" pages).
@@ -99,10 +100,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-16: Omed may erase an installation forever with a reason; one log line kept (admin only); refused if the meter is further down the chain.
 - 2026-12-16: Mini form tables: each digit in an equal-width box so numbers line up (Poppins kept).
 - 2026-12-13: Unused table rights (TRUNCATE etc.) removed from signed-out and signed-in users; dashboard % of target counts only meters on tasks.
 - 2026-12-13: Phase 30 run: 10/10 items work; 1 bug and 3 choices wait for Dara; meters map zoom fixed.
-- 2026-12-13: تجاوز phone optional; Omed or the payments officer adds it later (checked, kept in history).
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
