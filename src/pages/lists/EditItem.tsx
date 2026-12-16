@@ -3,6 +3,9 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { TransformerCard } from "./TransformerCard";
+import { TeamMembers, applyMembers } from "./TeamMembers";
+import { listUsers, type DbUser } from "@/data/users";
+import { usePerson } from "@/app/session";
 import { addItem, deleteItem, listItemHistory, personNames, updateItem, type ListChange, type ListError, type ListItem, type ListKind } from "@/data/lists";
 
 export const KIND_LOOK: Record<ListKind, { icon: IconName; style: { background: string; color: string } }> = {
@@ -28,6 +31,20 @@ export function EditItem({ kind, item, feeders, onClose, onDone }: Props) {
   const [busy, setBusy] = useState(false);
   const [hist, setHist] = useState<ListChange[] | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
+  // Team members (teams only): the active people other than you, and who is ticked.
+  const me = usePerson();
+  const [people, setPeople] = useState<DbUser[]>([]);
+  const [before, setBefore] = useState<Set<string>>(new Set());
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (kind !== "team") return;
+    listUsers().then((all) => {
+      const list = all.filter((u) => u.active && u.id !== me.id);
+      const mine = new Set(item ? list.filter((u) => u.team === item.value).map((u) => u.id) : []);
+      setPeople(list); setBefore(mine); setPicked(mine);
+    }).catch(() => {});
+  }, [kind, item, me.id]);
+  const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   useEffect(() => {
     if (!item) return;
@@ -61,12 +78,17 @@ export function EditItem({ kind, item, feeders, onClose, onDone }: Props) {
     let e: ListError | null;
     if (!item) e = await addItem(kind, value, feeder === "" ? null : feeder);
     else {
+      const membersChanged = kind === "team" && (picked.size !== before.size || [...picked].some((id) => !before.has(id)));
       const patch: { value?: string; active?: boolean; feeder_id?: number | null } = {};
       if (value !== item.value) patch.value = value;
       if (active !== item.active) patch.active = active;
       if (isTr && (feeder === "" ? null : feeder) !== item.feeder_id) patch.feeder_id = feeder === "" ? null : feeder;
-      if (!Object.keys(patch).length) { setBusy(false); return onClose(); }
-      e = await updateItem(item.id, patch);
+      if (!Object.keys(patch).length && !membersChanged) { setBusy(false); return onClose(); }
+      e = Object.keys(patch).length ? await updateItem(item.id, patch) : null;
+    }
+    if (!e && kind === "team") {
+      // A renamed team already moved its members; only the ticks that changed are written.
+      try { await applyMembers(people, before, picked, value); } catch { setBusy(false); return setErr(t("saveFailed")); }
     }
     setBusy(false);
     if (e) return setErr(t(ERR[e]));
@@ -119,6 +141,10 @@ export function EditItem({ kind, item, feeders, onClose, onDone }: Props) {
               </>
             )}
           </div>
+
+          {kind === "team" && (
+            <div className={card}><TeamMembers people={people} team={item?.value ?? null} picked={picked} onToggle={toggle} box={box} lab={lab} /></div>
+          )}
 
           {item && (
             <>

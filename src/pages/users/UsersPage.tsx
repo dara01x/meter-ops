@@ -7,7 +7,6 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { listTeamNames, listUsers, photoUrls, type DbUser } from "@/data/users";
 import { AddPerson } from "./AddPerson";
 import { EditPerson } from "./EditPerson";
-import { TeamsTab } from "./TeamsTab";
 import { RoleChip, StatusPill } from "./RoleChip";
 import { Toast } from "./Toast";
 
@@ -27,9 +26,7 @@ export function UsersPage() {
   const [status, setStatus] = useState<"" | "on" | "off">("");
   const [open, setOpen] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [tab, setTab] = useState<"people" | "teams">("people");
   const [adding, setAdding] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -39,7 +36,7 @@ export function UsersPage() {
       setFailed(false);
     } catch { setFailed(true); }
   }, []);
-  useEffect(() => { void load(); listTeamNames().then(setTeams).catch(() => {}); }, [load, reloadKey]);
+  useEffect(() => { void load(); listTeamNames().then(setTeams).catch(() => {}); }, [load]);
 
   const names = useMemo(() => Object.fromEntries((users ?? []).map((u) => [u.id, u.full_name])), [users]);
   const shown = useMemo(() => {
@@ -58,28 +55,14 @@ export function UsersPage() {
   const photoOf = (u: DbUser) => (u.avatar_path ? photos[u.avatar_path] ?? null : null);
   const sel = "rounded-ctl border border-line bg-paper px-3 py-2.5 text-[13.5px] md:py-2";
 
-  const tabBtn = (k: "people" | "teams", label: string) => (
-    <button role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-      className={`transition-soft rounded-[10px] px-4 py-1.5 text-[13.5px] font-semibold ${tab === k ? "bg-navy text-white" : "text-muted hover:text-ink"}`}>{label}</button>
-  );
-
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div role="tablist" className="inline-flex gap-1 rounded-ctl border border-line bg-paper p-1">
-          {tabBtn("people", t("tabPeople"))}{tabBtn("teams", t("tabTeams"))}
-        </div>
-        {tab === "people" && (
-          <button onClick={() => setAdding(true)}
-            className="transition-soft inline-flex items-center gap-1.5 rounded-ctl bg-gold px-3.5 py-2 text-[13.5px] font-semibold text-navy hover:brightness-95">
-            <Icon name="plus" className="h-4 w-4" />{t("addUser")}
-          </button>
-        )}
+      <div className="mb-3 flex justify-end">
+        <button onClick={() => setAdding(true)}
+          className="transition-soft inline-flex items-center gap-1.5 rounded-ctl bg-gold px-3.5 py-2 text-[13.5px] font-semibold text-navy hover:brightness-95">
+          <Icon name="plus" className="h-4 w-4" />{t("addUser")}
+        </button>
       </div>
-      {tab === "teams" ? (
-        users ? <TeamsTab users={users} meId={me.id} reloadKey={reloadKey} onError={(m) => setToast(m)}
-          onChanged={(m) => { setToast(m); setReloadKey((k) => k + 1); }} /> : <p className="p-4 text-sm text-muted">{t("loading")}</p>
-      ) : (<>
       <div className="mb-3 flex flex-col gap-2.5 md:mb-4 md:flex-row md:items-center">
         <div className="flex flex-1 items-center gap-2 rounded-ctl border border-line bg-paper focus-within:border-navy-600">
           <span className="ms-3 text-muted"><Icon name="search" className="h-[17px] w-[17px]" /></span>
@@ -182,7 +165,6 @@ export function UsersPage() {
           </ul>
         </>
       )}
-      </>)}
 
       {adding && <AddPerson teams={teams} onClose={() => setAdding(false)} onAdded={() => void load()} />}
       {editing && (

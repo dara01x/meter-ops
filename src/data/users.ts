@@ -97,11 +97,3 @@ export async function listTeamNames(): Promise<string[]> {
   const { data } = await supabase.from("lookup_options").select("value").eq("kind", "team").eq("active", true).order("value");
   return (data ?? []).map((r) => r.value as string);
 }
-
-/** Active teams with their list id (for renaming on the Teams tab). */
-export async function listTeamRows(): Promise<{ id: number; value: string }[]> {
-  const { data, error } = await supabase.from("lookup_options").select("id, value").eq("kind", "team").eq("active", true).order("value");
-  if (error) throw error;
-  return data as { id: number; value: string }[];
-}
-
