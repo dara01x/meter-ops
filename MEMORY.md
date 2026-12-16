@@ -36,6 +36,9 @@ permanent rule of the project, move it into `CLAUDE.md` and leave a one-line poi
 - 2026-11-30 · Photos could not be deleted with SQL. See *Lessons* (storage).
 
 ## Lessons (traps and tool quirks)
+- 2026-12-17 · Temporary test accounts: make them with `admin_create_user` signed in as an admin (demo-admin), not through sign-up, so the team code is never needed. Tasks: insert as the planner (feeder 95, transformer 131) and set `supervisor_id`.
+- 2026-12-17 · The Supabase SQL tool may ask Dara to confirm a delete; if nobody answers it times out and must not be called again that turn: say what is left and wait.
+- 2026-12-17 · The app's `installation_check` has its own rules (account, photos, task); a new form option must be checked against it, not only against grants (an encroachment without account was refused live).
 - 2026-12-16 · Poppins (Google Fonts) has no tabular digits: `font-variant-numeric: tabular-nums` does nothing. · Equal-width boxes per digit (`<i>` inline-block, `.63em`) inside `<bdi dir="ltr">` fix it; without the ltr wrapper RTL reverses the digit order. · Also: the mini form already has a `num()` helper (parses numbers), so pick another name.
 - **Set-returning RPC and the 1,000-row cap (2026-12-11):** `supabase.rpc("fn").range(a, b)` pages a function that returns a table, so `readAll` works on it too.
 - **Testing a migration in one execute_sql call:** put the migration and a `do` block ending in `raise exception 'RESULT…'` in one request; everything rolls back, but sequences used inside (e.g. the INS counter) do not: `setval` them back after.
