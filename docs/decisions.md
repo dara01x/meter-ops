@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-17: Sending with the app closed is not built (Dara: "Leave as is"): waiting meters send when the app is open; Background Sync would work on Android only and needs the sign-in kept in the service worker.
 - 2026-12-17: The 4 hidden pages (Dara: "Yes as suggested"): Teams (planner) and Settings (admin) dropped, nothing missing (teams on Lists, settings on Lists); Records for the reviewer dropped (Review page "All" tab); the manager gets the viewer's read-only Records page; the supervisor gets My records (all meters sent, every day, with status). Phase 12 stays on hold: Dara asked the engineer about question 9.
 - 2026-12-17: The viewer signs in to the full app too (menu: Records, My account): every record read-only with search, details, photos, history and Excel (Dara: "Approved with viewer").
 - 2026-12-17: The payments officer signs in to the full app too (menu: Payments, My account); the admin also sees Payments. Plan amounts are set by the admin at the end of the Lists page; new amounts apply to new installations only.
