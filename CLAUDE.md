@@ -66,6 +66,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** Dara asks the client the step questions; phase 31 before the switch; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-16 · "remove signing up from the large app, and make the admin able to add users" + design comments ("Remove this as well", "make this a dropdown list", "don't make this the temporary password just the password that the user will make") + "i think we should make the admin able also to add teams and their members" → design https://claude.ai/artifact/9H5Ci1Tub6JTFGGYWmKtTW, waiting for approval.
 - 2026-12-16 · "who is the user who can make accounts and teams ?" → the admin (Users, Lists → Teams). "give me a complete list of all the roles in the app and a demo account for each one" → 9 roles listed; demo-payments and demo-viewer added; "make one for admin too" → demo-admin added.
 - 2026-12-16 · "Can you give me the link to the app and and a user to i can check it my self live" → 6 demo accounts, one per role.
 - 2026-12-16 · "did you add the edits and the stuff they added for the mini app to this?" → no, mini form only; "yes add it, then do step 3" → phase 31 in `PLAN.md`.
