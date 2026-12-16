@@ -189,7 +189,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
-- 2026-12-16 · Phase 31 approved ("Approved with viewer"). Database checked: inserts, office edits, payments and viewer reading already allowed; one gap fixed in migration `20261216220000_resend_seal_numbers` (`resend_installation` accepts `seal_top_no`/`seal_bottom_no`, clears `seal_from_photo`), tested in a rolled-back transaction (Arabic digits, too short refused, other fields still locked); not pushed.
+- 2026-12-16 · Phase 31 approved ("Approved with viewer"). Database checked: inserts, office edits, payments and viewer reading already allowed; one gap fixed in migration `20261216220000_resend_seal_numbers` (`resend_installation` accepts `seal_top_no`/`seal_bottom_no`, clears `seal_from_photo`), tested in a rolled-back transaction (Arabic digits, too short refused, other fields still locked); pushed ("Push to main"), applied, advisor clean.
 - 2026-12-16 · Phase 31 design ("ok start"): https://claude.ai/artifact/65uMpyAS1rtbbBo6dZ7VRQ (9 screens: seal numbers and encroachment in the field form; Omed's Excel, seals sheet, convert, delete; payments page; viewer read-only records), waiting for approval.
 - 2026-12-16 · Sidebar folds to icons ("Make the sidebar able to collapse"); build + 82 tests pass; checked in the browser (home, map, kept after reload).
 - 2026-12-16 · Section cards: phase pill removed ("if not remove it from these cards"); build + 82 tests pass; checked in the browser.
