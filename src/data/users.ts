@@ -55,7 +55,7 @@ export async function photoUrls(paths: string[]): Promise<Record<string, string>
   return out;
 }
 
-/** Upload a new photo for yourself (cropped and shrunk first), then point your account at it; the old file is removed. */
+/** Upload a new photo (cropped and shrunk first) for yourself, or for anyone if you are the administrator; the old file is removed. */
 export async function setMyPhoto(userId: string, file: File, oldPath: string | null): Promise<string> {
   const blob = await squarePhoto(file);
   const path = `${userId}/photo-${Date.now()}.jpg`;
@@ -65,6 +65,24 @@ export async function setMyPhoto(userId: string, file: File, oldPath: string | n
   if (error) throw error;
   if (oldPath) await supabase.storage.from("avatars").remove([oldPath]);
   return path;
+}
+
+export const setUserPhoto = setMyPhoto;
+
+export type AddError = "emailUsed" | "badEmail" | "badName" | "badTeam" | "passShort" | "unknown";
+export type NewPerson = { email: string; name: string; role: string; team: string | null; password: string };
+
+/** Administrator only: make an account that can sign in at once (the database checks everything again). */
+export async function createUser(p: NewPerson): Promise<{ id: string } | { error: AddError }> {
+  const { data, error } = await supabase.rpc("admin_create_user", { p_email: p.email, p_name: p.name, p_role: p.role, p_team: p.team, p_password: p.password });
+  if (!error) return { id: data as string };
+  const m = error.message ?? "";
+  if (m.includes("email used")) return { error: "emailUsed" };
+  if (m.includes("bad email")) return { error: "badEmail" };
+  if (m.includes("bad name")) return { error: "badName" };
+  if (m.includes("bad team")) return { error: "badTeam" };
+  if (m.includes("8 characters")) return { error: "passShort" };
+  return { error: "unknown" };
 }
 
 /** Remove a photo: your own, or anyone's if you are the administrator. */
@@ -79,3 +97,11 @@ export async function listTeamNames(): Promise<string[]> {
   const { data } = await supabase.from("lookup_options").select("value").eq("kind", "team").eq("active", true).order("value");
   return (data ?? []).map((r) => r.value as string);
 }
+
+/** Active teams with their list id (for renaming on the Teams tab). */
+export async function listTeamRows(): Promise<{ id: number; value: string }[]> {
+  const { data, error } = await supabase.from("lookup_options").select("id, value").eq("kind", "team").eq("active", true).order("value");
+  if (error) throw error;
+  return data as { id: number; value: string }[];
+}
+

@@ -70,3 +70,15 @@ export function roleFromDb(dbRole: string | null | undefined): Role | null {
 
 /** App role → database role ('reviewer' is stored as 'office' for the mini form). */
 export const roleToDb = (r: Role): string => (r === "reviewer" ? "office" : r);
+
+/** Every role the database knows, in the order of the "Add user" list. payments and viewer work in the mini form only. */
+export const DB_ROLES: { db: string; ar: string; en: string }[] = [
+  { db: "planner", ...pick("planner") }, { db: "supervisor", ...pick("supervisor") }, { db: "office", ...pick("reviewer") },
+  { db: "control", ...pick("control") }, { db: "engineer", ...pick("engineer") }, { db: "manager", ...pick("manager") },
+  { db: "payments", ar: "مسؤول الدفعات", en: "Payments officer" }, { db: "viewer", ar: "مشاهد", en: "Viewer" },
+  { db: "admin", ...pick("admin") },
+];
+function pick(r: Role) { return { ar: ROLES[r].ar, en: ROLES[r].en }; }
+/** A database role's name in the chosen language (the raw value if unknown). */
+export const dbRoleName = (db: string, lang: "ar" | "en") => DB_ROLES.find((x) => x.db === db)?.[lang] ?? db;
+

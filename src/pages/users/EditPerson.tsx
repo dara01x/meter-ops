@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Avatar } from "@/components/layout/Avatar";
 import { HUES, ROLE_HUE } from "@/app/hues";
 import { ROLE_KEYS, ROLES, roleFromDb, roleToDb, type Role } from "@/app/roles";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { listChanges, removePhoto, setPassword, updateUser, type Change, type DbUser } from "@/data/users";
+import { listChanges, removePhoto, setPassword, setUserPhoto, updateUser, type Change, type DbUser } from "@/data/users";
 
 type Props = {
   user: DbUser; photo: string | null; isMe: boolean; teams: string[]; names: Record<string, string>;
@@ -21,6 +21,7 @@ export function EditPerson({ user, photo, isMe, teams, names, onClose, onSaved, 
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const [changes, setChanges] = useState<Change[] | null>(null);
+  const file = useRef<HTMLInputElement>(null);
 
   useEffect(() => { listChanges(user.id).then(setChanges).catch(() => setChanges([])); }, [user.id]);
   useEffect(() => {
@@ -53,6 +54,12 @@ export function EditPerson({ user, photo, isMe, teams, names, onClose, onSaved, 
     if (pw.length < 8) return onError(t("errPassShort"));
     setBusy(true);
     try { await setPassword(user.id, pw); setPw(""); onSaved(t("passwordSet")); setChanges(await listChanges(user.id)); } catch { onError(t("saveFailed")); } finally { setBusy(false); }
+  }
+  // The administrator can give anyone a photo (cropped and shrunk first, like on "My account").
+  async function pickPhoto(f: File | undefined) {
+    if (!f) return;
+    setBusy(true);
+    try { await setUserPhoto(user.id, f, user.avatar_path); onSaved(t("saved")); setChanges(await listChanges(user.id)); } catch { onError(t("saveFailed")); } finally { setBusy(false); if (file.current) file.current.value = ""; }
   }
   async function dropPhoto() {
     setBusy(true);
@@ -124,12 +131,19 @@ export function EditPerson({ user, photo, isMe, teams, names, onClose, onSaved, 
             </div>
             <p className="mt-1.5 text-[12.5px] text-muted">{t("newPasswordHint")}</p>
           </section>
-          {photo && (
-            <button type="button" onClick={dropPhoto} disabled={busy}
-              className="inline-flex items-center gap-2 self-start rounded-[10px] border border-[#f0c4b8] bg-[#fbe9e3] px-3 py-2 text-[12.5px] font-semibold text-[#a4402c]">
-              <Icon name="trash" className="h-[15px] w-[15px]" />{t("removePhoto")}
+          <div className="flex flex-wrap gap-2">
+            <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+            <button type="button" onClick={() => file.current?.click()} disabled={busy}
+              className="inline-flex items-center gap-2 rounded-[10px] border border-line bg-paper px-3 py-2 text-[12.5px] font-semibold disabled:opacity-50">
+              <Icon name="camera" className="h-[15px] w-[15px]" />{photo ? t("changePhoto") : t("addPhoto")}
             </button>
-          )}
+            {photo && (
+              <button type="button" onClick={dropPhoto} disabled={busy}
+                className="inline-flex items-center gap-2 rounded-[10px] border border-[#f0c4b8] bg-[#fbe9e3] px-3 py-2 text-[12.5px] font-semibold text-[#a4402c] disabled:opacity-50">
+                <Icon name="trash" className="h-[15px] w-[15px]" />{t("removePhoto")}
+              </button>
+            )}
+          </div>
           <section>
             <h4 className="mb-2 text-[13.5px] font-bold">{t("history")}</h4>
             {changes === null ? <p className="text-[13px] text-muted">{t("loading")}</p> : changes.length === 0 ? <p className="text-[13px] text-muted">{t("noHistory")}</p> : (

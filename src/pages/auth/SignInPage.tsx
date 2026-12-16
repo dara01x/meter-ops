@@ -1,42 +1,36 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
-import { listTeams, signIn, signUp, type AuthError } from "@/data/auth";
+import { signIn, type AuthError } from "@/data/auth";
 import { Field } from "./Field";
 import type { Notice } from "@/app/session";
 
 const ERR: Record<AuthError, StringKey> = {
-  wrong: "errWrong", many: "errMany", network: "errNetwork", emailUsed: "errEmailUsed", teamCode: "errTeamCode", switchedOff: "errSwitchedOff", unknown: "errUnknown",
+  wrong: "errWrong", many: "errMany", network: "errNetwork", switchedOff: "errSwitchedOff", unknown: "errUnknown",
 };
 
 // Computer: navy brand panel beside a white form. Phone: navy top with the logo, and a white sheet with one rounded corner.
+// Sign-in only: the administrator adds people in Users (2026-12-16); the mini form keeps its own sign-up until the switch.
 export function SignInPage({ notice }: { notice?: Notice }) {
   const { t, toggle } = useLanguage();
-  const [tab, setTab] = useState<"in" | "up">("in");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<StringKey | null>(notice === "noAccess" ? "errNoAccess" : notice === "switchedOff" ? "errSwitchedOff" : null);
-  const [badField, setBadField] = useState<"login" | "code" | null>(null);
-  const [teams, setTeams] = useState<string[]>([]);
-  const [f, setF] = useState({ email: "", password: "", name: "", team: "", code: "" });
-  const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setBadField(null); };
-  const up = tab === "up";
-
-  useEffect(() => { if (up && teams.length === 0) listTeams().then(setTeams); }, [up, teams.length]);
-  const switchTab = (next: "in" | "up") => { setTab(next); setError(null); setBadField(null); };
+  const [badField, setBadField] = useState(false);
+  const [f, setF] = useState({ email: "", password: "" });
+  const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setBadField(false); };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
     setError(null);
-    if (!f.email.trim() || !f.password || (up && (!f.name.trim() || !f.team || !f.code.trim()))) return setError("errFill");
-    if (up && f.password.length < 8) return setError("errPassShort");
+    if (!f.email.trim() || !f.password) return setError("errFill");
     setBusy(true);
-    const res = up ? await signUp({ name: f.name, email: f.email, password: f.password, team: f.team, code: f.code }) : await signIn(f.email, f.password);
+    const res = await signIn(f.email, f.password);
     setBusy(false);
     if (res) {
       setError(ERR[res]);
-      setBadField(res === "wrong" ? "login" : res === "teamCode" ? "code" : null);
+      setBadField(res === "wrong");
     }
     // On success the session listener opens the app.
   }
@@ -81,43 +75,21 @@ export function SignInPage({ notice }: { notice?: Notice }) {
 
         <div className="relative -mt-[30px] min-h-[calc(100vh-220px)] bg-paper px-5 pb-8 pt-6 [border-start-start-radius:34px] md:mt-0 md:min-h-0 md:p-0 md:[border-start-start-radius:0]">
           <form onSubmit={submit} noValidate className="mx-auto w-full max-w-[380px]">
-            <h2 className="m-0 mb-1 text-center text-[22px] font-bold leading-snug md:text-start md:text-[26px]">{up ? t("createTitle") : t("welcome")}</h2>
-            <p className="m-0 mb-5 text-center text-sm text-muted md:text-start">{up ? t("createSub") : t("welcomeSub")}</p>
-            <div className="mb-[18px] grid grid-cols-2 gap-1 rounded-tile border border-line bg-paper-2 p-1" role="tablist">
-              {(["in", "up"] as const).map((k) => (
-                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => switchTab(k)}
-                  className={`rounded-[10px] py-2 text-sm transition-soft ${tab === k ? "bg-paper font-semibold text-navy shadow-[0_1px_3px_rgba(5,30,57,.12)]" : "text-muted"}`}>
-                  {k === "in" ? t("tabSignIn") : t("tabNew")}
-                </button>
-              ))}
-            </div>
+            <h2 className="m-0 mb-1 text-center text-[22px] font-bold leading-snug md:text-start md:text-[26px]">{t("welcome")}</h2>
+            <p className="m-0 mb-5 text-center text-sm text-muted md:text-start">{t("welcomeSub")}</p>
             {error && (
               <div role="alert" className="mb-3.5 flex items-start gap-2.5 rounded-ctl border border-[#f3c7c2] bg-[#fdecea] px-3 py-2.5 text-[13.5px] text-bad">
                 <span className="mt-0.5"><Icon name="alert" /></span><span>{t(error)}</span>
               </div>
             )}
-            {up && <Field id="name" label={t("fullName")} icon="user" value={f.name} onChange={set("name")} autoComplete="name" />}
-            <Field id="email" label={t("email")} icon="mail" type="email" value={f.email} onChange={set("email")} autoComplete="username" ltr error={badField === "login"} />
+            <Field id="email" label={t("email")} icon="mail" type="email" value={f.email} onChange={set("email")} autoComplete="username" ltr error={badField} />
             <Field id="password" label={t("password")} icon="lock" type="password" value={f.password} onChange={set("password")}
-              autoComplete={up ? "new-password" : "current-password"} error={badField === "login"} hint={up ? t("passHint") : undefined} />
-            {up && (
-              <div className="grid grid-cols-2 gap-2.5">
-                <Field id="team" label={t("team")} icon="teams">
-                  <select id="team" value={f.team} onChange={(e) => set("team")(e.target.value)}
-                    className="min-w-0 flex-1 bg-transparent px-2 py-[11px] text-[14.5px] outline-none focus:outline-none">
-                    <option value="">{t("choose")}</option>
-                    {teams.map((x) => <option key={x} value={x}>{x}</option>)}
-                  </select>
-                </Field>
-                <Field id="code" label={t("teamCode")} icon="key" value={f.code} onChange={set("code")} autoComplete="off" ltr error={badField === "code"} />
-              </div>
-            )}
+              autoComplete="current-password" error={badField} />
             <button type="submit" disabled={busy}
               className="transition-soft mt-1 flex w-full items-center justify-center gap-2 rounded-ctl bg-navy py-3 text-[15px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(5,30,57,.7)] hover:bg-navy-700 disabled:opacity-80">
               {busy && <span className="h-[17px] w-[17px] animate-spin rounded-full border-2 border-white/35 border-t-white" />}
-              {busy ? t(up ? "creating" : "signingIn") : t(up ? "createBtn" : "signInBtn")}
+              {busy ? t("signingIn") : t("signInBtn")}
             </button>
-            {!up && <p className="mt-4 text-center text-[13px] text-muted">{t("forgot")} <b className="text-navy">{t("askAdmin")}</b></p>}
           </form>
         </div>
       </div>
