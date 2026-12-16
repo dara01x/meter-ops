@@ -189,6 +189,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-16 · Phase 31 design ("ok start"): https://claude.ai/artifact/65uMpyAS1rtbbBo6dZ7VRQ (9 screens: seal numbers and encroachment in the field form; Omed's Excel, seals sheet, convert, delete; payments page; viewer read-only records), waiting for approval.
 - 2026-12-16 · Sidebar folds to icons ("Make the sidebar able to collapse"); build + 82 tests pass; checked in the browser (home, map, kept after reload).
 - 2026-12-16 · Section cards: phase pill removed ("if not remove it from these cards"); build + 82 tests pass; checked in the browser.
 - 2026-12-16 · Home: journey and "Your part" cards removed for all roles ("Remove these two fields for all users"); `RoleIntro.tsx` deleted; build + 82 tests pass; checked in the browser.
