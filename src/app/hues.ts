@@ -18,4 +18,4 @@ export function mixHex(a: string, b: string, w: number): string {
 }
 
 /** Each role's chip colour (users list, edit panel, My account). */
-export const ROLE_HUE = { planner: "blue", supervisor: "gold", reviewer: "green", control: "teal", engineer: "coral", manager: "violet", payments: "gold", admin: "slate" } as const;
+export const ROLE_HUE = { planner: "blue", supervisor: "gold", reviewer: "green", control: "teal", engineer: "coral", manager: "violet", payments: "gold", viewer: "teal", admin: "slate" } as const;

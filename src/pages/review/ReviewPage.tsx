@@ -29,14 +29,15 @@ const useWide = () => {
 
 // The office review (phases 18-20): every record the field sent, with status tabs and filters; the chosen record opens
 // beside the list (a full screen on the phone) with its photos, map, checks and history, to accept or return.
-export function ReviewPage() {
+// Phase 31: readOnly = the viewer's Records page (all records, search, details, photos, Excel; no actions).
+export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
   const { t } = useLanguage();
   const { role } = usePerson();
-  const canAct = role === "reviewer" || role === "admin";
+  const canAct = !readOnly && (role === "reviewer" || role === "admin");
   const wide = useWide();
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [f, setF] = useState<Filters>({ tab: "pending", team: "", type: "", range: "30d", warnOnly: false, q: "" });
+  const [f, setF] = useState<Filters>({ tab: readOnly ? "all" : "pending", team: "", type: "", range: "30d", warnOnly: false, q: "" });
   const [sel, setSel] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -100,10 +101,10 @@ export function ReviewPage() {
           <span className="ms-3 text-muted"><Icon name="search" className="h-4 w-4" /></span>
           <input value={f.q} onChange={(e) => up("q", e.target.value)} placeholder={t("rvSearch")} aria-label={t("rvSearch")} className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" />
         </div>
-        {canAct && (
+        {(canAct || readOnly) && (
           <span className="flex gap-2 md:ms-auto">
             <button type="button" disabled={!list.length || exporting} onClick={() => void excel()} className="flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[13px] font-semibold disabled:opacity-50"><Icon name="download" className="h-4 w-4" />{t("rvExcel")}</button>
-            <button type="button" disabled={!list.length} onClick={seals} className="flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[13px] font-semibold disabled:opacity-50"><Icon name="file" className="h-4 w-4" />{t("rvSeals")}</button>
+            {canAct && <button type="button" disabled={!list.length} onClick={seals} className="flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[13px] font-semibold disabled:opacity-50"><Icon name="file" className="h-4 w-4" />{t("rvSeals")}</button>}
           </span>
         )}
       </div>

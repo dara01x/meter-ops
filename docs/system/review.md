@@ -13,6 +13,7 @@ One flow: the reviewer checks a record, accepts it or returns it with reasons; t
 - **Supervisor:** `src/pages/field/ReturnedBox.tsx` on Today (reasons, note, Fix button, "waiting" while queued) and `FixReturned.tsx` (retake only the asked photos, change fields, send only what changed). Offline or network error: saved as an outbox item of kind `fix` and sent by itself.
 
 ## Notes and limits
+- **Records page (phase 31 part 4, 2026-12-17):** the viewer's page is this page read-only (`<ReviewPage readOnly />` for `/records`): opens on "All", no Accept/Return/Edit/Delete, no seals sheet; Excel of the records on screen.
 - **Phase 31 part 2 (2026-12-17):** the panel shows both seal numbers ("from the photo, check it" when read from photos) and an encroachment customer's phone; numbers in equal-width digit boxes (`EqNum` in `ReviewBits.tsx`). Under Accept/Return: Edit, Make encroachment (not on encroachment records), Delete forever (`src/pages/review/OfficeTools.tsx`, data in `src/data/review.ts`). Above the list: Excel (records on screen, mini form columns without the payment plan) and the seals sheet (company layout, right to left). Reviewer and admin only. Edits are direct updates (column grants); the history tab does not list them.
 - MapLibre's own CSS overrides Tailwind's `absolute` on its container: give the map box `position:absolute` as an inline style or it has height 0.
 - "Wrong customer" reason: the supervisor has no customer picker yet (the function supports `customer_id`).

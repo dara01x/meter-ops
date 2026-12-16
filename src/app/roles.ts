@@ -1,9 +1,10 @@
 import type { PageKey } from "./pages";
 
 // The seven roles of the contract and the menu each one sees (agreed in the phase 1 artifact),
-// plus the payments officer of encroachment customers (phase 31, from the mini form).
+// plus the payments officer of encroachment customers and the viewer who copies records (phase 31, from the mini form).
 // Hidden until built (phase 30, 2026-12-13): teams (planner), mine (supervisor), records (reviewer, manager), settings (admin).
-export type Role = "planner" | "supervisor" | "reviewer" | "control" | "engineer" | "manager" | "payments" | "admin";
+// Records is built for the viewer only (phase 31: read-only).
+export type Role = "planner" | "supervisor" | "reviewer" | "control" | "engineer" | "manager" | "payments" | "viewer" | "admin";
 
 type RoleInfo = {
   ar: string; en: string; menu: PageKey[];
@@ -28,6 +29,8 @@ export const ROLES: Record<Role, RoleInfo> = {
     part: { ar: "تتابع العمل كله من لوحات المتابعة: التقدم والمشاكل والمخزن.", en: "You follow all the work through the dashboards: progress, problems and stock." } },
   payments: { ar: "مسؤول الدفعات", en: "Payments officer", menu: ["payments", "profile"], steps: [],
     part: { ar: "تسجّل دفعات زبائن التجاوز وتتابع المتأخرين.", en: "You record the encroachment customers' payments and follow those who are late." } },
+  viewer: { ar: "مشاهد", en: "Viewer", menu: ["records", "profile"], steps: [],
+    part: { ar: "تطّلع على السجلات وتنسخها إلى نظام الشركة: بحث وتفاصيل وصور وExcel، دون تعديل.", en: "You look up records and copy them to the company system: search, details, photos and Excel, without changes." } },
   admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "dashboards", "users", "lists", "network", "meters", "tickets", "hexing", "payments", "map", "stock"], steps: [],
     part: { ar: "تدير الأشخاص: الحسابات والأدوار والفرق والقوائم.", en: "You manage the people: accounts, roles, teams and lists." } },
 };
@@ -56,7 +59,7 @@ export function splitTabs(menu: PageKey[]): { tabs: PageKey[]; more: PageKey[] }
 
 /**
  * Database role → app role. The database keeps the mini form's names: 'office' is the office reviewer.
- * Since phase 3 it also holds planner, control, engineer and manager; payments since phase 31. Anything else gives no access (null).
+ * Since phase 3 it also holds planner, control, engineer and manager; payments and viewer since phase 31. Anything else gives no access (null).
  */
 export function roleFromDb(dbRole: string | null | undefined): Role | null {
   switch (dbRole) {
@@ -68,6 +71,7 @@ export function roleFromDb(dbRole: string | null | undefined): Role | null {
     case "engineer": return "engineer";
     case "manager": return "manager";
     case "payments": return "payments";
+    case "viewer": return "viewer";
     default: return null;
   }
 }
@@ -75,11 +79,11 @@ export function roleFromDb(dbRole: string | null | undefined): Role | null {
 /** App role → database role ('reviewer' is stored as 'office' for the mini form). */
 export const roleToDb = (r: Role): string => (r === "reviewer" ? "office" : r);
 
-/** Every role the database knows, in the order of the "Add user" list. viewer works in the mini form only (until phase 31 part 4). */
+/** Every role the database knows, in the order of the "Add user" list. */
 export const DB_ROLES: { db: string; ar: string; en: string }[] = [
   { db: "planner", ...pick("planner") }, { db: "supervisor", ...pick("supervisor") }, { db: "office", ...pick("reviewer") },
   { db: "control", ...pick("control") }, { db: "engineer", ...pick("engineer") }, { db: "manager", ...pick("manager") },
-  { db: "payments", ...pick("payments") }, { db: "viewer", ar: "مشاهد", en: "Viewer" },
+  { db: "payments", ...pick("payments") }, { db: "viewer", ...pick("viewer") },
   { db: "admin", ...pick("admin") },
 ];
 function pick(r: Role) { return { ar: ROLES[r].ar, en: ROLES[r].en }; }
