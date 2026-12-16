@@ -4,7 +4,6 @@ import { HUES, mixHex } from "@/app/hues";
 import { PAGES, type PageKey } from "@/app/pages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { usePageText } from "@/components/layout/usePage";
-import { PhasePill } from "./PhasePill";
 
 // A section card: computer = tall card with a colour wash from the top corner; phone = a row with a wash from the start.
 export function PageCard({ page }: { page: PageKey }) {
@@ -33,8 +32,7 @@ export function PageCard({ page }: { page: PageKey }) {
           <b className="text-[15px] md:text-base">{title}</b>
           <span className="text-[12.5px] leading-relaxed text-muted md:text-[13px]">{about}</span>
         </span>
-        <span className="flex items-center justify-between md:mt-2.5">
-          <span className="hidden md:inline"><PhasePill page={page} /></span>
+        <span className="flex items-center justify-end md:mt-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-full transition-transform duration-200 group-hover:translate-x-[3px] rtl:group-hover:-translate-x-[3px]"
             style={{ background: h.tint, color: h.color }}>
             <Icon name="arrow" className="h-4 w-4 rtl:-scale-x-100" />

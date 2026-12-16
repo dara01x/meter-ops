@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-16: Section cards no longer show the build phase ("Phase 28" etc.); it was only for building (Dara: "Do we need to list in what phase these section were made? if not remove it").
 - 2026-12-16: Home page: the meter's journey and "Your part" cards removed for every role (Dara: "Remove these two fields for all users they are not nesseracry"). Screens only.
 - 2026-12-16: Teams are managed in one place only: the Teams tab is taken off the Users page; the Lists page team panel got the members picker (Dara: "move it from the users page to the list page"). Screens only.
 - 2026-12-16: The full app has no sign-up; the administrator adds people (name, email, role from all 9, team, the password the person will use) and teams with their members on the Users page, and can upload anyone's photo (Dara: "remove signing up from the large app, and make the admin able to add users", "admin able also to add teams and their members", "Approved build it", "make the admin able to uplade profile picture for the employees"). The mini form keeps its own sign-up until the switch.
