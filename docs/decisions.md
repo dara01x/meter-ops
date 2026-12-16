@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-16: Phase 31 approved with the viewer read-only Records page (Dara: "Approved with viewer"). The supervisor's fix of a returned meter may also correct the seal numbers (migration `resend_seal_numbers`).
 - 2026-12-16: The computer sidebar can fold to icons only (button beside the logo; remembered on the device; the map resizes with it) (Dara: "Make the sidebar able to collapse").
 - 2026-12-16: Section cards no longer show the build phase ("Phase 28" etc.); it was only for building (Dara: "Do we need to list in what phase these section were made? if not remove it").
 - 2026-12-16: Home page: the meter's journey and "Your part" cards removed for every role (Dara: "Remove these two fields for all users they are not nesseracry"). Screens only.

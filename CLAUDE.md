@@ -67,7 +67,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** Dara asks the client the step questions; phase 31 before the switch; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
-- 2026-12-16 · "what now?" → what is left; "ok start" → phase 31 design https://claude.ai/artifact/65uMpyAS1rtbbBo6dZ7VRQ (copy `docs/artifacts/phase-31-mini-features.html`), waiting for approval + the viewer question.
+- 2026-12-16 · "what now?" → what is left; "ok start" → phase 31 design https://claude.ai/artifact/65uMpyAS1rtbbBo6dZ7VRQ (copy `docs/artifacts/phase-31-mini-features.html`), → "Approved with viewer". Database check: one gap; migration `20261216220000_resend_seal_numbers` (supervisor's fix may correct seal numbers) tested in a rolled-back transaction, **not pushed**. Screens next (Sonnet).
 - 2026-12-16 · "also - Make the sidebar able to collapse" → done, "Push to main" (live).
 - 2026-12-16 · [screenshot of the section cards] "Do we need to list in what phase these section were made? if not remove it from these cards" → not needed; removed, "Push to main" (live).
 - 2026-12-16 · [screenshot of the journey and "Your part" cards] "Remove these two fields for all users they are not nesseracry." → removed from the home page, "Push to main" (live).
