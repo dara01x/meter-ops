@@ -64,7 +64,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** step pages 2-6; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
-- 2026-12-16 · Step pages: "It is too much details and hard to understand. Can you make it just the main point and what that is and what we will do? And when we reach a phase that you have a question, please tell me so I can ask the client." → each step page: what it is, how (3 lines), where we are, what we will do, ask the client.
+- 2026-12-16 · Step pages: "It is too much details and hard to understand. Can you make it just the main point and what that is and what we will do? And when we reach a phase that you have a question, please tell me so I can ask the client." → then "you're doing too much words. I just want to see the screens of what will it happen." → each step page = the screens in order, a 3-5 word caption each, and the client question if any.
 - 2026-12-16 · "what is that fix for" (1,000-row limit) → explained; "yes" → built; "Push to main".
 - 2026-12-16 · "also make omed able to delete installations" → "Erase it forever", "Any, reason required (Recommended)", design approved ("Approved build it"), "Push to main".
 - 2026-12-16 · Client photo: "although these numbers are the same a ount it seems like some numbers are less than other becuse they are not the same scale, how can we fix this and show me in an artifact befor you built" → "Build option A", "Push to main".
