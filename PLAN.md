@@ -189,6 +189,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-16 · Sidebar folds to icons ("Make the sidebar able to collapse"); build + 82 tests pass; checked in the browser (home, map, kept after reload).
 - 2026-12-16 · Section cards: phase pill removed ("if not remove it from these cards"); build + 82 tests pass; checked in the browser.
 - 2026-12-16 · Home: journey and "Your part" cards removed for all roles ("Remove these two fields for all users"); `RoleIntro.tsx` deleted; build + 82 tests pass; checked in the browser.
 - 2026-12-16 · Teams moved from the Users page to the Lists page ("move it from the users page to the list page"): Teams tab removed, members picker added to the team panel (`TeamMembers.tsx`); screens only, build + 82 tests pass, checked in the browser with the demo admin.

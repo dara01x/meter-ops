@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { ROLES } from "@/app/roles";
 import { isPageKey } from "@/app/pages";
@@ -25,13 +26,20 @@ export function AppShell() {
   const title = isPageKey(page) ? text(page).title : "";
   const isFirst = page === r.menu[0];
   const comma = lang === "ar" ? "، " : ", ";
+  // Computer only: the sidebar can be folded to its icons; the choice is kept on this device.
+  const [folded, setFolded] = useState(() => localStorage.getItem("sidebarFolded") === "1");
+  const toggleFold = () => {
+    setFolded((f) => { localStorage.setItem("sidebarFolded", f ? "0" : "1"); return !f; });
+    // The map listens to window size only; tell it the space changed once the sidebar has moved.
+    setTimeout(() => window.dispatchEvent(new Event("resize")), 220);
+  };
 
   return (
     <HeaderActionProvider>
     <OutboxRunner userId={person.id} />
-    <div className="grid h-full md:grid-cols-[260px_minmax(0,1fr)]">
+    <div className={`grid h-full transition-[grid-template-columns] duration-200 ${folded ? "md:grid-cols-[76px_minmax(0,1fr)]" : "md:grid-cols-[260px_minmax(0,1fr)]"}`}>
       <div className="hidden min-h-0 md:flex md:flex-col">
-        <Sidebar menu={r.menu} userName={person.name} roleName={roleName} avatarUrl={person.avatarUrl} onSignOut={signOut} />
+        <Sidebar menu={r.menu} userName={person.name} roleName={roleName} avatarUrl={person.avatarUrl} onSignOut={signOut} folded={folded} onToggle={toggleFold} />
       </div>
       <div className="flex min-h-0 min-w-0 flex-col">
         <div className="md:hidden">
