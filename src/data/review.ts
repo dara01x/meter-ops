@@ -25,8 +25,10 @@ export type ReviewRow = {
   notes: string | null; status: InstallStatus; review_note: string | null; reviewed_by: string | null; reviewed_at: string | null;
   submitted_by: string; submitted_at: string; captured_at: string | null; source: "mini" | "app"; new_serial_scanned: boolean; is_encroachment: boolean;
   checks: Flag[]; return_reasons: Reason[] | null; retake_photos: PhotoKey[] | null; resent_at: string | null; work_task: string | null;
+  // Phase 31: typed seal numbers (older ones read from the photos are marked), and the encroachment customer's phone.
+  seal_top_no: string | null; seal_bottom_no: string | null; seal_from_photo: boolean; customer_phone: string | null;
 };
-const COLS = "id, task_id, team, technician, customer_name, customer_account, customer_id, area, feeder, transformer, transformer_id, meter_type, old_serial, old_reading, new_serial, new_reading, latitude, longitude, gps_accuracy_m, photo_old, photo_new, photo_final, photo_seal_top, photo_seal_bottom, photo_coupon, notes, status, review_note, reviewed_by, reviewed_at, submitted_by, submitted_at, captured_at, source, new_serial_scanned, is_encroachment, checks, return_reasons, retake_photos, resent_at, work_task";
+const COLS = "id, task_id, team, technician, customer_name, customer_account, customer_id, area, feeder, transformer, transformer_id, meter_type, old_serial, old_reading, new_serial, new_reading, latitude, longitude, gps_accuracy_m, photo_old, photo_new, photo_final, photo_seal_top, photo_seal_bottom, photo_coupon, notes, status, review_note, reviewed_by, reviewed_at, submitted_by, submitted_at, captured_at, source, new_serial_scanned, is_encroachment, checks, return_reasons, retake_photos, resent_at, work_task, seal_top_no, seal_bottom_no, seal_from_photo, customer_phone";
 
 /** Every record for the review, encroachment ones too (their payment parts are not read here), oldest first. */
 export async function listReview(): Promise<ReviewRow[]> {
@@ -91,6 +93,7 @@ export async function listMyReturned(userId: string): Promise<ReviewRow[]> {
 
 export type FixFields = Partial<{
   new_serial: string; new_reading: number | null; old_serial: string | null; old_reading: number | null; technician: string; meter_type: MeterType; notes: string | null;
+  seal_top_no: string | null; seal_bottom_no: string | null;
 }>;
 export type FixInput = { installationId: string; clientId: string; userId: string; fields: FixFields; photos: Partial<Record<PhotoKey, Blob>> };
 

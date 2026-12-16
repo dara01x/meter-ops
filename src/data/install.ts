@@ -27,6 +27,22 @@ export type TaskInstallation = { id: string; task_id: string; customer_name: str
 export function digits(s: string): string {
   return s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\D/g, "");
 }
+/** A seal number as the database accepts it: 3 to 15 digits. */
+export const sealOk = (s: string) => /^\d{3,15}$/.test(digits(s));
+/** A phone as the database keeps it (07XXXXXXXXX): +964 / 00964 / 964 become 0; "" if nothing typed. */
+export function cleanPhone(s: string): string {
+  return digits(s.replace(/^\s*(\+|00)?\s*964/, "0"));
+}
+export const phoneOk = (s: string) => /^07\d{9}$/.test(s);
+/** Encroachment payment plans: number of instalments → amount of each (set by the administrator). */
+export async function listPlans(): Promise<Record<number, number>> {
+  const { data, error } = await supabase.from("encroachment_plans").select("instalments, amount_each");
+  if (error) throw error;
+  return Object.fromEntries((data ?? []).map((p) => [p.instalments as number, Number(p.amount_each)]));
+}
+/** An encroachment customer (no account; pays for the meter): phone may be empty, plan 1-3, the first payment taken now. */
+export type EncInput = { phone: string; plan: 1 | 2 | 3; receipt: string };
+
 /** A reading like "34897" or "123.5" (Arabic digits and a comma allowed); null if empty, NaN if not a number. */
 export function readingOf(s: string): number | null {
   const x = s.trim().replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/،/g, ".").replace(/,/g, ".");
@@ -73,6 +89,10 @@ export type SendInput = {
   clientId: string; userId: string; taskId: string; transformerId: number; technician: string; customerId: number | null;
   account: string; customerName: string; meterType: MeterType; oldSerial: string; oldReading: number | null;
   newSerial: string; scanned: boolean; notes: string; fix: Fix; photos: Partial<Record<PhotoKey, Blob>>;
+  /** Typed seal numbers (phase 31). Older records waiting in the outbox may not have them. */
+  sealTop?: string; sealBottom?: string;
+  /** Set when the customer is an encroachment customer (phase 31). */
+  enc?: EncInput | null;
   /** From the outbox: when the meter was saved on the phone (the database works out how late it is from the phone's clock at sending). */
   capturedAt?: string;
 };
@@ -108,6 +128,9 @@ export async function sendInstallation(i: SendInput): Promise<string> {
     photo_coupon: paths.coupon, notes: i.notes.trim() || null, submitted_by: i.userId,
     work_task: i.taskId, customer_id: i.customerId, transformer_id: i.transformerId, new_serial_scanned: i.scanned,
     captured_at: i.capturedAt ?? null, phone_sent_at: i.capturedAt ? new Date().toISOString() : null,
+    seal_top_no: digits(i.sealTop ?? "") || null, seal_bottom_no: digits(i.sealBottom ?? "") || null,
+    // The database makes the payment schedule from these and records instalment 1 as received (same as the mini form).
+    ...(i.enc ? { is_encroachment: true, customer_phone: cleanPhone(i.enc.phone) || null, payment_plan: i.enc.plan, first_receipt_no: digits(i.enc.receipt) || null } : {}),
   };
   const { error } = await supabase.from("installations").insert(row);
   if (error) {

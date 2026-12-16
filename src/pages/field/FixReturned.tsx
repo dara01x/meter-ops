@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
-import { digits, PHOTOS, readingOf, SendFailed, type PhotoKey } from "@/data/install";
+import { digits, PHOTOS, readingOf, sealOk, SendFailed, type PhotoKey } from "@/data/install";
 import { photoUrls, resendInstallation, type FixFields, type Reason, type ReviewRow } from "@/data/review";
 import { flush, queueFix } from "@/data/outbox";
 import { shrinkPhoto } from "@/lib/photo";
@@ -21,7 +21,7 @@ export function FixReturned({ row, userId, onClose, onSent }: { row: ReviewRow; 
   const clientId = useRef(crypto.randomUUID()); // one id for this fix: a retry never makes a second one
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [fresh, setFresh] = useState<Partial<Record<PhotoKey, { blob: Blob; url: string }>>>({});
-  const [d, setD] = useState({ newSerial: row.new_serial, newReading: row.new_reading == null ? "" : String(row.new_reading), oldSerial: row.old_serial ?? "", oldReading: row.old_reading == null ? "" : String(row.old_reading), technician: row.technician ?? "", notes: row.notes ?? "" });
+  const [d, setD] = useState({ newSerial: row.new_serial, newReading: row.new_reading == null ? "" : String(row.new_reading), oldSerial: row.old_serial ?? "", oldReading: row.old_reading == null ? "" : String(row.old_reading), technician: row.technician ?? "", notes: row.notes ?? "", sealTop: row.seal_top_no ?? "", sealBottom: row.seal_bottom_no ?? "" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const asked = row.retake_photos ?? [];
@@ -48,6 +48,8 @@ export function FixReturned({ row, userId, onClose, onSent }: { row: ReviewRow; 
     if (d.oldSerial.trim() && !/^\d{1,20}$/.test(os)) return setErr(t("ifReqOldReading"));
     if (Number.isNaN(nr) || Number.isNaN(or)) return setErr(t("ifReqOldReading"));
     if (row.source === "app" && !d.technician.trim()) return setErr(t("rvFixTechNeeded"));
+    const st = digits(d.sealTop), sb = digits(d.sealBottom);
+    if ((st && !sealOk(st)) || (sb && !sealOk(sb))) return setErr(t("ifSealBad"));
     const missing = asked.filter((k) => !fresh[k]);
     if (missing.length) return setErr(t("rvFixNeedPhoto").replace("{p}", missing.map((k) => t(PH_LABEL[k])).join(lang === "ar" ? "، " : ", ")));
     // Only what changed is sent.
@@ -58,6 +60,8 @@ export function FixReturned({ row, userId, onClose, onSent }: { row: ReviewRow; 
     if (or !== (row.old_reading ?? null)) fields.old_reading = or;
     if (d.technician.trim() !== (row.technician ?? "")) fields.technician = d.technician.trim();
     if ((d.notes.trim() || null) !== (row.notes ?? null)) fields.notes = d.notes.trim() || null;
+    if ((st || null) !== (row.seal_top_no ?? null)) fields.seal_top_no = st || null;
+    if ((sb || null) !== (row.seal_bottom_no ?? null)) fields.seal_bottom_no = sb || null;
     const blobs: Partial<Record<PhotoKey, Blob>> = {};
     for (const k of Object.keys(fresh) as PhotoKey[]) blobs[k] = fresh[k]!.blob;
     if (!Object.keys(fields).length && !Object.keys(blobs).length) return setErr(t("rvFixNoChange"));
@@ -123,6 +127,10 @@ export function FixReturned({ row, userId, onClose, onSent }: { row: ReviewRow; 
             {field("fx-nr", t("rvDNewReading"), <input id="fx-nr" className={input} inputMode="decimal" dir="ltr" value={d.newReading} onChange={(e) => up({ newReading: e.target.value })} autoComplete="off" />)}
             {field("fx-os", t("ifOldSerial"), <input id="fx-os" className={input} inputMode="numeric" dir="ltr" value={d.oldSerial} onChange={(e) => up({ oldSerial: e.target.value })} autoComplete="off" />)}
             {field("fx-or", t("ifOldReading"), <input id="fx-or" className={input} inputMode="decimal" dir="ltr" value={d.oldReading} onChange={(e) => up({ oldReading: e.target.value })} autoComplete="off" />)}
+            <div className="grid grid-cols-2 gap-2">
+              {field("fx-st", t("ifSealTopNo"), <input id="fx-st" className={input} inputMode="numeric" dir="ltr" value={d.sealTop} onChange={(e) => up({ sealTop: e.target.value })} autoComplete="off" />)}
+              {field("fx-sb", t("ifSealBottomNo"), <input id="fx-sb" className={input} inputMode="numeric" dir="ltr" value={d.sealBottom} onChange={(e) => up({ sealBottom: e.target.value })} autoComplete="off" />)}
+            </div>
             {field("fx-t", t("ifTech"), <input id="fx-t" className={input} value={d.technician} onChange={(e) => up({ technician: e.target.value })} autoComplete="off" />)}
             {field("fx-n", t("ifNotes"), <textarea id="fx-n" className={`${input} min-h-[64px]`} value={d.notes} onChange={(e) => up({ notes: e.target.value })} />)}
           </section>

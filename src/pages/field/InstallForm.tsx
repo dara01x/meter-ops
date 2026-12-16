@@ -7,7 +7,7 @@ import type { Fix } from "@/data/work";
 import { getFix, watchLocation } from "@/lib/location";
 import { shrinkPhoto } from "@/lib/photo";
 import {
-  PHOTOS, SendFailed, digits, metresBetween, precheck, readingOf, sendInstallation,
+  PHOTOS, SendFailed, cleanPhone, digits, listPlans, metresBetween, phoneOk, precheck, readingOf, sealOk, sendInstallation,
   type MeterType, type NearCustomer, type PhotoKey, type Precheck, type SendInput, type TaskTransformer,
 } from "@/data/install";
 import { areaFind, areaNear, areaTransformers, flush, listOutbox, queueMeter, removeItem, type OutItem } from "@/data/outbox";
@@ -21,9 +21,19 @@ import { ScanDialog } from "./ScanDialog";
 type Draft = {
   clientId: string; technician: string; customer: NearCustomer | null; account: string; custName: string; manual: boolean;
   trId: number | null; meterType: MeterType | ""; oldSerial: string; oldReading: string; newSerial: string; scanned: boolean; notes: string;
+  // Phase 31: typed seal numbers, and the encroachment customer (no account; pays for the meter, the first payment now).
+  sealTop: string; sealBottom: string; enc: boolean; phone: string; plan: 0 | 1 | 2 | 3; got: boolean; receipt: string;
 };
 const PHOTO_LABEL: Record<PhotoKey, StringKey> = { old: "ifPhOld", new: "ifPhNew", final: "ifPhFinal", seal_top: "ifPhSealTop", seal_bottom: "ifPhSealBottom", coupon: "ifPhCoupon" };
-const fresh = (technician: string): Draft => ({ clientId: crypto.randomUUID(), technician, customer: null, account: "", custName: "", manual: false, trId: null, meterType: "", oldSerial: "", oldReading: "", newSerial: "", scanned: false, notes: "" });
+const fresh = (technician: string): Draft => ({
+  clientId: crypto.randomUUID(), technician, customer: null, account: "", custName: "", manual: false, trId: null, meterType: "", oldSerial: "", oldReading: "", newSerial: "", scanned: false, notes: "",
+  sealTop: "", sealBottom: "", enc: false, phone: "", plan: 0, got: false, receipt: "",
+});
+/** Today in Iraq (YYYY-MM-DD) and a date k months later (the last day of a short month if needed), as the database counts them. */
+const iraqToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Baghdad" });
+const plusMonths = (iso: string, k: number) => { const [y, m, d] = iso.split("-").map(Number); const last = new Date(Date.UTC(y, m + k, 0)).getUTCDate(); return new Date(Date.UTC(y, m - 1 + k, Math.min(d, last))).toISOString().slice(0, 10); };
+const dmy = (iso: string) => iso.split("-").reverse().join("/");
+const PLANS_KEY = "mo-enc-plans";
 
 const input = "w-full rounded-ctl border-[1.5px] border-line bg-paper px-3 py-2.5 text-[15px] outline-none focus:border-navy-200";
 const label = "mb-1 block text-[12.5px] text-muted";
@@ -37,6 +47,7 @@ function draftOf(it: OutItem): Draft {
     clientId: crypto.randomUUID(), // a new record number: the refused one never got in, and its photos stay where they are
     technician: m.technician, customer, account: m.account, custName: m.customerName, manual: !customer, trId: m.transformerId,
     meterType: m.meterType, oldSerial: m.oldSerial, oldReading: m.oldReading == null ? "" : String(m.oldReading), newSerial: m.newSerial, scanned: m.scanned, notes: m.notes,
+    sealTop: m.sealTop ?? "", sealBottom: m.sealBottom ?? "", enc: !!m.enc, phone: m.enc?.phone ?? "", plan: m.enc?.plan ?? 0, got: !!m.enc, receipt: m.enc?.receipt ?? "",
   };
 }
 
@@ -51,12 +62,18 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
   }, []);
   const [d, setD] = useState<Draft>(() => {
     if (fixItem?.meter) return draftOf(fixItem);
-    try { const s = JSON.parse(localStorage.getItem(key) || "null") as Draft | null; if (s?.clientId) return s; } catch { /* no draft */ }
+    // A draft from before phase 31 lacks the new boxes: they start empty.
+    try { const s = JSON.parse(localStorage.getItem(key) || "null") as Draft | null; if (s?.clientId) return { ...fresh(s.technician ?? ""), ...s }; } catch { /* no draft */ }
     let tech = ""; try { tech = localStorage.getItem(techKey) ?? ""; } catch { /* none */ }
     return fresh(tech);
   });
   const up = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   useEffect(() => { if (fixItem) return; try { localStorage.setItem(key, JSON.stringify(d)); } catch { /* full: the form still works */ } }, [d, key, fixItem]);
+
+  // encroachment plan amounts (kept on the phone for working without internet)
+  const [plans, setPlans] = useState<Record<number, number>>(() => { try { return JSON.parse(localStorage.getItem(PLANS_KEY) || "{}"); } catch { return {}; } });
+  useEffect(() => { listPlans().then((p) => { setPlans(p); try { localStorage.setItem(PLANS_KEY, JSON.stringify(p)); } catch { /* fine */ } }).catch(() => {}); }, []);
+  const money = (n: number | undefined) => (n == null ? "" : `${n.toLocaleString("en-US")} ${t("ifIqd")}`);
 
   // location, the task's transformers, the customers nearby
   const [fix, setFix] = useState<Fix | null>(null);
@@ -103,8 +120,10 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
   };
   const photosNeeded = PHOTOS.filter((p) => p.required || (p.key === "old" && digits(d.oldSerial))).map((p) => p.key);
   const photosLeft = photosNeeded.filter((k) => !photos[k]);
-  const hasCustomer = !!d.customer || !!digits(d.account);
-  const fieldsLeft = [!d.technician.trim(), !hasCustomer && !(d.customer?.kind === "encroachment"), !d.meterType, !digits(d.newSerial)].filter(Boolean).length;
+  // An encroachment customer needs a name (the account may be empty); any other customer a chosen house or an account.
+  const encName = (d.custName.trim() || d.customer?.name || "").trim();
+  const hasCustomer = d.enc ? !!encName : !!d.customer || !!digits(d.account);
+  const fieldsLeft = [!d.technician.trim(), !hasCustomer, !d.meterType, !digits(d.newSerial), !sealOk(d.sealTop), !sealOk(d.sealBottom), d.enc && !d.plan, d.enc && !d.got].filter(Boolean).length;
   const ready = fieldsLeft === 0 && photosLeft.length === 0 && !!fix;
   const leftText = [fieldsLeft ? t("ifLeftFields").replace("{n}", String(fieldsLeft)) : "", photosLeft.length ? t("ifLeftPhotos").replace("{n}", String(photosLeft.length)) : "", fix ? "" : t("ifLeftLoc")].filter(Boolean).join(" · ");
 
@@ -119,13 +138,20 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
   const send = useCallback(async (anyway: boolean) => {
     setError(null);
     if (!d.technician.trim()) return fail(t("ifReqTech"));
-    if (!hasCustomer) return fail(t("ifReqAccount"));
+    if (d.enc) {
+      if (!encName) return fail(t("ifReqName"));
+      if (cleanPhone(d.phone) && !phoneOk(cleanPhone(d.phone))) return fail(t("ifNeedPhone"));
+      if (!d.plan) return fail(t("ifNeedPlan"));
+      if (!d.got) return fail(t("ifNeedGot"));
+    } else if (!hasCustomer) return fail(t("ifReqAccount"));
     if (!d.meterType) return fail(t("ifReqType"));
     const newSerial = digits(d.newSerial);
     if (!newSerial) return fail(t("ifReqNew"));
     const reading = readingOf(d.oldReading);
     if (Number.isNaN(reading)) return fail(t("ifReqOldReading"));
     for (const k of photosNeeded) if (!photos[k]) return fail(t("ifReqPhoto").replace("{p}", t(PHOTO_LABEL[k])));
+    if (!digits(d.sealTop) || !digits(d.sealBottom)) return fail(t("ifReqSeal"));
+    if (!sealOk(d.sealTop) || !sealOk(d.sealBottom)) return fail(t("ifSealBad"));
     setBusy(true);
     const f = fix ?? await getFix(15_000);
     if (!f) return fail(t("ifReqLoc"));
@@ -148,8 +174,9 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
       const blobs: Partial<Record<PhotoKey, Blob>> = {}; for (const k of Object.keys(photos) as PhotoKey[]) blobs[k] = photos[k]!.blob;
       const input: SendInput = {
         clientId: d.clientId, userId, taskId: task.id, transformerId: trId!, technician: d.technician, customerId: d.customer?.id ?? null, account,
-        customerName: d.custName, meterType: d.meterType as MeterType, oldSerial: digits(d.oldSerial), oldReading: reading, newSerial, scanned: d.scanned,
-        notes: d.notes, fix: f, photos: blobs,
+        customerName: d.enc ? encName : d.custName, meterType: d.meterType as MeterType, oldSerial: digits(d.oldSerial), oldReading: reading, newSerial, scanned: d.scanned,
+        notes: d.notes, fix: f, photos: blobs, sealTop: digits(d.sealTop), sealBottom: digits(d.sealBottom),
+        enc: d.enc && d.plan ? { phone: d.phone, plan: d.plan, receipt: d.receipt } : null,
       };
       const keep = async () => { await queueMeter({ userId, taskId: task.id, taskCode: task.code, taskArea: task.area }, input, d.custName || d.customer?.name || account, fixItem?.id); void flush(userId); return ""; };
       let code = "", queued = false;
@@ -160,13 +187,13 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
         catch (e) { if (e instanceof SendFailed && e.kind === "network") { code = await keep(); queued = true; } else throw e; }
       }
       try { localStorage.setItem(techKey, d.technician.trim()); localStorage.removeItem(key); } catch { /* fine */ }
-      setSent({ code, queued, summary: [[t("ifSumCustomer"), d.custName || d.customer?.name || "—"], [t("ifSumAccount"), account || "—"], [t("ifSumNew"), newSerial], [t("ifSumPhotos"), `${Object.keys(photos).length}`], [t("ifSumLoc"), `±${Math.round(f.acc)} m`]] });
+      setSent({ code, queued, summary: [[t("ifSumCustomer"), (d.enc ? encName : d.custName || d.customer?.name) || "—"], [t("ifSumAccount"), account || "—"], ...(d.enc ? [[t("ifPlan"), t(`ifP${d.plan}` as StringKey)] as [string, string]] : []), [t("ifSumNew"), newSerial], [t("ifSumPhotos"), `${Object.keys(photos).length}`], [t("ifSumLoc"), `±${Math.round(f.acc)} m`]] });
       setBusy(false); onSent();
     } catch (e) {
       if (e instanceof SendFailed) fail(e.kind === "network" ? t("ifNeedNet") : e.kind === "duplicate" ? t("ifDupSerial").replace("{c}", "") : t("ifRefused").replace("{m}", e.detail));
       else fail(t("ifNeedNet"));
     }
-  }, [d, fix, hasCustomer, photos, photosNeeded, t, task.id, task.code, task.area, trId, userId, key, techKey, onSent, fixItem]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [d, fix, hasCustomer, encName, photos, photosNeeded, t, task.id, task.code, task.area, trId, userId, key, techKey, onSent, fixItem]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const again = () => { setSent(null); setPhotos({}); setWarns(null); setError(null); setQ(""); nearAt.current = null; setD(fresh(d.technician.trim())); };
   const close = () => { onClose(); };
@@ -247,13 +274,20 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
       </div>
 
       {sec(1, t("ifS1"), hasCustomer, <>
+        <div className="mb-2.5 flex items-center justify-between gap-3 rounded-ctl border border-line px-3 py-2.5">
+          <span className="min-w-0"><b className="block text-[13.5px]">{t("ifEncT")}</b><small className="text-[11.5px] text-muted">{t("ifEncS")}</small></span>
+          <button type="button" role="switch" aria-checked={d.enc} aria-label={t("ifEncT")} onClick={() => up(d.enc ? { enc: false, plan: 0, got: false } : { enc: true })}
+            className={`relative h-[26px] w-[46px] flex-none rounded-full transition-soft ${d.enc ? "bg-[#2c8650]" : "bg-line"}`}>
+            <span className={`absolute top-[3px] h-5 w-5 rounded-full bg-white shadow transition-all ${d.enc ? "[inset-inline-start:23px]" : "[inset-inline-start:3px]"}`} />
+          </button>
+        </div>
         {d.customer || d.manual ? (
           <>
             {d.customer && cust(d.customer, true)}
             {d.manual && (<>
-              <label className={label} htmlFor="if-acc">{t("ifAccount")} <span className="text-bad">*</span></label>
+              <label className={label} htmlFor="if-acc">{t("ifAccount")} {d.enc ? <span className="text-faint">({t("ifOptional")})</span> : <span className="text-bad">*</span>}</label>
               <input id="if-acc" className={input} inputMode="numeric" value={d.account} onChange={(e) => up({ account: e.target.value })} autoComplete="off" dir="ltr" />
-              <label className={`${label} mt-2`} htmlFor="if-cn">{t("ifCustName")} <span className="text-faint">({t("ifOptional")})</span></label>
+              <label className={`${label} mt-2`} htmlFor="if-cn">{t("ifCustName")} {d.enc ? <span className="text-bad">*</span> : <span className="text-faint">({t("ifOptional")})</span>}</label>
               <input id="if-cn" className={input} value={d.custName} onChange={(e) => up({ custName: e.target.value })} autoComplete="off" />
             </>)}
             <button type="button" onClick={() => up({ customer: null, manual: false, account: "", custName: "" })} className="mt-2 text-[13px] font-semibold text-navy-500">{t("ifChange")}</button>
@@ -270,6 +304,48 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
             </label>
             <button type="button" onClick={() => up({ manual: true, customer: null })} className="mt-2 flex w-full items-center gap-2 rounded-ctl border border-line px-3 py-2.5 text-[13px] text-muted"><Icon name="plus" className="h-4 w-4" />{t("ifManual")}</button>
           </>
+        )}
+        {d.enc && (
+          <div className="mt-3 flex flex-col gap-2.5 rounded-ctl bg-paper-2 p-2.5">
+            {!d.manual && !d.customer?.name && (<div>
+              <label className={label} htmlFor="if-en">{t("ifCustName")} <span className="text-bad">*</span></label>
+              <input id="if-en" className={input} value={d.custName} onChange={(e) => up({ custName: e.target.value })} autoComplete="off" />
+            </div>)}
+            <div>
+              <label className={label} htmlFor="if-ph">{t("ifPhone")} <span className="text-faint">({t("ifOptional")})</span></label>
+              <input id="if-ph" className={input} type="tel" inputMode="numeric" dir="ltr" value={d.phone} onChange={(e) => up({ phone: e.target.value })} autoComplete="off" placeholder="07XXXXXXXXX" />
+              <p className="m-0 mt-1 text-[11.5px] text-muted">{t("ifPhoneH")}</p>
+            </div>
+            <div>
+              <span className={label}>{t("ifPlan")} <span className="text-bad">*</span></span>
+              <div className="grid grid-cols-3 gap-1 rounded-ctl bg-paper p-1" role="radiogroup" aria-label={t("ifPlan")}>
+                {([1, 2, 3] as const).map((n) => (
+                  <button key={n} type="button" role="radio" aria-checked={d.plan === n} onClick={() => up({ plan: n })}
+                    className={`rounded-[9px] px-1 py-2 text-[12.5px] ${d.plan === n ? "bg-navy font-semibold text-white" : "text-muted"}`}>{t(`ifP${n}` as StringKey)}</button>
+                ))}
+              </div>
+            </div>
+            {d.plan > 0 && (
+              <div>
+                <span className={label}>{t("ifSched")}</span>
+                {Array.from({ length: d.plan }, (_, i) => (
+                  <div key={i} className={`mb-1 flex items-center gap-2 rounded-[10px] border px-2.5 py-1.5 text-[12.5px] ${i ? "border-line bg-paper" : "border-gold/50 bg-gold-50"}`}>
+                    <span className="grid h-5 w-5 place-items-center rounded-full bg-navy text-[11px] font-bold text-white">{i + 1}</span>
+                    <b className="flex-1 font-semibold">{i ? <>{t("ifDueOn")} <bdi dir="ltr">{dmy(plusMonths(iraqToday(), i))}</bdi></> : t("ifNowLbl")}</b>
+                    <span dir="ltr">{money(plans[d.plan])}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <label className="flex items-center gap-2.5 text-[13px]">
+              <input type="checkbox" checked={d.got} onChange={(e) => up({ got: e.target.checked })} className="h-[18px] w-[18px] accent-navy" />
+              <span>{t("ifGotIt")}{d.plan ? <>: <bdi dir="ltr">{money(plans[d.plan])}</bdi></> : null} <span className="text-bad">*</span></span>
+            </label>
+            <div>
+              <label className={label} htmlFor="if-rc">{t("ifRcpt")} <span className="text-faint">({t("ifOptional")})</span></label>
+              <input id="if-rc" className={input} inputMode="numeric" dir="ltr" value={d.receipt} onChange={(e) => up({ receipt: e.target.value })} autoComplete="off" />
+            </div>
+          </div>
         )}
         {trs.length > 0 && (
           <div className="mt-3"><span className={label}>{t("ifTransformer")}</span>
@@ -305,7 +381,7 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
         <button type="button" onClick={() => setScan(true)} className="mt-2 flex w-full items-center justify-center gap-2 rounded-ctl bg-navy py-3 text-sm font-semibold text-white"><Icon name="scan" className="h-[18px] w-[18px] text-gold" />{t("ifScan")}</button>
       </>)}
 
-      {sec(3, t("ifS3"), photosLeft.length === 0, (
+      {sec(3, t("ifS3"), photosLeft.length === 0 && sealOk(d.sealTop) && sealOk(d.sealBottom), (<>
         <div className="grid grid-cols-3 gap-[7px]">
           {PHOTOS.map((p) => {
             const got = photos[p.key], need = photosNeeded.includes(p.key);
@@ -321,7 +397,16 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
             );
           })}
         </div>
-      ))}
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          {([["sealTop", "ifSealTopNo", "if-st"], ["sealBottom", "ifSealBottomNo", "if-sb"]] as const).map(([k, l, id]) => (
+            <div key={k}>
+              <label className={label} htmlFor={id}>{t(l)} <span className="text-bad">*</span></label>
+              <input id={id} className={`${input} ${digits(d[k]) && !sealOk(d[k]) ? "border-gold" : ""}`} inputMode="numeric" dir="ltr" value={d[k]} onChange={(e) => up({ [k]: e.target.value })} autoComplete="off" />
+            </div>
+          ))}
+        </div>
+        {(digits(d.sealTop) && !sealOk(d.sealTop)) || (digits(d.sealBottom) && !sealOk(d.sealBottom)) ? <p className="m-0 mt-1 text-[11.5px] text-gold-700">{t("ifSealBad")}</p> : null}
+      </>))}
 
       {sec(4, t("ifS4"), false, <textarea className={`${input} min-h-[72px]`} value={d.notes} onChange={(e) => up({ notes: e.target.value })} placeholder={t("ifNotesPh")} aria-label={t("ifNotes")} />)}
       <div className="h-2" />
