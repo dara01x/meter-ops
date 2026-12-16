@@ -36,6 +36,12 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 
 ## Entries (newest first)
 
+### 2026-12-16 · Explainer pages: main point only
+- **What I did:** made the Step 1 explainer with a story, three boxes, two annotated screenshots, "why it matters", ready words in two languages and more.
+- **What Dara said:** "It is too much details and hard to understand. Can you make it just the main point and what that is and what we will do? And when we reach a phase that you have a question, please tell me so I can ask the client."
+- **Rule for next time:** a step page has only: what it is (one line), how (3 short lines), where we are, what we will do, and a question for the client when there is one.
+- **How to check:** can the whole page be read in 30 seconds without scrolling much?
+
 ### 2026-12-11 · Too long: give only the main points
 - **What I did:** explained phase 17 and the phase 21 approval in long lists with background and options.
 - **What Dara said:** "This is way too long. I told you to make it short and simple." · "This is a lot of long and confused text. Just tell me the main point that I should know"
