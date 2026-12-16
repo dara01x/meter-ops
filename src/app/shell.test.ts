@@ -8,8 +8,9 @@ describe("roles and menus", () => {
     expect(ROLE_KEYS).toEqual(["planner", "supervisor", "reviewer", "control", "engineer", "manager", "payments", "viewer", "admin"]);
   });
   it("hides the pages that are not built yet", () => {
-    for (const r of ROLE_KEYS) for (const k of ["teams", "mine", "settings"]) expect(ROLES[r].menu).not.toContain(k);
-    expect(rolesWithPage("records")).toEqual(["viewer"]); // read-only records (phase 31)
+    for (const r of ROLE_KEYS) for (const k of ["teams", "settings"]) expect(ROLES[r].menu).not.toContain(k);
+    expect(rolesWithPage("records")).toEqual(["manager", "viewer"]); // read-only records (phase 31; manager 2026-12-17)
+    expect(rolesWithPage("mine")).toEqual(["supervisor"]); // My records: the same page, own meters only
   });
   it("every menu item is a known page, without repeats", () => {
     for (const r of ROLE_KEYS) {

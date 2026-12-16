@@ -29,7 +29,8 @@ const useWide = () => {
 
 // The office review (phases 18-20): every record the field sent, with status tabs and filters; the chosen record opens
 // beside the list (a full screen on the phone) with its photos, map, checks and history, to accept or return.
-// Phase 31: readOnly = the viewer's Records page (all records, search, details, photos, Excel; no actions).
+// Phase 31: readOnly = the viewer's and manager's Records page (all records, search, details, photos, Excel; no actions),
+// and the supervisor's My records (the database gives them only their own meters; no team filter).
 export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
   const { t } = useLanguage();
   const { role } = usePerson();
@@ -93,7 +94,7 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <select value={f.range} onChange={(e) => up("range", e.target.value as Range)} aria-label={t("rvRange30")} className={select}>{RANGES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
-        <select value={f.team} onChange={(e) => up("team", e.target.value)} aria-label={t("allTeams")} className={select} dir="auto"><option value="">{t("allTeams")}</option>{teams.map((x) => <option key={x} value={x}>{x}</option>)}</select>
+        {role !== "supervisor" && <select value={f.team} onChange={(e) => up("team", e.target.value)} aria-label={t("allTeams")} className={select} dir="auto"><option value="">{t("allTeams")}</option>{teams.map((x) => <option key={x} value={x}>{x}</option>)}</select>}
         <select value={f.type} onChange={(e) => up("type", e.target.value)} aria-label={t("rvAllTypes")} className={select}><option value="">{t("rvAllTypes")}</option>{TYPES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
         <button type="button" aria-pressed={f.warnOnly} onClick={() => up("warnOnly", !f.warnOnly)}
           className={`flex h-10 items-center gap-1.5 rounded-ctl border px-3 text-[13px] ${f.warnOnly ? "border-[#e2c58f] bg-[#fbf1de] font-semibold text-[#8a5f13]" : "border-line bg-paper text-muted"}`}><Icon name="alert" className="h-4 w-4" />{t("rvWarnOnly")}</button>

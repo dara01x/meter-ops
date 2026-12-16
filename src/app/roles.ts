@@ -2,8 +2,9 @@ import type { PageKey } from "./pages";
 
 // The seven roles of the contract and the menu each one sees (agreed in the phase 1 artifact),
 // plus the payments officer of encroachment customers and the viewer who copies records (phase 31, from the mini form).
-// Hidden until built (phase 30, 2026-12-13): teams (planner), mine (supervisor), records (reviewer, manager), settings (admin).
-// Records is built for the viewer only (phase 31: read-only).
+// Hidden since phase 30 (2026-12-13), not needed (Dara 2026-12-17): teams (planner, on Lists), settings (admin, on Lists),
+// records for the reviewer (the Review page's "All" tab). Records (read-only) is the viewer's and the manager's;
+// My records is the supervisor's (the same page, the database shows them only their own meters).
 export type Role = "planner" | "supervisor" | "reviewer" | "control" | "engineer" | "manager" | "payments" | "viewer" | "admin";
 
 type RoleInfo = {
@@ -17,7 +18,7 @@ type RoleInfo = {
 export const ROLES: Record<Role, RoleInfo> = {
   planner: { ar: "المخطط", en: "Planner", menu: ["home", "tasks", "dashboards", "stock", "network", "map"], steps: [1],
     part: { ar: "تخطّط العمل اليومي: أي فريق يركّب أين، على أي مغذٍّ ومحولة، وكم عداداً.", en: "You plan the daily work: which team installs where, on which feeder and transformer, and how many meters." } },
-  supervisor: { ar: "المشرف الميداني", en: "Field supervisor", menu: ["today", "map", "profile"], steps: [2],
+  supervisor: { ar: "المشرف الميداني", en: "Field supervisor", menu: ["today", "mine", "map", "profile"], steps: [2],
     part: { ar: "تنفّذ العمل في الميدان: تبدأ وتنهي كل بيت، تملأ الاستمارة، تمسح العداد، تلتقط الصور وترسل.", en: "You do the work in the field: start and stop each house, fill in the form, scan the meter, take the photos and send." } },
   reviewer: { ar: "مراجع المكتب", en: "Office reviewer", menu: ["home", "review", "stock", "map"], steps: [3],
     part: { ar: "تراجع كل تركيب يرسله الميدان، وتقبله أو تعيده مع السبب.", en: "You check every installation the field sends, and accept it or return it with a reason." } },
@@ -25,7 +26,7 @@ export const ROLES: Record<Role, RoleInfo> = {
     part: { ar: "تسجّل العدادات المقبولة في هيكسنغ عبر Excel، وتتابع الحالات الأربع لكل عداد.", en: "You register approved meters in HEXING by Excel and follow each meter's four statuses." } },
   engineer: { ar: "المهندس الفني", en: "Technical engineer", menu: ["home", "tickets", "meters", "map"], steps: [6],
     part: { ar: "تصلح العدادات التي فيها مشكلة عبر التذاكر، حتى تؤكد غرفة السيطرة.", en: "You fix meters with a problem through tickets, until the control room confirms." } },
-  manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "meters", "stock", "map"], steps: [1, 2, 3, 4, 5, 6],
+  manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "meters", "records", "stock", "map"], steps: [1, 2, 3, 4, 5, 6],
     part: { ar: "تتابع العمل كله من لوحات المتابعة: التقدم والمشاكل والمخزن.", en: "You follow all the work through the dashboards: progress, problems and stock." } },
   payments: { ar: "مسؤول الدفعات", en: "Payments officer", menu: ["payments", "profile"], steps: [],
     part: { ar: "تسجّل دفعات زبائن التجاوز وتتابع المتأخرين.", en: "You record the encroachment customers' payments and follow those who are late." } },

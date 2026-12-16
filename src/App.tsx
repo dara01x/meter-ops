@@ -42,7 +42,7 @@ function PageRoute() {
   if (page === "today") return <TodayPage />;
   if (page === "network") return <NetworkPage />;
   if (page === "review") return <ReviewPage />;
-  if (page === "records") return <ReviewPage readOnly />;
+  if (page === "records" || page === "mine") return <ReviewPage readOnly />;
   if (page === "payments") return <PaymentsPage />;
   if (page === "hexing") return <HexingPage />;
   if (page === "meters") return <MetersPage />;
