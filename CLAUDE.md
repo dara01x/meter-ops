@@ -67,6 +67,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** Dara asks the client the step questions; phase 31 done (all mini form features in the full app, live 2026-12-17). Dara gives the full app to the client first and collects their edits; the switch day is planned after that; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-17 · "you said earleri that there are some phases that are not done" → listed; going through them one by one. Phase 12: "i asked the engineer, let's put this on hold for now and move to the other one". Hidden pages: "Yes as suggested" (to build: supervisor My records, manager Records).
 - 2026-12-17 · "no i first have to give the app to the client, and see what edits they have" → switch planning waits for the client's edits. Parts 3 and 4 went "Push to main" (live).
 - 2026-12-16 · "what now?" → what is left; "ok start" → phase 31 design https://claude.ai/artifact/65uMpyAS1rtbbBo6dZ7VRQ (copy `docs/artifacts/phase-31-mini-features.html`), → "Approved with viewer". Database check: one gap; migration `20261216220000_resend_seal_numbers` (supervisor's fix may correct seal numbers) tested in a rolled-back transaction, "Push to main" (live, advisor clean). "Start on Sonnet" → part 1 (field form seals + encroachment) built and tested live; "Clean up and push" → test data deleted, migration `20261217000000_app_encroachment_no_account` pushed. "Start part 2" → built, tested live; "Clean up and push". "Start part 3" → built, tested live, test data deleted, "Push to main". "Start part 4" → built, tested live, account deleted.
 - 2026-12-16 · "also - Make the sidebar able to collapse" → done, "Push to main" (live).
@@ -116,10 +117,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-17: Hidden pages: Teams, Settings and reviewer Records dropped; supervisor My records and manager Records to be built.
 - 2026-12-17: Full-app encroachment customer typed by hand needs no account (name required), like the mini form.
 - 2026-12-16: Full app has no sign-up; the admin adds people (9 roles, own password), teams with members, and anyone's photo. Mini form sign-up unchanged.
 - 2026-12-16: Omed may erase an installation forever with a reason; one log line kept (admin only); refused if the meter is further down the chain.
-- 2026-12-16: Mini form tables: each digit in an equal-width box so numbers line up (Poppins kept).
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
