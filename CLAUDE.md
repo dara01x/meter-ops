@@ -67,8 +67,8 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** Dara asks the client the step questions; phase 31 before the switch; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
-- 2026-12-16 · "also - Make the sidebar able to collapse" → done, not pushed.
-- 2026-12-16 · [screenshot of the section cards] "Do we need to list in what phase these section were made? if not remove it from these cards" → not needed; removed, not pushed.
+- 2026-12-16 · "also - Make the sidebar able to collapse" → done, "Push to main" (live).
+- 2026-12-16 · [screenshot of the section cards] "Do we need to list in what phase these section were made? if not remove it from these cards" → not needed; removed, "Push to main" (live).
 - 2026-12-16 · [screenshot of the journey and "Your part" cards] "Remove these two fields for all users they are not nesseracry." → removed from the home page, "Push to main" (live).
 - 2026-12-16 · "make the admin able to uplade profile picture for the employees as well in their profile" → added to the build below.
 - 2026-12-16 · "remove signing up from the large app, and make the admin able to add users" + design comments ("Remove this as well", "make this a dropdown list", "don't make this the temporary password just the password that the user will make") + "i think we should make the admin able also to add teams and their members" → design https://claude.ai/artifact/9H5Ci1Tub6JTFGGYWmKtTW → "Approved build it" → built → "Push to main" (live). 2026-12-16 · "i just noticed we have the team feature in the users page and in the lists page, move it from the users page to the list page" → done, "Push to main" (live).
