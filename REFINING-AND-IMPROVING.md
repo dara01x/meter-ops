@@ -193,3 +193,5 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 - **What Dara said:** "what I meant is that the thing should still go to Omed, but the payment details would not appear to him, ask question before you do the change so i make sure you understood".
 - **Rule for next time:** when a client asks to keep something from a person, ask whether they mean the whole record or only part of it before building.
 - **How to check:** did I confirm what exactly is hidden, from whom, and what still flows on?
+
+- 2026-12-17 · "this is too long to read, just show me the main points" → three bullets, then "give me an example" → examples only. Lead with the point; detail only when asked.
