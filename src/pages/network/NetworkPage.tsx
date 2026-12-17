@@ -3,10 +3,10 @@ import { useSearchParams } from "react-router-dom";
 import { BrowseNetwork } from "./BrowseNetwork";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { listLoads, listQuestions, networkCounts, type NetworkCounts, type NetworkLoad, type NetworkQuestion } from "@/data/network";
+import { listLoads, networkCounts, type NetworkCounts, type NetworkLoad } from "@/data/network";
 
 // The company's network as loaded by the development team (phase 6): what is in it, the file it came from,
-// and the questions waiting on the company's engineer. Browsing and the map come in phases 7 and 8.
+// Browsing is the second tab. The questions for the engineer are no longer shown (Dara 2026-12-17); they stay in the database.
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Baghdad" });
@@ -29,14 +29,13 @@ export function NetworkPage() {
 }
 
 function Overview() {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const [counts, setCounts] = useState<NetworkCounts | null>(null);
   const [loads, setLoads] = useState<NetworkLoad[]>([]);
-  const [qs, setQs] = useState<NetworkQuestion[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    Promise.all([networkCounts(), listLoads(), listQuestions()])
-      .then(([c, l, q]) => { setCounts(c); setLoads(l); setQs(q); })
+    Promise.all([networkCounts(), listLoads()])
+      .then(([c, l]) => { setCounts(c); setLoads(l); })
       .catch(() => setFailed(true));
   }, []);
 
@@ -58,7 +57,6 @@ function Overview() {
     ["home", fmt(counts.customers), t("nwCustomers"), t("nwRegEnc").replace("{r}", fmt(counts.regular)).replace("{e}", fmt(counts.encroachment)), "bg-[#e7f0fa] text-[#2563a8]"],
     ["alert", fmt(counts.to_check), t("nwToCheck"), t("nwToCheckSub"), "bg-[#fbe9e3] text-[#a4402c]"],
   ];
-  const waiting = qs.filter((q) => q.status === "waiting").length;
   return (
     <div>
       <div className="mb-3.5 flex items-center gap-3">
@@ -73,19 +71,7 @@ function Overview() {
           </div>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <section>
-          <div className="mb-2 flex items-baseline justify-between px-1"><b className="text-[15px]">{t("nwQuestions")}</b><span className="text-[12.5px] text-muted">{t("nwQuestionsSub").replace("{n}", String(waiting))}</span></div>
-          <ol className="m-0 list-none overflow-hidden rounded-[18px] border border-line bg-paper p-0 shadow-card">
-            {qs.map((q, i) => (
-              <li key={q.id} className="grid grid-cols-[26px_1fr_auto] items-start gap-2.5 border-t border-line px-3.5 py-3 text-[13.5px] leading-relaxed first:border-t-0">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#fbf1de] text-xs font-bold text-[#8a5f13]">{i + 1}</span>
-                <span>{lang === "ar" ? q.question_ar : q.question_en}{q.answer && <small className="mt-1 block text-[12.5px] text-[#2c8650]">{q.answer}</small>}</span>
-                <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${q.status === "waiting" ? "bg-[#fbf1de] text-[#8a5f13]" : "bg-[#e5f3ea] text-[#2c8650]"}`}>{t(q.status === "waiting" ? "nwWaiting" : "nwAnswered")}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <div className="max-w-[560px]">
         <section>
           <div className="mb-2 flex items-baseline justify-between px-1"><b className="text-[15px]">{t("nwFile")}</b><span className="text-[12.5px] text-muted">{t("nwFileSub")}</span></div>
           <div className="overflow-hidden rounded-[18px] border border-line bg-paper shadow-card">
