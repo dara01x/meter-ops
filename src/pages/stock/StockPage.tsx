@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSavedState } from "@/lib/useSavedState";
 import { Icon } from "@/components/ui/Icon";
 import { usePerson } from "@/app/session";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -42,8 +43,8 @@ export function StockPage() {
   const [teams, setTeams] = useState<string[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
-  const [view, setView] = useState<View>("meters");
-  const [f, setF] = useState<StockFilters>(NO_STOCK_FILTERS);
+  const [view, setView] = useSavedState<View>("stock-view", "meters");
+  const [f, setF] = useSavedState<StockFilters>("stock", NO_STOCK_FILTERS);
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<string | null>(null);
   const [moving, setMoving] = useState(false);

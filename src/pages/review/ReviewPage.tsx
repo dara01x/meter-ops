@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSavedState } from "@/lib/useSavedState";
 import { Icon } from "@/components/ui/Icon";
 import { usePerson } from "@/app/session";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -38,7 +39,7 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
   const wide = useWide();
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [f, setF] = useState<Filters>({ tab: readOnly ? "all" : "pending", team: "", type: "", range: "30d", warnOnly: false, q: "" });
+  const [f, setF] = useSavedState<Filters>(readOnly ? "records" : "review", { tab: readOnly ? "all" : "pending", team: "", type: "", range: "30d", warnOnly: false, q: "" });
   const [sel, setSel] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 

@@ -26,6 +26,12 @@ be sent again. Design copies: `docs/artifacts/phase-21-hexing-export.html`, `doc
 - Files list: Result column and "Partly answered" pill. FilePanel: registered / refused / no result counts, each meter's result and reason, "Results uploaded" with undo (reason). Ready: red tag "Refused by HEXING in HX-…: reason".
 - Menu: control room and admin.
 
+## Leave out (client edit 2026-12-20, migration `20261220100000_hexing_leave_out`)
+- `hexing_left_out` (installation, reason 3-500, left_by/at, back_by/at; one open row per meter; deleted with the installation). Read: control, admin, office, engineer, manager. `private.hexing_ready_rows()` skips open rows, so a left-out meter goes into no file.
+- `hexing_leave_out(ids, reason)` (control/admin; only meters in Ready now, else "no longer ready"), `hexing_bring_back(id)`, `hexing_left_out_list()`.
+- Screen: Ready bar "Leave out (n)" for the ticked meters → `LeaveOutDialog.tsx` (reason; a warning when more than 10 are ticked); tab "Left out" (reason, who, when, "Bring back"). Tested in a rolled-back transaction (leave out 2 → Ready 408→406, again refused, short reason refused, bring back → 407, file with a left-out meter refused, reviewer refused, supervisor reads nothing) and on screen with demo-control.
+- The client's test meters INS-0412 and INS-0413 (made with the demo accounts) can be left out this way; they cannot be deleted because they were in (cancelled) HEXING files.
+
 ## Notes
 - Tested live 2026-12-11 with a temporary control account (made, downloaded, opened with openpyxl, downloaded again = same bytes, cancelled); test file deleted, counter reset to HX-0001.
 - Phase 22 tested live 2026-12-12 (temporary control account: xlsx with numeric meter cells, csv, partial then done, same file again = nothing new, undo with reason); test data deleted, counters reset.

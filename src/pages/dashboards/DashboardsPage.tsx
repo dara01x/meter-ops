@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSavedState } from "@/lib/useSavedState";
 import { Icon } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { iraqDay } from "@/lib/dates";
@@ -33,7 +34,7 @@ export function DashboardsPage() {
   const [tab, setTab] = useState<Tab>(saved.tab && tabs.includes(saved.tab) ? saved.tab : tabs[0]);
   const [period, setPeriod] = useState<Period>(saved.period && PERIODS.includes(saved.period) && saved.period !== "custom" ? saved.period : "7");
   const [custom, setCustom] = useState({ from: iraqDay(-6), to: iraqDay(0) });
-  const [team, setTeam] = useState("");
+  const [team, setTeam] = useSavedState("dash-team", "");
   const [teams, setTeams] = useState<string[]>([]);
   const [data, setData] = useState<{ [K in Tab]?: { v: Data[K]; key: string } }>({});
   const [failed, setFailed] = useState(false);

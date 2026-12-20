@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-20: Client edits. HEXING: "Leave out" for ticked Ready meters (reason required, control room and admin), shown in a "Left out" tab with "Bring back"; left-out meters go into no file; the record itself is not changed (migration `20261220100000_hexing_leave_out`). Filters on the list pages (Tasks, Review, Records, Meters, Tickets, Stock, Payments, HEXING, Dashboards team) are kept through a refresh in that browser tab (`src/lib/useSavedState.ts`, sessionStorage per person).
 - 2026-12-17: The Network page no longer shows the questions for the engineer (Dara: "REMOVE THESE FROM THE APP"); the questions stay in `network_questions` for us.
 - 2026-12-17: Sending with the app closed is not built (Dara: "Leave as is"): waiting meters send when the app is open; Background Sync would work on Android only and needs the sign-in kept in the service worker.
 - 2026-12-17: The 4 hidden pages (Dara: "Yes as suggested"): Teams (planner) and Settings (admin) dropped, nothing missing (teams on Lists, settings on Lists); Records for the reviewer dropped (Review page "All" tab); the manager gets the viewer's read-only Records page; the supervisor gets My records (all meters sent, every day, with status). Built 2026-12-17 on the read-only Records page (no new design: same page). Phase 12 stays on hold: Dara asked the engineer about question 9.

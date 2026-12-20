@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSavedState } from "@/lib/useSavedState";
 import { useSearchParams } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { usePerson } from "@/app/session";
@@ -45,7 +46,7 @@ export function MetersPage() {
   const wide = useWide();
   const [rows, setRows] = useState<ControlMeter[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [f, setF] = useState<MeterFilters>(NO_FILTERS);
+  const [f, setF] = useSavedState<MeterFilters>("meters", NO_FILTERS);
   const [limit, setLimit] = useState(PAGE);
   const [sp, setSp] = useSearchParams();
   const [open, setOpen] = useState<string | null>(() => sp.get("open"));
@@ -56,8 +57,8 @@ export function MetersPage() {
   const [showReports, setShowReports] = useState(false);
   const pick = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"table" | "map">(() => (localStorage.getItem(VIEW) === "map" ? "map" : "table"));
-  const [sort, setSort] = useState<MeterSort>("accepted");
-  const [colorBy, setColorBy] = useState<ColorBy>("comm");
+  const [sort, setSort] = useSavedState<MeterSort>("meters-sort", "accepted");
+  const [colorBy, setColorBy] = useSavedState<ColorBy>("meters-color", "comm");
   const [days, setDays] = useState<number | null>(null);
   const [showLimit, setShowLimit] = useState(false);
   useEffect(() => { try { localStorage.setItem(VIEW, view); } catch { /* this visit only */ } }, [view]);

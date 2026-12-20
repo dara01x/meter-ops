@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSavedState } from "@/lib/useSavedState";
 import { Icon } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
@@ -45,7 +46,7 @@ export function PaymentsPage() {
   const wide = useWide();
   const [rows, setRows] = useState<Account[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [f, setF] = useState<PayFilters>({ status: "", team: "", plan: "", q: "" });
+  const [f, setF] = useSavedState<PayFilters>("payments", { status: "", team: "", plan: "", q: "" });
   const [sel, setSel] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const load = useCallback(async () => { try { setRows(await listAccounts()); setFailed(false); } catch { setFailed(true); } }, []);

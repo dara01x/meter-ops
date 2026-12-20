@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSavedState } from "@/lib/useSavedState";
 import { Icon } from "@/components/ui/Icon";
 import { Avatar } from "@/components/layout/Avatar";
 import { useHeaderAction } from "@/components/layout/HeaderAction";
@@ -30,12 +31,12 @@ export function TasksPage() {
   const { lang, t } = useLanguage();
   const { role } = usePerson();
   const canEdit = role === "planner" || role === "admin";
-  const [view, setView] = useState<View>("board");
-  const [range, setRange] = useState<Range>("week");
-  const [day, setDay] = useState(iraqDay(0));
-  const [teamFilter, setTeamFilter] = useState<number | "all">("all");
-  const [phoneStatus, setPhoneStatus] = useState<TaskStatus>("waiting");
-  const [q, setQ] = useState("");
+  const [view, setView] = useSavedState<View>("tasks-view", "board");
+  const [range, setRange] = useSavedState<Range>("tasks-range", "week");
+  const [day, setDay] = useSavedState("tasks-day", iraqDay(0));
+  const [teamFilter, setTeamFilter] = useSavedState<number | "all">("tasks-team", "all");
+  const [phoneStatus, setPhoneStatus] = useSavedState<TaskStatus>("tasks-phone-status", "waiting");
+  const [q, setQ] = useSavedState("tasks-q", "");
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [opts, setOpts] = useState<{ feeders: Option[]; transformers: Option[]; teams: Option[]; all: Map<number, string> }>({ feeders: [], transformers: [], teams: [], all: new Map() });

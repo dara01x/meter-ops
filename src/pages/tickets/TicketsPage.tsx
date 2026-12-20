@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSavedState } from "@/lib/useSavedState";
 import { useSearchParams } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { usePerson } from "@/app/session";
@@ -33,8 +34,8 @@ export function TicketsPage() {
   const [rows, setRows] = useState<Ticket[] | null>(null);
   const [engs, setEngs] = useState<TicketEngineer[]>([]);
   const [failed, setFailed] = useState(false);
-  const [f, setF] = useState<TicketFilters>(NO_TICKET_FILTERS);
-  const [mine, setMine] = useState(isEng);
+  const [f, setF] = useSavedState<TicketFilters>("tickets", NO_TICKET_FILTERS);
+  const [mine, setMine] = useSavedState("tickets-mine", isEng);
   const [open, setOpen] = useState<string | null>(() => sp.get("open"));
   const [toast, setToast] = useState<string | null>(null);
 

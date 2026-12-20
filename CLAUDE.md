@@ -67,6 +67,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** Dara asks the client the step questions; phase 31 done (all mini form features in the full app, live 2026-12-17). Dara gives the full app to the client first and collects their edits; the switch day is planned after that; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-20 · Client edits (full app): "he tried adding some test meter to the hexing and try to remove it but there was no remove option" → HEXING: tick meters → "Leave out" with a reason, tab "Left out" with "Bring back" (migration `20261220100000_hexing_leave_out`, waits for approval). "whenever the user selects a filter let's say for example today , and refreshes the filter reset" → filters kept through a refresh on every list page (this browser tab only).
 - 2026-12-18 · Supabase over-quota email: "ignore that for now, i will just tell them to update to the pro plan". "one of the engineers asked about which transformer did you mean … He wanted to inspect it himself." → Excel for the engineer (all 76 customer groups: linked transformer, distance, nearest transformer, map links), not in the repo.
 - 2026-12-17 · "REMOVE THESE FROM THE APP: Questions for the engineer" → removed from the Network page (the questions stay in the database); "Push to main" (live).
 - 2026-12-17 · "you said earleri that there are some phases that are not done" → listed; going through them one by one. Phase 12: "i asked the engineer, let's put this on hold for now and move to the other one". Hidden pages: "Yes as suggested" → built (supervisor My records, manager Records); "Push to main" (migration `20261217100000_manager_reads_records` live). Sending with the app closed: "Leave as is", then after the safe way was explained "Keep as is" (build only if the client complains). Company files: request written in Arabic for Dara to send. Mini form spelling clean-up: prepared and tested (363 records, `scripts/dev/mini-spelling-cleanup.sql`), "leave this for now" (not run).
@@ -119,10 +120,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-20: HEXING: the control room can leave a meter out (reason required) and bring it back; list filters survive a refresh (per browser tab).
 - 2026-12-17: Hidden pages: Teams, Settings and reviewer Records dropped; supervisor My records and manager Records to be built.
 - 2026-12-17: Full-app encroachment customer typed by hand needs no account (name required), like the mini form.
 - 2026-12-16: Full app has no sign-up; the admin adds people (9 roles, own password), teams with members, and anyone's photo. Mini form sign-up unchanged.
-- 2026-12-16: Omed may erase an installation forever with a reason; one log line kept (admin only); refused if the meter is further down the chain.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
