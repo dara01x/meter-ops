@@ -8,10 +8,10 @@ import { fmtDateTime } from "@/lib/dates";
 import { saveFile } from "@/lib/xlsx";
 import { readSheet } from "@/lib/readSheet";
 import { personNames } from "@/data/lists";
-import { bringBack, fileName, fileXlsx, getFile, lastColumns, listFiles, listLeftOut, listReady, makeFile, type FileDetail, type HexFile, type ImportRow, type LeftOutMeter, type ReadyMeter, type ResultPreview } from "@/data/hexing";
+import { fileName, fileXlsx, getFile, lastColumns, listFiles, listReady, makeFile, type FileDetail, type HexFile, type ImportRow, type ReadyMeter, type ResultPreview } from "@/data/hexing";
 import { Toast } from "@/pages/users/Toast";
 import { MakeDialog } from "./MakeDialog";
-import { LeaveOutDialog } from "./LeaveOutDialog";
+import { DeleteDialog } from "./DeleteDialog";
 import { UploadDialog } from "./UploadDialog";
 import { FilePanel, FileStatusPill } from "./FilePanel";
 import { readyShown, type ReadyFilters } from "./hexingModel";
@@ -33,18 +33,16 @@ const useWide = () => {
 // The HEXING file (phase 21): the control room picks accepted meters that are ready, makes a numbered Excel file
 // (HX-0001…) to upload to HEXING, and keeps every file: download it again, or cancel it with a reason.
 // HEXING's result (phase 22): upload the result file HEXING gives back; refused meters come back to "Ready".
-// Client edit 2026-12-20: ticked meters can be left out of HEXING with a reason (tab "Left out", bring back).
+// Client edit 2026-12-20: the ticked meters can be deleted from the whole system (Dara: "a straight delete button").
 export function HexingPage() {
   const { t } = useLanguage();
   const me = usePerson();
   const canAct = me.role === "control" || me.role === "admin";
   const wide = useWide();
-  const [tab, setTab] = useSavedState<"ready" | "files" | "left">("hexing-tab", "ready");
+  const [tab, setTab] = useSavedState<"ready" | "files">("hexing-tab", "ready");
   const [ready, setReady] = useState<ReadyMeter[] | null>(null);
   const [files, setFiles] = useState<HexFile[] | null>(null);
-  const [left, setLeft] = useState<LeftOutMeter[]>([]);
-  const [leaving, setLeaving] = useState(false);
-  const [backing, setBacking] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
   const [f, setF] = useSavedState<ReadyFilters>("hexing", { range: "all", team: "", type: "", q: "" });
@@ -57,18 +55,18 @@ export function HexingPage() {
 
   const load = useCallback(async () => {
     try {
-      const [r, fl, lo] = await Promise.all([canAct ? listReady() : Promise.resolve([]), listFiles(), canAct ? listLeftOut() : Promise.resolve([])]);
-      setReady(r); setFiles(fl); setLeft(lo); setFailed(false);
-      const ids = [...fl.flatMap((x) => [x.made_by, x.cancelled_by]), ...lo.map((x) => x.left_by)].filter((x): x is string => !!x);
+      const [r, fl] = await Promise.all([canAct ? listReady() : Promise.resolve([]), listFiles()]);
+      setReady(r); setFiles(fl); setFailed(false);
+      const ids = fl.flatMap((x) => [x.made_by, x.cancelled_by]).filter((x): x is string => !!x);
       if (ids.length) setNames(await personNames(ids));
       return fl;
     } catch { setFailed(true); return null; }
   }, [canAct]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const id = setInterval(() => { if (document.visibilityState === "visible" && !making && !upload && !leaving) void load(); }, 60_000);
+    const id = setInterval(() => { if (document.visibilityState === "visible" && !making && !upload && !deleting) void load(); }, 60_000);
     return () => clearInterval(id);
-  }, [load, making, upload, leaving]);
+  }, [load, making, upload, deleting]);
 
   const teams = useMemo(() => [...new Set((ready ?? []).map((r) => r.team))].sort(), [ready]);
   const shown = useMemo(() => readyShown(ready ?? [], f), [ready, f]);
@@ -104,13 +102,7 @@ export function HexingPage() {
     const first = fl?.find((x) => x.code === p.files[0]?.code);
     if (first) setOpen(first.id);
   };
-  const leftDone = (n: number) => { setLeaving(false); setOff(new Set()); setToast(t("hxLeftToast").replace("{n}", String(n))); void load(); };
-  const back = async (x: LeftOutMeter) => {
-    setBacking(x.id);
-    try { await bringBack(x.id); setToast(t("hxBackToast").replace("{c}", x.task_id)); }
-    catch (e) { setToast(e instanceof Error && /not left out/i.test(e.message) ? t("hxStale") : t("hxLoadFailed")); }
-    finally { setBacking(null); void load(); }
-  };
+  const deleted = (n: number) => { setOff(new Set()); setToast(t("hxDelDone").replace("{n}", String(n))); void load(); };
   const againFile = async (id: string) => { try { download(await getFile(id)); } catch { setToast(t("hxLoadFailed")); } };
 
   const select = "h-10 rounded-ctl border border-line bg-paper px-3 text-[13.5px] outline-none";
@@ -126,12 +118,6 @@ export function HexingPage() {
         className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] ${tab === "files" ? "border-navy bg-navy font-semibold text-white" : "border-line bg-paper text-muted"}`}>
         {t("hxTabFiles")}<b className={`rounded-full px-2 text-xs ${tab === "files" ? "bg-gold text-navy" : "bg-paper-2 text-ink"}`}>{files?.length ?? 0}</b>
       </button>
-      {canAct && (
-        <button role="tab" aria-selected={tab === "left"} onClick={() => setTab("left")}
-          className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] ${tab === "left" ? "border-navy bg-navy font-semibold text-white" : "border-line bg-paper text-muted"}`}>
-          {t("hxTabLeftOut")}<b className={`rounded-full px-2 text-xs ${tab === "left" ? "bg-gold text-navy" : "bg-paper-2 text-ink"}`}>{left.length}</b>
-        </button>
-      )}
       {canAct && (
         <>
           <span className="flex-1" />
@@ -215,9 +201,9 @@ export function HexingPage() {
           <div className="sticky bottom-0 z-10 mt-3 flex flex-wrap items-center gap-3 border-t border-line bg-paper-2/95 py-3 backdrop-blur max-md:bottom-[72px]">
             <span className="flex items-center gap-2 text-[13.5px] font-semibold text-navy">{box(picked.length > 0)}{t("hxSelected").replace("{n}", String(picked.length))}</span>
             <span className="flex-1" />
-            <button type="button" disabled={!picked.length} onClick={() => setLeaving(true)}
+            <button type="button" disabled={!picked.length} onClick={() => setDeleting(true)}
               className="inline-flex items-center gap-2 rounded-ctl border-[1.5px] border-[#e9a39b] bg-paper px-4 py-2.5 text-sm font-semibold text-bad disabled:opacity-50">
-              <Icon name="x" className="h-4 w-4" />{t("hxLeaveOut").replace("{n}", String(picked.length))}
+              <Icon name="trash" className="h-4 w-4" />{t("hxDelete").replace("{n}", String(picked.length))}
             </button>
             <button type="button" disabled={!picked.length} onClick={() => setMaking(true)}
               className="inline-flex items-center gap-2 rounded-ctl bg-gold px-5 py-2.5 text-sm font-semibold text-navy disabled:opacity-50">
@@ -226,48 +212,6 @@ export function HexingPage() {
           </div>
         </>
       )}
-    </>
-  );
-
-  const backBtn = (x: LeftOutMeter) => (
-    <button type="button" disabled={backing === x.id} onClick={() => void back(x)}
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctl border-[1.5px] border-navy bg-paper px-3 py-1.5 text-[12.5px] font-semibold text-navy disabled:opacity-50">
-      <Icon name="undo" className="h-4 w-4" />{t("hxBringBack")}
-    </button>
-  );
-  const leftView = !left.length ? (
-    <p className="rounded-card border border-line bg-paper p-6 text-center text-sm text-muted">{t("hxLeftEmpty")}</p>
-  ) : (
-    <>
-      <div className="hidden overflow-hidden rounded-tile border border-line bg-paper md:block">
-        <table className="w-full border-collapse text-[13px]">
-          <thead><tr className="bg-paper-2 text-xs text-muted">{(["rvColNo", "rvColCustomer", "hxColMeter", "colTeam", "hxColReason", "hxColLeftOut"] as StringKey[]).map((k) => <th key={k} className="px-3 py-2.5 text-start font-semibold">{t(k)}</th>)}<th /></tr></thead>
-          <tbody>
-            {left.map((x) => (
-              <tr key={x.id} className="border-t border-line">
-                <td className="whitespace-nowrap px-3 py-2.5 font-semibold"><bdi>{x.task_id}</bdi></td>
-                <td className="max-w-[220px] px-3 py-2.5"><b className="block truncate font-semibold"><bdi>{x.customer_name || "—"}</bdi></b><small className="block text-[11.5px] text-muted"><bdi dir="ltr">{x.customer_account}</bdi></small></td>
-                <td className="px-3 py-2.5 tabular-nums"><bdi dir="ltr">{x.new_serial}</bdi></td>
-                <td className="whitespace-nowrap px-3 py-2.5"><bdi>{x.team}</bdi></td>
-                <td className="max-w-[260px] px-3 py-2.5"><bdi>{x.reason}</bdi></td>
-                <td className="whitespace-nowrap px-3 py-2.5 text-[12.5px] text-muted"><bdi>{(x.left_by && names[x.left_by]) || "—"}</bdi><small className="block"><bdi>{fmtDateTime(x.left_at)}</bdi></small></td>
-                <td className="px-3 py-2.5 text-end">{backBtn(x)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex flex-col gap-2 md:hidden">
-        {left.map((x) => (
-          <div key={x.id} className="rounded-tile border border-line bg-paper p-3 shadow-card">
-            <b className="block truncate text-[14.5px]"><bdi>{x.customer_name || x.customer_account}</bdi></b>
-            <span className="block text-[12px] text-muted"><bdi>{x.task_id}</bdi> · <bdi>{x.team}</bdi> · <bdi dir="ltr">{x.new_serial}</bdi></span>
-            <span className="mt-1 block text-[13px]"><bdi>{x.reason}</bdi></span>
-            <span className="mt-0.5 block text-[12px] text-muted"><bdi>{(x.left_by && names[x.left_by]) || "—"}</bdi> · <bdi>{fmtDateTime(x.left_at)}</bdi></span>
-            <div className="mt-2">{backBtn(x)}</div>
-          </div>
-        ))}
-      </div>
     </>
   );
 
@@ -328,10 +272,10 @@ export function HexingPage() {
       ) : !files ? (
         <p className="p-4 text-sm text-muted">{t("loading")}</p>
       ) : (
-        <>{tabs}{tab === "ready" && canAct ? readyView : tab === "left" && canAct ? leftView : filesView}</>
+        <>{tabs}{tab === "ready" && canAct ? readyView : filesView}</>
       )}
       {making && <MakeDialog meters={picked} onClose={() => setMaking(false)} onMade={made} onStale={() => { setMaking(false); setToast(t("hxStale")); void load(); }} make={makeFile} />}
-      {leaving && <LeaveOutDialog meters={picked} onClose={() => setLeaving(false)} onDone={leftDone} onStale={() => { setLeaving(false); setToast(t("hxStale")); void load(); }} />}
+      {deleting && <DeleteDialog meters={picked} onClose={() => setDeleting(false)} onDone={(n) => { setDeleting(false); deleted(n); }} onSome={(n) => { deleted(n); }} />}
       {upload && <UploadDialog name={upload.name} table={upload.table} remembered={upload.remembered} onClose={() => setUpload(null)} onSaved={(i, p) => void saved(i, p)} />}
       <Toast text={toast} onDone={() => setToast(null)} />
     </div>

@@ -48,26 +48,6 @@ export async function listReady(): Promise<ReadyMeter[]> {
   return readAll<ReadyMeter>((a, b) => supabase.rpc("hexing_ready").range(a, b) as never);
 }
 
-// Meters left out of HEXING by the control room (client edit 2026-12-20, migration 20261220100000_hexing_leave_out).
-export type LeftOutMeter = {
-  id: string; installation_id: string; task_id: string; customer_name: string | null; customer_account: string; new_serial: string;
-  team: string; meter_type: string; status: string; reason: string; left_by: string | null; left_at: string;
-};
-export async function listLeftOut(): Promise<LeftOutMeter[]> {
-  // An empty list if the server cannot answer, so the rest of the page still opens.
-  try { return await readAll<LeftOutMeter>((a, b) => supabase.rpc("hexing_left_out_list").range(a, b) as never); } catch { return []; }
-}
-/** Leave meters out of HEXING with a reason; the server refuses any that are not in Ready now. */
-export async function leaveOut(ids: string[], reason: string): Promise<number> {
-  const { data, error } = await supabase.rpc("hexing_leave_out", { p_ids: ids, p_reason: reason.trim() });
-  if (error) throw new Error(error.message);
-  return data as number;
-}
-export async function bringBack(id: string): Promise<void> {
-  const { error } = await supabase.rpc("hexing_bring_back", { p_id: id });
-  if (error) throw new Error(error.message);
-}
-
 export async function listFiles(): Promise<HexFile[]> {
   return readAll<HexFile>((a, b) => supabase.rpc("hexing_files_list").range(a, b) as never);
 }
