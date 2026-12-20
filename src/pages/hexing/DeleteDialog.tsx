@@ -4,6 +4,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { deleteInstallation, type DeleteError } from "@/data/review";
 import type { ReadyMeter } from "@/data/hexing";
+import { DeleteWarnings } from "@/pages/review/DeleteWarnings";
 
 type Props = { meters: ReadyMeter[]; onDone: (n: number) => void; onSome: (n: number) => void; onClose: () => void };
 
@@ -64,6 +65,7 @@ export function DeleteDialog({ meters: start, onDone, onSome, onClose }: Props) 
                 <div className="flex flex-wrap gap-1">{meters.map((m) => <span key={m.id} className="rounded-md border border-line bg-paper-2 px-2 py-0.5 text-[12px]"><bdi>{m.task_id}</bdi> · <bdi dir="ltr">{m.new_serial}</bdi></span>)}</div>
               )}
               <p className="m-0 text-[13px] font-semibold text-bad">{t("hxDelNote")}</p>
+              <DeleteWarnings ids={meters.map((m) => m.id)} />
             </>
           )}
         </div>

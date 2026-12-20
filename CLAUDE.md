@@ -67,6 +67,7 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Next:** Dara asks the client the step questions; phase 31 done (all mini form features in the full app, live 2026-12-17). Dara gives the full app to the client first and collects their edits; the switch day is planned after that; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
+- 2026-12-20 · Client could not delete test meter INS-0413 (it had a ticket, issues, checks). "no what if this scenario really happens , how should teh user be able to delete it" → suggested; "yes build it" + "but make sure to give the user a warning not to block it just a waring so he lnows what he is doing" → a meter can always be erased (with its tickets, issues, checks, HEXING lines/results; stock keeps its moves without the link); the delete window lists what goes and warns first (migration `20261220120000_delete_with_repairs`, waits for approval).
 - 2026-12-20 · Client edits (full app): "he tried adding some test meter to the hexing and try to remove it but there was no remove option" → first built as "Leave out"; Dara: "for hexing no need for a leavout button just. astaight delete button" → "Erase the record everywhere": HEXING Ready → tick → "Delete (n)" erases the records (migration `20261220100000_hexing_delete`); "Push to main" (live). "whenever the user selects a filter let's say for example today , and refreshes the filter reset" → filters kept through a refresh on every list page (this browser tab only).
 - 2026-12-18 · Supabase over-quota email: "ignore that for now, i will just tell them to update to the pro plan". "one of the engineers asked about which transformer did you mean … He wanted to inspect it himself." → Excel for the engineer (all 76 customer groups: linked transformer, distance, nearest transformer, map links), not in the repo.
 - 2026-12-17 · "REMOVE THESE FROM THE APP: Questions for the engineer" → removed from the Network page (the questions stay in the database); "Push to main" (live).
@@ -120,10 +121,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-20: Delete never blocks: it warns (open repair, HEXING, stock) and erases the meter with its repairs and checks; one log line with counts.
 - 2026-12-20: HEXING: the control room can erase ticked meters everywhere (as Omed's delete; also meters only in cancelled files); list filters survive a refresh (per browser tab).
 - 2026-12-17: Hidden pages: Teams, Settings and reviewer Records dropped; supervisor My records and manager Records to be built.
 - 2026-12-17: Full-app encroachment customer typed by hand needs no account (name required), like the mini form.
-- 2026-12-16: Full app has no sign-up; the admin adds people (9 roles, own password), teams with members, and anyone's photo. Mini form sign-up unchanged.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.

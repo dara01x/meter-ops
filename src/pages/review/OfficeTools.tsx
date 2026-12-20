@@ -5,6 +5,7 @@ import type { StringKey } from "@/i18n/strings";
 import { iraqDay } from "@/lib/dates";
 import { cleanPhone, digits, phoneOk, readingOf, sealOk, type MeterType } from "@/data/install";
 import { deleteInstallation, editInstallation, markEncroachment, type EditFields, type ReviewRow } from "@/data/review";
+import { DeleteWarnings } from "./DeleteWarnings";
 import { FieldBox, Panel, ghostBtn, inputCls, primaryBtn } from "@/pages/users/Panel";
 import { EqNum } from "./ReviewBits";
 
@@ -146,7 +147,7 @@ export function MakeEncroachment({ row, onClose, onSaved }: { row: ReviewRow; on
   );
 }
 
-/** Erase a record forever, with a reason. The database refuses when the meter is further down the chain. */
+/** Erase a record forever, with a reason. What goes with it is shown first as warnings (nothing is blocked, 2026-12-20). */
 export function DeleteRecord({ row, onClose, onDeleted }: { row: ReviewRow; onClose: () => void; onDeleted: (msg: string) => void }) {
   const { t } = useLanguage();
   const [why, setWhy] = useState("");
@@ -169,6 +170,7 @@ export function DeleteRecord({ row, onClose, onDeleted }: { row: ReviewRow; onCl
       </dl>
       <p className="m-0 flex items-start gap-2 rounded-ctl bg-[#fbe9e7] px-3 py-2.5 text-[13px] text-bad"><Icon name="alert" className="mt-0.5 h-4 w-4 flex-none" />{t("rvDelWarn")}</p>
       {row.is_encroachment && <p className="m-0 flex items-start gap-2 rounded-ctl bg-gold-50 px-3 py-2.5 text-[13px] text-gold-700"><Icon name="alert" className="mt-0.5 h-4 w-4 flex-none" />{t("rvDelEncWarn")}</p>}
+      <DeleteWarnings ids={[row.id]} skipPayments />
       <div>
         <FieldBox label={t("rvDelReason")}><textarea className={`${inputCls} min-h-[72px]`} value={why} onChange={(e) => { setWhy(e.target.value); setMsg(null); }} autoFocus /></FieldBox>
         <p className="m-0 mt-1 text-[11.5px] text-muted">{t("rvDelReasonH")}</p>

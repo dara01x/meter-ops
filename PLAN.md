@@ -189,6 +189,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-20 · **Delete warns, never blocks** (Opus): Dara "yes build it" + "just a warning"; migration `20261220120000_delete_with_repairs` tested rolled back; delete windows show what goes and warnings. Waits for Dara to push.
 - 2026-12-20 · **Client edits** (Opus): HEXING "Delete" for ticked Ready meters (first "Leave out", changed by Dara; migration `20261220100000_hexing_delete`, tested rolled back; "Push to main") and list filters kept through a refresh (`useSavedState`). Build, 89 tests, screen check with demo-planner and demo-control.
 - 2026-12-17 · **Hidden pages** (Opus, Dara: "Yes as suggested"): supervisor My records and manager Records (the read-only Records page); Teams, Settings, reviewer Records dropped. Rule checked in a rolled-back test (manager 401 records, others unchanged); screens checked with demo-supervisor (phone) and demo-manager. "Push to main".
 - 2026-12-17 · Phase 31 part 4 built ("Start part 4"): role `viewer` in the full app (menu Records + My account); the Records page is the review page read-only (`ReviewPage readOnly`: all records, filters, search, details, photos, history, Excel; no actions, no seals sheet). No database change. Tested live with a temporary viewer (computer and phone; Review page locked); account deleted. **Phase 31 complete.**

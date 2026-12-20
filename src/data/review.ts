@@ -151,6 +151,14 @@ export async function markEncroachment(id: string, m: MarkInput): Promise<boolea
 }
 
 export type DeleteError = "hexing" | "ticket" | "stock" | "reason" | "failed";
+/** What erasing would also take with it, and what the user should know first (migration 20261220120000). */
+export type DeleteWarning = "hexing_live" | "hexing_result" | "open_repair" | "stock";
+export type DeletePreview = { id: string; task_id: string; payments: number; tickets: number; issues: number; checks: number; warnings: DeleteWarning[] };
+export async function deletePreview(ids: string[]): Promise<DeletePreview[]> {
+  const { data, error } = await supabase.rpc("delete_preview", { p_ids: ids });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as DeletePreview[];
+}
 /** Erase a record forever (the database keeps one log line), then its photo files. */
 export async function deleteInstallation(id: string, reason: string): Promise<DeleteError | null> {
   const { data, error } = await supabase.rpc("delete_installation", { p_id: id, p_reason: reason });
