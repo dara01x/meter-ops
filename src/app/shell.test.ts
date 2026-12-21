@@ -11,6 +11,8 @@ describe("roles and menus", () => {
     for (const r of ROLE_KEYS) for (const k of ["teams", "settings"]) expect(ROLES[r].menu).not.toContain(k);
     expect(rolesWithPage("records")).toEqual(["manager", "viewer"]); // read-only records (phase 31; manager 2026-12-17)
     expect(rolesWithPage("mine")).toEqual(["supervisor"]); // My records: the same page, own meters only
+    expect(rolesWithPage("payments")).toEqual(["manager", "payments", "admin"]); // manager too (2026-12-21)
+    expect(ROLES.manager.menu[0]).toBe("home");
   });
   it("every menu item is a known page, without repeats", () => {
     for (const r of ROLE_KEYS) {
@@ -49,7 +51,7 @@ describe("journey and locks", () => {
     for (const r of ROLE_KEYS) for (const s of ROLES[r].steps) expect(s >= 1 && s <= 6).toBe(true);
   });
   it("names the roles that own a page", () => {
-    expect(rolesWithPage("tasks")).toEqual(["planner"]);
+    expect(rolesWithPage("tasks")).toEqual(["planner", "manager"]); // manager sees tasks (2026-12-21)
     expect(rolesWithPage("map")).toContain("supervisor");
   });
 });

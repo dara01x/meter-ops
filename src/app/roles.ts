@@ -5,6 +5,7 @@ import type { PageKey } from "./pages";
 // Hidden since phase 30 (2026-12-13), not needed (Dara 2026-12-17): teams (planner, on Lists), settings (admin, on Lists),
 // records for the reviewer (the Review page's "All" tab). Records (read-only) is the viewer's and the manager's;
 // My records is the supervisor's (the same page, the database shows them only their own meters).
+// Manager (client edit 2026-12-21): Home, full Payments, and Tasks, HEXING files, Tickets and Network to see (no other role's buttons).
 export type Role = "planner" | "supervisor" | "reviewer" | "control" | "engineer" | "manager" | "payments" | "viewer" | "admin";
 
 type RoleInfo = {
@@ -26,8 +27,8 @@ export const ROLES: Record<Role, RoleInfo> = {
     part: { ar: "تسجّل العدادات المقبولة في هيكسنغ عبر Excel، وتتابع الحالات الأربع لكل عداد.", en: "You register approved meters in HEXING by Excel and follow each meter's four statuses." } },
   engineer: { ar: "المهندس الفني", en: "Technical engineer", menu: ["home", "tickets", "meters", "map"], steps: [6],
     part: { ar: "تصلح العدادات التي فيها مشكلة عبر التذاكر، حتى تؤكد غرفة السيطرة.", en: "You fix meters with a problem through tickets, until the control room confirms." } },
-  manager: { ar: "المدير", en: "Manager", menu: ["dashboards", "meters", "records", "stock", "map"], steps: [1, 2, 3, 4, 5, 6],
-    part: { ar: "تتابع العمل كله من لوحات المتابعة: التقدم والمشاكل والمخزن.", en: "You follow all the work through the dashboards: progress, problems and stock." } },
+  manager: { ar: "المدير", en: "Manager", menu: ["home", "dashboards", "tasks", "meters", "records", "hexing", "tickets", "payments", "stock", "network", "map"], steps: [1, 2, 3, 4, 5, 6],
+    part: { ar: "تتابع العمل كله: لوحات المتابعة والمهام والعدادات والسجلات والتذاكر وملفات هيكسنغ والمخزن والشبكة، وتسجّل دفعات التجاوز.", en: "You follow all the work (dashboards, tasks, meters, records, tickets, HEXING files, stock, network) and record encroachment payments." } },
   payments: { ar: "مسؤول الدفعات", en: "Payments officer", menu: ["payments", "profile"], steps: [],
     part: { ar: "تسجّل دفعات زبائن التجاوز وتتابع المتأخرين.", en: "You record the encroachment customers' payments and follow those who are late." } },
   viewer: { ar: "مشاهد", en: "Viewer", menu: ["records", "profile"], steps: [],
