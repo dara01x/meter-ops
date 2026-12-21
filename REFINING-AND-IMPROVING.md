@@ -195,3 +195,5 @@ If it becomes a permanent project rule, move it into `CLAUDE.md` and leave a one
 - **How to check:** did I confirm what exactly is hidden, from whom, and what still flows on?
 
 - 2026-12-17 · "this is too long to read, just show me the main points" → three bullets, then "give me an example" → examples only. Lead with the point; detail only when asked.
+
+- 2026-12-22 · "This is too much output. Just list the main point, what you did and what should I do and what should happen now." → reports = 3 short lines only: did · you do · next.
