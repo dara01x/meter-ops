@@ -338,6 +338,7 @@ export function TasksPage() {
           feeders={opts.feeders} transformers={opts.transformers} names={opts.all}
           supervisorName={open.task ? supName(open.task.supervisor_id) : ""} sessions={open.task ? sessionsOf(open.task.id) : []} teamName={open.task ? name(open.task.team_id) : ""}
           onAssign={open.task ? () => { const tk = open.task!; setOpen(null); setAssigning(tk); } : undefined}
+          supervisors={sups}
           onClose={() => setOpen(null)} onDone={afterChange} />
       )}
       {assigning && (

@@ -5,7 +5,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { dayLabel, iraqDay } from "@/lib/dates";
 import { personNames } from "@/data/lists";
-import { cancelTask, saveTask, taskHistory, type Option, type Priority, type Task, type TaskEvent } from "@/data/tasks";
+import { assignTask, cancelTask, listTasks, saveTask, taskHistory, taskIdByCode, type Option, type Priority, type Supervisor, type Task, type TaskEvent } from "@/data/tasks";
 import { PriorityPill, StatusPill } from "./TaskBits";
 import type { WorkSession } from "@/data/work";
 import { WorkTimes } from "@/pages/field/WorkTimes";
@@ -14,6 +14,8 @@ type Props = {
   task: Task | null; startEditing: boolean; canEdit: boolean;
   feeders: Option[]; transformers: Option[]; names: Map<number, string>;
   supervisorName?: string; teamName?: string; onAssign?: () => void; sessions?: WorkSession[];
+  /** New task only: the supervisors to give it to (client edit 2026-12-21). */
+  supervisors?: Supervisor[];
   onClose: () => void; onDone: (msg: string) => void;
 };
 
@@ -23,7 +25,7 @@ const PR_ON: Record<Priority, string> = { normal: "border-navy bg-navy text-whit
 const toDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
 // One panel for a task: new, details, edit. Computer: a side panel. Phone: a full screen with the button pinned at the foot.
-export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, supervisorName, teamName, onAssign, sessions = [], onClose, onDone }: Props) {
+export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, supervisorName, teamName, onAssign, sessions = [], supervisors = [], onClose, onDone }: Props) {
   const { lang, t } = useLanguage();
   const [editing, setEditing] = useState(startEditing || !task);
   const [day, setDay] = useState(task?.task_date ?? iraqDay(1));
@@ -33,6 +35,19 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
   const [target, setTarget] = useState(String(task?.target ?? 20));
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "normal");
   const [notes, setNotes] = useState(task?.notes ?? "");
+  const [who, setWho] = useState(""); // new task: the supervisor to give it to ("" = later)
+  const [load, setLoad] = useState<Record<string, number>>({}); // tasks each supervisor already has on the chosen day
+  useEffect(() => {
+    if (task || !supervisors.length) return;
+    let live = true;
+    listTasks(day, day).then((xs) => {
+      if (!live) return;
+      const m: Record<string, number> = {};
+      for (const x of xs) if (x.supervisor_id && x.status !== "cancelled") m[x.supervisor_id] = (m[x.supervisor_id] ?? 0) + 1;
+      setLoad(m);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [task, day, supervisors.length]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -51,6 +66,9 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
   }, [onClose]);
 
   const onFeeder = transformers.filter((x) => x.feeder_id === feeder);
+  // Supervisors grouped by team (teams in order, people by name; those without a team last).
+  const teamGroups: [string, Supervisor[]][] = [...supervisors.reduce((m, x) => m.set(x.team ?? "", [...(m.get(x.team ?? "") ?? []), x]), new Map<string, Supervisor[]>())]
+    .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
   const extra = transformers.filter((x) => trs.includes(x.id) && x.feeder_id !== feeder); // kept if the task already had them
   const nameOf = (id: number | null) => (id == null ? "—" : names.get(id) ?? "—");
   const dayText = (ymd: string) => {
@@ -85,6 +103,13 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
     setBusy(true);
     try {
       const code = await saveTask({ id: task?.id ?? null, task_date: day, area, feeder_id: feeder, target: n, priority, notes, transformer_ids: trs });
+      if (!task && who) {
+        // Give the new task to the chosen supervisor right away (the team follows him).
+        const p = supervisors.find((x) => x.id === who)?.full_name ?? "";
+        try { await assignTask(await taskIdByCode(code), who); onDone(t("tkSavedAssigned").replace("{code}", code).replace("{p}", p)); }
+        catch { onDone(t("tkSavedNoAssign").replace("{code}", code)); }
+        return;
+      }
       onDone(t("tkSaved").replace("{code}", code));
     } catch (e) {
       setErr((e as { message?: string }).message?.includes("cancelled") ? t("tkErrCancelled") : t("saveFailed"));
@@ -201,6 +226,21 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
                 <label className={lab} htmlFor="tk-notes">{t("tkNotes")}</label>
                 <textarea id="tk-notes" rows={3} maxLength={500} value={notes} placeholder={t("tkNotesPh")} onChange={(e) => setNotes(e.target.value)} className={`${box} resize-y`} />
               </div>
+              {!task && (
+                <div className={card}>
+                  <Step n={4} k="fWho" />
+                  <label className={lab} htmlFor="tk-who">{t("tkWhoL")}</label>
+                  <select id="tk-who" value={who} onChange={(e) => setWho(e.target.value)} className={box}>
+                    <option value="">{t("tkWhoNone")}</option>
+                    {teamGroups.map(([team, xs]) => (
+                      <optgroup key={team || "-"} label={team || t("tkNoTeam")}>
+                        {xs.map((x) => <option key={x.id} value={x.id}>{x.full_name} · {t("tkWhoLoad").replace("{n}", String(load[x.id] ?? 0))}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <p className="mb-0 mt-1.5 text-[12px] text-muted">{t("tkWhoHint")}</p>
+                </div>
+              )}
             </>
           ) : task && (
             <>

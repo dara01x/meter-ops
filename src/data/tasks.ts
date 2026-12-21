@@ -81,6 +81,13 @@ export async function listSupervisors(): Promise<Supervisor[]> {
   return data as Supervisor[];
 }
 
+/** A task's id from its number (the save returns the number). */
+export async function taskIdByCode(code: string): Promise<string> {
+  const { data, error } = await supabase.from("tasks").select("id").eq("code", code).single();
+  if (error) throw error;
+  return (data as { id: string }).id;
+}
+
 /** Give a task to a supervisor (the team follows), or take it back (null). */
 export async function assignTask(id: string, supervisorId: string | null): Promise<void> {
   const { error } = await supabase.from("tasks").update({ supervisor_id: supervisorId }).eq("id", id);
