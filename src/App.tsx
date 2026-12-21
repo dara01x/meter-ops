@@ -20,6 +20,8 @@ import { MetersPage } from "@/pages/meters/MetersPage";
 import { TicketsPage } from "@/pages/tickets/TicketsPage";
 import { ReviewPage } from "@/pages/review/ReviewPage";
 import { PaymentsPage } from "@/pages/payments/PaymentsPage";
+import { SurveyPage } from "@/pages/survey/SurveyPage";
+import { SurveysPage } from "@/pages/survey/SurveysPage";
 import { StockPage } from "@/pages/stock/StockPage";
 import { DashboardsPage } from "@/pages/dashboards/DashboardsPage";
 
@@ -44,6 +46,8 @@ function PageRoute() {
   if (page === "review") return <ReviewPage />;
   if (page === "records" || page === "mine") return <ReviewPage readOnly />;
   if (page === "payments") return <PaymentsPage />;
+  if (page === "survey") return <SurveyPage />;
+  if (page === "surveys") return <SurveysPage />;
   if (page === "hexing") return <HexingPage />;
   if (page === "meters") return <MetersPage />;
   if (page === "tickets") return <TicketsPage />;

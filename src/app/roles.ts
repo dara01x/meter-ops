@@ -6,7 +6,7 @@ import type { PageKey } from "./pages";
 // records for the reviewer (the Review page's "All" tab). Records (read-only) is the viewer's and the manager's;
 // My records is the supervisor's (the same page, the database shows them only their own meters).
 // Manager (client edit 2026-12-21): Home, full Payments, and Tasks, HEXING files, Tickets and Network to see (no other role's buttons).
-export type Role = "planner" | "supervisor" | "reviewer" | "control" | "engineer" | "manager" | "payments" | "viewer" | "admin";
+export type Role = "planner" | "supervisor" | "reviewer" | "control" | "engineer" | "manager" | "payments" | "viewer" | "collector" | "admin";
 
 type RoleInfo = {
   ar: string; en: string; menu: PageKey[];
@@ -17,7 +17,7 @@ type RoleInfo = {
 };
 
 export const ROLES: Record<Role, RoleInfo> = {
-  planner: { ar: "المخطط", en: "Planner", menu: ["home", "tasks", "dashboards", "stock", "network", "map"], steps: [1],
+  planner: { ar: "المخطط", en: "Planner", menu: ["home", "tasks", "dashboards", "stock", "network", "surveys", "map"], steps: [1],
     part: { ar: "تخطّط العمل اليومي: أي فريق يركّب أين، على أي مغذٍّ ومحولة، وكم عداداً.", en: "You plan the daily work: which team installs where, on which feeder and transformer, and how many meters." } },
   supervisor: { ar: "المشرف الميداني", en: "Field supervisor", menu: ["today", "mine", "map", "profile"], steps: [2],
     part: { ar: "تنفّذ العمل في الميدان: تبدأ وتنهي كل بيت، تملأ الاستمارة، تمسح العداد، تلتقط الصور وترسل.", en: "You do the work in the field: start and stop each house, fill in the form, scan the meter, take the photos and send." } },
@@ -25,15 +25,17 @@ export const ROLES: Record<Role, RoleInfo> = {
     part: { ar: "تراجع كل تركيب يرسله الميدان، وتقبله أو تعيده مع السبب.", en: "You check every installation the field sends, and accept it or return it with a reason." } },
   control: { ar: "غرفة السيطرة", en: "Control room", menu: ["home", "meters", "tickets", "hexing", "stock", "dashboards", "map"], steps: [4, 5],
     part: { ar: "تسجّل العدادات المقبولة في هيكسنغ عبر Excel، وتتابع الحالات الأربع لكل عداد.", en: "You register approved meters in HEXING by Excel and follow each meter's four statuses." } },
-  engineer: { ar: "المهندس الفني", en: "Technical engineer", menu: ["home", "tickets", "meters", "map"], steps: [6],
+  engineer: { ar: "المهندس الفني", en: "Technical engineer", menu: ["home", "tickets", "meters", "surveys", "map"], steps: [6],
     part: { ar: "تصلح العدادات التي فيها مشكلة عبر التذاكر، حتى تؤكد غرفة السيطرة.", en: "You fix meters with a problem through tickets, until the control room confirms." } },
-  manager: { ar: "المدير", en: "Manager", menu: ["home", "dashboards", "tasks", "meters", "records", "hexing", "tickets", "payments", "stock", "network", "map"], steps: [1, 2, 3, 4, 5, 6],
+  manager: { ar: "المدير", en: "Manager", menu: ["home", "dashboards", "tasks", "meters", "records", "hexing", "tickets", "payments", "stock", "network", "surveys", "map"], steps: [1, 2, 3, 4, 5, 6],
     part: { ar: "تتابع العمل كله: لوحات المتابعة والمهام والعدادات والسجلات والتذاكر وملفات هيكسنغ والمخزن والشبكة، وتسجّل دفعات التجاوز.", en: "You follow all the work (dashboards, tasks, meters, records, tickets, HEXING files, stock, network) and record encroachment payments." } },
   payments: { ar: "مسؤول الدفعات", en: "Payments officer", menu: ["payments", "profile"], steps: [],
     part: { ar: "تسجّل دفعات زبائن التجاوز وتتابع المتأخرين.", en: "You record the encroachment customers' payments and follow those who are late." } },
   viewer: { ar: "مشاهد", en: "Viewer", menu: ["records", "profile"], steps: [],
     part: { ar: "تطّلع على السجلات وتنسخها إلى نظام الشركة: بحث وتفاصيل وصور وExcel، دون تعديل.", en: "You look up records and copy them to the company system: search, details, photos and Excel, without changes." } },
-  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "dashboards", "users", "lists", "network", "meters", "tickets", "hexing", "payments", "map", "stock"], steps: [],
+  collector: { ar: "الجابي", en: "Bill collector", menu: ["survey", "profile"], steps: [],
+    part: { ar: "تزور كل بيت قبل فريق التركيب وتسجّل: ميزانية، مطابقة القسيمة، نظامي أو غير نظامي.", en: "You visit each house before the install team and record: account, coupon match, regular or not." } },
+  admin: { ar: "مسؤول النظام", en: "Administrator", menu: ["home", "dashboards", "users", "lists", "network", "meters", "tickets", "hexing", "payments", "surveys", "map", "stock"], steps: [],
     part: { ar: "تدير الأشخاص: الحسابات والأدوار والفرق والقوائم.", en: "You manage the people: accounts, roles, teams and lists." } },
 };
 
@@ -74,6 +76,7 @@ export function roleFromDb(dbRole: string | null | undefined): Role | null {
     case "manager": return "manager";
     case "payments": return "payments";
     case "viewer": return "viewer";
+    case "collector": return "collector";
     default: return null;
   }
 }
@@ -85,7 +88,7 @@ export const roleToDb = (r: Role): string => (r === "reviewer" ? "office" : r);
 export const DB_ROLES: { db: string; ar: string; en: string }[] = [
   { db: "planner", ...pick("planner") }, { db: "supervisor", ...pick("supervisor") }, { db: "office", ...pick("reviewer") },
   { db: "control", ...pick("control") }, { db: "engineer", ...pick("engineer") }, { db: "manager", ...pick("manager") },
-  { db: "payments", ...pick("payments") }, { db: "viewer", ...pick("viewer") },
+  { db: "payments", ...pick("payments") }, { db: "viewer", ...pick("viewer") }, { db: "collector", ...pick("collector") },
   { db: "admin", ...pick("admin") },
 ];
 function pick(r: Role) { return { ar: ROLES[r].ar, en: ROLES[r].en }; }

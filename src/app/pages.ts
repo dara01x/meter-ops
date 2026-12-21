@@ -5,7 +5,7 @@ import type { Hue } from "./hues";
 export type PageKey =
   | "home" | "tasks" | "teams" | "network" | "map" | "today" | "mine" | "profile"
   | "review" | "records" | "meters" | "hexing" | "tickets" | "dashboards" | "stock"
-  | "users" | "lists" | "settings" | "payments";
+  | "users" | "lists" | "settings" | "payments" | "survey" | "surveys";
 
 type PageInfo = { icon: IconName; hue: Hue; phase: number; ar: [string, string]; en: [string, string] };
 
@@ -28,6 +28,8 @@ export const PAGES: Record<PageKey, PageInfo> = {
   users: { hue: "violet", icon: "teams", phase: 4, ar: ["المستخدمون", "الحسابات والأدوار."], en: ["Users", "Accounts and roles."] },
   lists: { hue: "teal", icon: "lists", phase: 5, ar: ["القوائم", "الفرق والمغذيات والمحولات."], en: ["Lists", "Teams, feeders and transformers."] },
   payments: { hue: "gold", icon: "cash", phase: 31, ar: ["الدفعات", "دفعات زبائن التجاوز: المسدد والمتبقي والمتأخر."], en: ["Payments", "Encroachment customers' payments: paid, left and late."] },
+  survey: { hue: "coral", icon: "house", phase: 32, ar: ["مسح البيوت", "مسح كل بيت قبل فريق التركيب."], en: ["House survey", "Survey each house before the install team."] },
+  surveys: { hue: "coral", icon: "house", phase: 32, ar: ["مسح الجابي", "نتائج مسح البيوت على الخريطة."], en: ["Collector surveys", "The house surveys on a map."] },
   settings: { hue: "slate", icon: "settings", phase: 4, ar: ["الإعدادات", "إعدادات النظام."], en: ["Settings", "System settings."] },
 };
 

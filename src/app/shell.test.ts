@@ -4,8 +4,11 @@ import { JOURNEY, ROLES, ROLE_KEYS, roleFromDb, rolesWithPage, splitTabs } from 
 import { strings } from "../i18n/strings";
 
 describe("roles and menus", () => {
-  it("has the seven roles of the contract, the payments officer and the viewer", () => {
-    expect(ROLE_KEYS).toEqual(["planner", "supervisor", "reviewer", "control", "engineer", "manager", "payments", "viewer", "admin"]);
+  it("has the seven roles of the contract, the payments officer, the viewer and the bill collector", () => {
+    expect(ROLE_KEYS).toEqual(["planner", "supervisor", "reviewer", "control", "engineer", "manager", "payments", "viewer", "collector", "admin"]);
+    expect(roleFromDb("collector")).toBe("collector"); // 2026-12-22
+    expect(rolesWithPage("survey")).toEqual(["collector"]);
+    expect(rolesWithPage("surveys")).toEqual(["planner", "engineer", "manager", "admin"]);
   });
   it("hides the pages that are not built yet", () => {
     for (const r of ROLE_KEYS) for (const k of ["teams", "settings"]) expect(ROLES[r].menu).not.toContain(k);
