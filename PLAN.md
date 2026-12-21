@@ -189,6 +189,7 @@ in its artifact and in the build log, not here.*
 
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
+- 2026-12-22 · **Bill collector survey, part A (database)** (Opus): role `collector`, `house_surveys` (result tajawuz / not_matching / matching, nizami, phase, wrong, comment, location, nearest transformer and feeder), `save_house_survey` (collector or admin; same id = one row), staff read (planner, engineer, manager, admin), collector reads his own and the network. Tested rolled back. Waits for "Push to main".
 - 2026-12-21 · **Manager gets more** (edit 4): Home, full Payments, Tasks/HEXING/Tickets/Network to see. Migration tested rolled back; screens checked with demo-manager. "Push to main" (live).
 - 2026-12-21 · **Team in the new-task form** (engineer's edit 2, "yes build it"): step 4 "Who does it"; screens only; tested live, test task deleted, counter reset. "Push to main" (live).
 - 2026-12-20 · **Delete warns, never blocks** (Opus): Dara "yes build it" + "just a warning"; migration `20261220120000_delete_with_repairs` tested rolled back; delete windows show what goes and warnings. "Push to main".
