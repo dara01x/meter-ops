@@ -16,17 +16,23 @@ export type Survey = {
   latitude: number; longitude: number; accuracy_m: number | null;
   has_account: boolean; coupon_match: boolean | null; nizami: boolean | null; phase: Phase | null; wrong: Wrong | null;
   comment: string | null; result: SurveyResult; transformer_id: number | null; feeder_id: number | null;
+  collector_name: string | null;
+  meter: string | null; // an installed meter sent within ~15 m (INS-…): the house is done (2026-12-22)
 };
+/** The map colour group (client 2026-12-22): تجاوز red, غير نظامي orange, نظامي grey, green = a meter installed there. */
+export type SurveyColor = "tajawuz" | "not_nizami" | "nizami" | "done";
+export const SURVEY_COLORS: SurveyColor[] = ["tajawuz", "not_nizami", "nizami", "done"];
+export const surveyColor = (s: Pick<Survey, "meter" | "result" | "nizami">): SurveyColor =>
+  s.meter ? "done" : s.result === "tajawuz" ? "tajawuz" : s.nizami ? "nizami" : "not_nizami";
 export type SurveyInput = {
   id: string; lat: number; lng: number; acc: number | null;
   hasAccount: boolean; couponMatch: boolean | null; nizami: boolean | null; phase: Phase | null; wrong: Wrong | null; comment: string;
 };
 
-const COLS = "id, collector_id, surveyed_at, latitude, longitude, accuracy_m, has_account, coupon_match, nizami, phase, wrong, comment, result, transformer_id, feeder_id";
-
-/** Every survey this person may read (a collector: his own), newest first. */
+/** Every survey this person may read (a collector: his own), newest first, with the collector's name and the meter
+ *  installed there if any (house_surveys_list, migration 20261222120000_survey_colours_done). */
 export async function listSurveys(): Promise<Survey[]> {
-  return readAll<Survey>((a, b) => supabase.from("house_surveys").select(COLS).order("surveyed_at", { ascending: false }).order("id").range(a, b) as never);
+  return readAll<Survey>((a, b) => supabase.rpc("house_surveys_list").range(a, b) as never);
 }
 
 /** Save one survey. Answers that do not apply are sent empty; the database checks them again. */
@@ -39,7 +45,8 @@ export async function saveSurvey(i: SurveyInput): Promise<Survey> {
     p_comment: i.comment.trim() || null,
   });
   if (error) throw new Error(error.message);
-  return data as Survey;
+  const d = data as Survey; // the saved row has no name or meter yet
+  return { ...d, collector_name: d.collector_name ?? null, meter: d.meter ?? null };
 }
 
 /** Is the form complete enough to save? (The location is checked apart.) */
@@ -49,10 +56,10 @@ export function surveyReady(i: Omit<SurveyInput, "id" | "lat" | "lng" | "acc" | 
   return i.nizami || i.wrong !== null;
 }
 
-export type SurveyCounts = Record<SurveyResult, number> & { all: number };
+export type SurveyCounts = Record<SurveyColor, number> & { all: number };
 export function surveyCounts(rows: Survey[]): SurveyCounts {
-  const c: SurveyCounts = { all: rows.length, tajawuz: 0, not_matching: 0, matching: 0 };
-  for (const r of rows) c[r.result]++;
+  const c: SurveyCounts = { all: rows.length, tajawuz: 0, not_nizami: 0, nizami: 0, done: 0 };
+  for (const r of rows) c[surveyColor(r)]++;
   return c;
 }
 
@@ -64,14 +71,14 @@ const WRONG_AR: Record<Wrong, string> = { single_meter_three_cable: "مقياس 
 const yesNo = (v: boolean | null) => (v === null ? "" : v ? "نعم" : "لا");
 
 /** The surveys on screen as an Excel sheet (Arabic headings, like the office's other sheets). */
-export function surveysSheet(rows: Survey[], names: Record<string, string>, lookup: (id: number | null) => string): Cell[][] {
+export function surveysSheet(rows: Survey[], lookup: (id: number | null) => string): Cell[][] {
   const head = ["التاريخ", "الجابي", "النتيجة", "ميزانية", "مطابق للقسيمة", "نظامي", "الطور", "الخطأ", "ملاحظة",
-    "أقرب محولة", "المغذي", "خط العرض", "خط الطول", "دقة الموقع (م)", "الخريطة"];
+    "أقرب محولة", "المغذي", "خط العرض", "خط الطول", "دقة الموقع (م)", "الخريطة", "تم التركيب"];
   return [head, ...rows.map((r) => [
-    fmtDateTime(r.surveyed_at), (r.collector_id && names[r.collector_id]) || "", RESULT_AR[r.result], yesNo(r.has_account),
+    fmtDateTime(r.surveyed_at), r.collector_name ?? "", RESULT_AR[r.result], yesNo(r.has_account),
     r.coupon_match === null ? "" : r.coupon_match ? "مطابق" : "غير مطابق", r.nizami === null ? "" : r.nizami ? "نظامي" : "غير نظامي",
     r.phase === "single" ? "أحادي" : r.phase === "three" ? "ثلاثي" : "", r.wrong ? WRONG_AR[r.wrong] : "", r.comment ?? "",
     lookup(r.transformer_id), lookup(r.feeder_id), r.latitude, r.longitude, r.accuracy_m ?? "",
-    `https://www.google.com/maps?q=${r.latitude.toFixed(6)},${r.longitude.toFixed(6)}`,
+    `https://www.google.com/maps?q=${r.latitude.toFixed(6)},${r.longitude.toFixed(6)}`, r.meter ?? "",
   ])];
 }

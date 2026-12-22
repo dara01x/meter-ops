@@ -3,10 +3,10 @@ import { Icon } from "@/components/ui/Icon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { iraqDay } from "@/lib/dates";
 import { watchLocation } from "@/lib/location";
-import { listSurveys, surveyCounts, surveyDay, type Survey } from "@/data/surveys";
+import { listSurveys, SURVEY_COLORS, surveyCounts, surveyDay, type Survey } from "@/data/surveys";
 import { Toast } from "@/pages/users/Toast";
 import { SurveyForm } from "./SurveyForm";
-import { RESULT_DOT, SurveyCard } from "./SurveyBits";
+import { COLOR_DOT, SurveyCard } from "./SurveyBits";
 
 const SurveyMap = lazy(() => import("./SurveyMap"));
 
@@ -33,8 +33,8 @@ export function SurveyPage() {
     <div className="-mx-3 flex h-[calc(100dvh-236px)] min-h-[460px] flex-col md:mx-0 md:h-[calc(100vh-150px)]">
       <div className="flex flex-wrap gap-1.5 px-3 pb-2 text-[12.5px] md:px-0">
         <span className="rounded-full bg-navy px-3 py-1 font-semibold text-white">{t("svToday")} <b>{today.all}</b></span>
-        {(["tajawuz", "not_matching", "matching"] as const).map((k) => (
-          <span key={k} className="flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: RESULT_DOT[k] }} />{t(`svRes_${k}`)} <b>{today[k]}</b></span>
+        {SURVEY_COLORS.map((k) => (
+          <span key={k} className="flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLOR_DOT[k] }} />{t(`svCat_${k}`)} <b>{today[k]}</b></span>
         ))}
       </div>
       {failed && <p className="mx-3 mb-2 rounded-ctl bg-[#fbe9e3] px-3 py-2 text-[13px] text-bad md:mx-0">{t("svLoadFailed")}</p>}

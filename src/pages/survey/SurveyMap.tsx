@@ -3,17 +3,17 @@ import maplibregl, { type Map as MLMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { loadMapData } from "@/data/map";
-import type { Survey } from "@/data/surveys";
+import { surveyColor, type Survey } from "@/data/surveys";
 import { buildModel, customerPoints, empty, MAP_COLORS, type Model } from "@/pages/map/mapModel";
 import { addIcons, addLayers, setBase, setLabelLang, STREETS_STYLE } from "@/pages/map/mapStyle";
 
 // The bill collector survey on a map (2026-12-22): the houses of the network file in grey, each survey as a point
 // coloured by its result (تجاوز red, غير مطابق gold, مطابق green), and the phone's location. Used by the collector's
-// page and the office's Surveys page. Loaded only with those pages (its own chunk, like the Map page).
+// page and the office's Surveys page. Colours (2026-12-22): تجاوز red, غير نظامي orange, نظامي grey, green = a meter
+// installed there; houses not surveyed yet are small white dots. Loaded only with those pages (its own chunk, like the Map page).
 
 try { if (maplibregl.getRTLTextPluginStatus() === "unavailable") void maplibregl.setRTLTextPlugin("/maplibre/mapbox-gl-rtl-text.js", true); } catch { /* already set */ }
 
-export const RESULT_COLOR = { tajawuz: MAP_COLORS.back, not_matching: MAP_COLORS.wait, matching: MAP_COLORS.ok } as const;
 type Me = { lat: number; lng: number; acc: number } | null;
 type Props = { surveys: Survey[]; houses: boolean; me: Me; selected: string | null; onPick: (id: string) => void; className?: string; follow?: boolean };
 
@@ -35,7 +35,7 @@ export default function SurveyMap({ surveys, houses, me, selected, onPick, class
 
   const geo = useMemo<GeoJSON.FeatureCollection>(() => ({
     type: "FeatureCollection",
-    features: surveys.map((s) => ({ type: "Feature", properties: { id: s.id, r: s.result },
+    features: surveys.map((s) => ({ type: "Feature", properties: { id: s.id, r: surveyColor(s) },
       geometry: { type: "Point", coordinates: [s.longitude, s.latitude] } })),
   }), [surveys]);
 
@@ -49,11 +49,14 @@ export default function SurveyMap({ surveys, houses, me, selected, onPick, class
     mapRef.current = map;
     map.on("load", () => {
       addIcons(map); addLayers(map);
-      map.setPaintProperty("cu", "circle-color", MAP_COLORS.not);
+      map.setPaintProperty("cu", "circle-color", "#ffffff");
+      map.setPaintProperty("cu", "circle-stroke-color", MAP_COLORS.not);
+      map.setPaintProperty("cu", "circle-stroke-width", 1);
+      map.setPaintProperty("cu", "circle-radius", ["interpolate", ["linear"], ["zoom"], 11, 1.2, 14, 2.2, 16, 3.4, 18, 5]);
       map.addSource("sv", { type: "geojson", data: empty() });
       map.addLayer({ id: "sv", type: "circle", source: "sv", paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 14, 6.5, 17, 9.5, 19, 12],
-        "circle-color": ["match", ["get", "r"], "tajawuz", RESULT_COLOR.tajawuz, "not_matching", RESULT_COLOR.not_matching, "matching", RESULT_COLOR.matching, MAP_COLORS.not],
+        "circle-color": ["match", ["get", "r"], "tajawuz", MAP_COLORS.back, "not_nizami", MAP_COLORS.enc, "nizami", MAP_COLORS.not, "done", MAP_COLORS.ok, MAP_COLORS.not],
         "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 15, 2], "circle-stroke-color": "#ffffff",
       } }, "me-acc");
       map.addLayer({ id: "sv-sel", type: "circle", source: "sv", filter: ["==", ["get", "id"], ""], paint: {

@@ -3,22 +3,23 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { fmtDateTime } from "@/lib/dates";
 import { mapLink } from "@/lib/location";
-import type { Survey } from "@/data/surveys";
+import { surveyColor, type Survey, type SurveyColor } from "@/data/surveys";
 import { MAP_COLORS } from "@/pages/map/mapModel";
 
 // Small pieces of the bill collector survey shared by the collector's page and the office's Surveys page.
 
-/** Each result's colour on the map and in the counts: تجاوز red, غير مطابق gold, مطابق green. */
-export const RESULT_DOT = { tajawuz: MAP_COLORS.back, not_matching: MAP_COLORS.wait, matching: MAP_COLORS.ok } as const;
+/** Each colour group on the map and in the counts (client 2026-12-22): تجاوز red, غير نظامي orange, نظامي grey,
+ *  green = a meter installed there. */
+export const COLOR_DOT: Record<SurveyColor, string> = { tajawuz: MAP_COLORS.back, not_nizami: MAP_COLORS.enc, nizami: MAP_COLORS.not, done: MAP_COLORS.ok };
 
 /** One survey's answers (a card over the map). who / place are filled on the office page. */
-export function SurveyCard({ s, who, place, onClose }: { s: Survey; who?: string; place?: string; onClose: () => void }) {
+export function SurveyCard({ s, who, place, onClose }: { s: Survey; who?: string | null; place?: string; onClose: () => void }) {
   const { t } = useLanguage();
   const row = (k: StringKey, v: string) => <div className="flex justify-between gap-3"><span className="text-muted">{t(k)}</span><b className="text-end"><bdi>{v}</bdi></b></div>;
   return (
     <div className="rounded-tile border border-line bg-paper p-3.5 text-[13.5px] leading-relaxed shadow-float">
       <div className="mb-1.5 flex items-center gap-2">
-        <i className="inline-block h-3 w-3 rounded-full" style={{ background: RESULT_DOT[s.result] }} />
+        <i className="inline-block h-3 w-3 rounded-full" style={{ background: COLOR_DOT[surveyColor(s)] }} />
         <b className="flex-1 text-[15px]">{t(`svRes_${s.result}`)}{s.nizami !== null && <span className="ms-2 text-[13px] font-semibold text-muted">· {t(s.nizami ? "svNizami" : "svNotNizami")}</span>}</b>
         <button type="button" onClick={onClose} aria-label={t("ifClose")} className="grid h-8 w-8 place-items-center rounded-full bg-paper-3"><Icon name="x" className="h-4 w-4" /></button>
       </div>
@@ -27,6 +28,7 @@ export function SurveyCard({ s, who, place, onClose }: { s: Survey; who?: string
       {s.phase && row("svQPhase", t(s.phase === "single" ? "svPhaseSingle" : "svPhaseThree"))}
       {s.wrong && row("svQWrong", t(s.wrong === "single_meter_three_cable" ? "svWrong1" : "svWrong2"))}
       {s.comment && row("svComment", s.comment)}
+      {s.meter && <p className="m-0 mt-1 rounded-lg bg-[#e1f2e6] px-2.5 py-1.5 text-[13px] font-semibold text-ok">{t("svDone").replace("{c}", s.meter)}</p>}
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[12.5px] text-muted">
         <bdi>{fmtDateTime(s.surveyed_at)}</bdi>
         {who && <bdi>{who}</bdi>}
