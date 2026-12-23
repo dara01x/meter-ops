@@ -50,8 +50,8 @@ export default function SurveyMap({ surveys, houses, me, selected, onPick, class
     map.on("load", () => {
       addIcons(map); addLayers(map);
       map.setPaintProperty("cu", "circle-color", "#ffffff");
-      map.setPaintProperty("cu", "circle-stroke-color", MAP_COLORS.not);
-      map.setPaintProperty("cu", "circle-stroke-width", 1);
+      map.setPaintProperty("cu", "circle-stroke-width", ["interpolate", ["linear"], ["zoom"], 11, 0.4, 14, 0.9, 17, 1.4]);
+      map.setPaintProperty("cu", "circle-stroke-opacity", 0.6);
       map.setPaintProperty("cu", "circle-radius", ["interpolate", ["linear"], ["zoom"], 11, 1.2, 14, 2.2, 16, 3.4, 18, 5]);
       map.addSource("sv", { type: "geojson", data: empty() });
       map.addLayer({ id: "sv", type: "circle", source: "sv", paint: {
@@ -81,6 +81,7 @@ export default function SurveyMap({ surveys, houses, me, selected, onPick, class
   useEffect(() => {
     const map = mapRef.current; if (!map || !ready) return;
     setBase(map, base);
+    map.setPaintProperty("cu", "circle-stroke-color", MAP_COLORS.link); // setBase makes it white; white dots need an outline
     try { localStorage.setItem("mo-sv-base", base); } catch { /* this visit only */ }
   }, [ready, base]);
   useEffect(() => { const map = mapRef.current; if (map && ready) setLabelLang(map, lang); }, [ready, lang]);
