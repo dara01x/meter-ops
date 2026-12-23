@@ -56,7 +56,7 @@ export default function SurveyMap({ surveys, houses, me, selected, onPick, class
       map.addSource("sv", { type: "geojson", data: empty() });
       map.addLayer({ id: "sv", type: "circle", source: "sv", paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 14, 6.5, 17, 9.5, 19, 12],
-        "circle-color": ["match", ["get", "r"], "tajawuz", MAP_COLORS.back, "not_nizami", MAP_COLORS.enc, "nizami", MAP_COLORS.not, "done", MAP_COLORS.ok, MAP_COLORS.not],
+        "circle-color": ["match", ["get", "r"], "tajawuz", MAP_COLORS.back, "not_nizami", MAP_COLORS.irr, "nizami", MAP_COLORS.not, "done", MAP_COLORS.ok, MAP_COLORS.not],
         "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 15, 2], "circle-stroke-color": "#ffffff",
       } }, "me-acc");
       map.addLayer({ id: "sv-sel", type: "circle", source: "sv", filter: ["==", ["get", "id"], ""], paint: {
