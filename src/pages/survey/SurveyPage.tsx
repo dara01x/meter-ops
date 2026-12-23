@@ -31,7 +31,7 @@ export function SurveyPage() {
 
   return (
     <div className="-mx-3 flex h-[calc(100dvh-236px)] min-h-[460px] flex-col md:mx-0 md:h-[calc(100vh-150px)]">
-      <div className="flex flex-none gap-1 overflow-x-auto whitespace-nowrap px-3 pb-2 text-[12px] md:gap-1.5 md:px-0">
+      <div className="flex flex-none gap-1 overflow-x-auto whitespace-nowrap px-3 pb-2 pt-3 text-[12px] md:pt-0 md:gap-1.5 md:px-0">
         <span className="flex-none rounded-full bg-navy px-2.5 py-1 font-semibold text-white">{t("svToday")} <b>{today.all}</b></span>
         {SURVEY_COLORS.map((k) => (
           <span key={k} className="flex flex-none items-center gap-1 rounded-full border border-line bg-paper px-2 py-1"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLOR_DOT[k] }} />{t(`svCat_${k}`)} <b>{today[k]}</b></span>
