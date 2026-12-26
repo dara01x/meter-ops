@@ -190,6 +190,7 @@ in its artifact and in the build log, not here.*
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
 - 2026-12-26 · **Payments delete with a note** (client edit, Opus): design approved; migration tested rolled back, "Push to main" (live); screens in the full app and the mini form tested live (delete, empty note refused, Deleted tab, bring back across both apps), test data deleted. "Push both apps" (live).
+- 2026-12-26 · **Records filters** (Omed picked 1, 4, 6, 11; mini form, Opus): supervisor, feeder (spellings joined), encroachment / normal, has a note; tested read-only against the database counts, "Push mini form" (live).
 - 2026-12-26 · **Sideways bar stays on screen** (Omed, mini form lists): tested read-only on 6 screen sizes, "Push mini form" (live).
 - 2026-12-26 · **Where a payment was paid** (client edit, both apps, Opus): design cut down to one choice after the client's answer; migration tested rolled back, "Push to main" (live); screens tested live in both apps (3 test meters, old form still works), test data deleted. "Push both apps" (live).
 - 2026-12-26 · **Installed count on tasks** (engineer's edit, Opus): design approved; migration tested rolled back, "Push to main" (live); screens tested live (temporary supervisor, 3 meters: planner's board updates by itself, open task, list, supervisor and manager see the same), test data deleted. "Push to main" (live).
