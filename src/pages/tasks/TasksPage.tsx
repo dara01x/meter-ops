@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSavedState } from "@/lib/useSavedState";
 import { Icon } from "@/components/ui/Icon";
 import { Avatar } from "@/components/layout/Avatar";
@@ -50,14 +50,16 @@ export function TasksPage() {
   const [from, to] = view !== "list" ? [day, day] : range === "today" ? [today, today] : range === "tomorrow" ? [tomorrow, tomorrow] : [today, iraqDay(6)];
   const [sessions, setSessions] = useState<WorkSession[]>([]);
   const [progress, setProgress] = useState<Map<string, Progress> | null>(null); // null = not read: only the targets are shown
+  const lastLoad = useRef(0); // a slow answer for a day left behind never replaces the day on screen
   const load = useCallback(async () => {
+    const me = ++lastLoad.current;
     try {
       const list = await listTasks(from, to);
-      setTasks(list); setFailed(false);
       const started = list.filter((x) => x.status === "in_progress" || x.status === "done").map((x) => x.id);
       const [ss, pr] = await Promise.all([listSessions(started).catch(() => []), taskProgress(list.filter(isCounted).map((x) => x.id)).catch(() => null)]);
-      setSessions(ss); setProgress(pr);
-    } catch { setFailed(true); }
+      if (me !== lastLoad.current) return;
+      setTasks(list); setSessions(ss); setProgress(pr); setFailed(false);
+    } catch { if (me === lastLoad.current) setFailed(true); }
   }, [from, to]);
   // The board follows the field work: refresh every minute while the page is shown.
   useEffect(() => {
