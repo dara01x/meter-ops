@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchAccounts, shownAccounts, type Account } from "./payments";
+import { cleanReason, matchAccounts, shownAccounts, type Account } from "./payments";
 
 const a = (o: Partial<Account>): Account => ({
   id: "x", task_id: "INS-0001", customer_name: "Ali Hussein", customer_phone: null, new_serial: "14566877033", team: "Team 01", technician: null, payment_plan: 2,
@@ -18,5 +18,14 @@ describe("payments list", () => {
     const f = { status: "" as const, team: "", plan: "", q: "" };
     expect(matchAccounts(rows, { ...f, team: "Team 02" }).map((r) => r.id)).toEqual(["l"]);
     expect(matchAccounts(rows, { ...f, q: "0770" }).map((r) => r.id)).toEqual(["o1"]);
+  });
+});
+
+describe("the note for a delete", () => {
+  it("is one tidy line", () => expect(cleanReason("  أُدخل \n  مرتين ")).toBe("أُدخل مرتين"));
+  it("must say something, up to 500 letters", () => {
+    expect(cleanReason("  a ")).toBeNull();
+    expect(cleanReason("x".repeat(500))).toHaveLength(500);
+    expect(cleanReason("x".repeat(501))).toBeNull();
   });
 });

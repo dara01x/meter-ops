@@ -45,6 +45,30 @@ export async function cancelPayment(paymentId: string, reason: string): Promise<
   const { error } = await supabase.rpc("cancel_encroachment_payment", { p_payment: paymentId, p_reason: reason });
   return !error;
 }
+/** A customer deleted from Payments (client edit 2026-12-26): the note, who and when. The meter itself is untouched. */
+export type Removed = {
+  id: string; task_id: string; customer_name: string; customer_phone: string | null; new_serial: string; team: string; payment_plan: 1 | 2 | 3;
+  paid: number; reason: string; removed_by_name: string | null; removed_at: string;
+};
+/** The deleted customers, newest first. */
+export async function listRemoved(): Promise<Removed[]> {
+  return readAll<Removed>((a, b) => supabase.rpc("encroachment_removed").range(a, b) as never);
+}
+/** The note as it is saved: one line, or null when it is too short or too long to say why. */
+export function cleanReason(v: string): string | null {
+  const r = v.replace(/\s+/g, " ").trim();
+  return r.length >= 3 && r.length <= 500 ? r : null;
+}
+/** Take a customer out of Payments and its totals, with a note. Nothing is erased. */
+export async function removeAccount(id: string, reason: string): Promise<boolean> {
+  const { error } = await supabase.rpc("remove_encroachment", { p_id: id, p_reason: reason });
+  return !error;
+}
+/** Bring a deleted customer back to Payments. */
+export async function restoreAccount(id: string): Promise<boolean> {
+  const { error } = await supabase.rpc("restore_encroachment", { p_id: id });
+  return !error;
+}
 /** Add, change or clear the customer's phone (the database cleans it to 07XXXXXXXXX). */
 export async function setPhone(id: string, phone: string | null): Promise<boolean> {
   const { error } = await supabase.rpc("set_encroachment_phone", { p_id: id, p_phone: phone });

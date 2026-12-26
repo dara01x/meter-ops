@@ -8,16 +8,18 @@ import { makeXlsx, saveFile } from "@/lib/xlsx";
 import { cleanPhone, digits, phoneOk } from "@/data/install";
 import { photoUrls } from "@/data/review";
 import {
-  accountDetail, accountsSheet, cancelPayment, listAccounts, matchAccounts, recordPayment, setPhone, shownAccounts,
-  type Account, type Instalment, type PayFilters, type PayLog, type PayStatus,
+  accountDetail, accountsSheet, cancelPayment, listAccounts, listRemoved, matchAccounts, recordPayment, setPhone, shownAccounts,
+  type Account, type Instalment, type PayFilters, type PayLog, type PayStatus, type Removed,
 } from "@/data/payments";
+import { DeletedList, RemoveDialog } from "./Deleted";
 import { FieldBox, Panel, ghostBtn, inputCls, primaryBtn } from "@/pages/users/Panel";
 import { Toast } from "@/pages/users/Toast";
 import { EqNum } from "@/pages/review/ReviewBits";
 
 // Phase 31: the payments officer's page (the mini form's Payments screen in the full app). Every encroachment
 // customer with what is paid, left and late; one opens beside the list (full screen on the phone) to record
-// the next instalment, cancel the last one, or add the phone. The amounts come from the database.
+// the next instalment, cancel the last one, add the phone, or delete the customer from Payments with a note
+// (they move to the Deleted tab and can be brought back). The amounts come from the database.
 
 const dmy = (iso: string | null) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—");
 const money = (n: number, iqd: string) => `${n.toLocaleString("en-US")} ${iqd}`;
@@ -49,7 +51,15 @@ export function PaymentsPage() {
   const [f, setF] = useSavedState<PayFilters>("payments", { status: "", team: "", plan: "", q: "" });
   const [sel, setSel] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const load = useCallback(async () => { try { setRows(await listAccounts()); setFailed(false); } catch { setFailed(true); } }, []);
+  const [tab, setTab] = useSavedState<"live" | "gone">("payments-tab", "live");
+  const [gone, setGone] = useState<Removed[] | null>(null);
+  const [goneFailed, setGoneFailed] = useState(false);
+  const load = useCallback(async () => {
+    await Promise.all([
+      listAccounts().then((r) => { setRows(r); setFailed(false); }).catch(() => setFailed(true)),
+      listRemoved().then((r) => { setGone(r); setGoneFailed(false); }).catch(() => setGoneFailed(true)),
+    ]);
+  }, []);
   useEffect(() => { void load(); }, [load]);
 
   const base = useMemo(() => matchAccounts(rows ?? [], f), [rows, f]);
@@ -130,18 +140,35 @@ export function PaymentsPage() {
   );
 
   const after = (msg: string) => { setToast(msg); void load(); };
+  const tabs = (
+    <div className="mb-3 flex gap-1.5" role="tablist">
+      {([["live", "pyTabLive", rows?.length], ["gone", "pyTabGone", gone?.length]] as const).map(([k, l, n]) => (
+        <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+          className={`min-h-11 flex-1 rounded-ctl border px-4 py-2 text-[13.5px] font-semibold md:min-h-0 md:flex-none ${tab === k ? "border-navy bg-navy text-white" : "border-line bg-paper"}`}>
+          {t(l)}{n === undefined ? "" : ` ${n}`}</button>
+      ))}
+    </div>
+  );
+  if (tab === "gone") return (
+    <div>
+      {tabs}
+      <DeletedList rows={gone} failed={goneFailed} onDone={after} />
+      <Toast text={toast} onDone={() => setToast(null)} />
+    </div>
+  );
   return (
     <div>
+      {tabs}
       {failed && !rows ? <p className="rounded-card border border-[#f0c4b8] bg-[#fbe9e3] p-4 text-sm text-[#a4402c]">{t("rvLoadFailed")}</p>
         : !rows ? <p className="p-4 text-sm text-muted">{t("loading")}</p> : (
           <>
             {head}
             <div className={wide ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px]" : ""}>
               <div className="min-w-0">{list.length ? <>{table}{cards}</> : <p className="rounded-card border border-line bg-paper p-6 text-center text-sm text-muted">{t("pyEmpty")}</p>}</div>
-              {wide && (open ? <div className="sticky top-0 h-[calc(100vh-190px)] min-h-[480px]"><Detail key={`${open.id}-${open.paid}-${open.customer_phone}`} a={open} onClose={() => setSel(null)} onDone={after} /></div>
+              {wide && (open ? <div className="sticky top-0 h-[calc(100vh-190px)] min-h-[480px]"><Detail key={`${open.id}-${open.paid}-${open.customer_phone}`} a={open} onClose={() => setSel(null)} onDone={after} onGone={(m) => { setSel(null); after(m); }} /></div>
                 : <div className="grid h-[240px] place-items-center rounded-card border border-dashed border-line text-center text-[13px] text-muted"><span><Icon name="cash" className="mx-auto mb-2 h-7 w-7" />{t("pyPick")}</span></div>)}
             </div>
-            {!wide && open && <Detail key={`${open.id}-${open.paid}-${open.customer_phone}`} a={open} onClose={() => setSel(null)} onDone={after} />}
+            {!wide && open && <Detail key={`${open.id}-${open.paid}-${open.customer_phone}`} a={open} onClose={() => setSel(null)} onDone={after} onGone={(m) => { setSel(null); after(m); }} />}
           </>
         )}
       <Toast text={toast} onDone={() => setToast(null)} />
@@ -150,12 +177,12 @@ export function PaymentsPage() {
 }
 
 /** One customer: phone, paid and left, the instalments, the history, the photos; record / cancel / phone. */
-function Detail({ a, onClose, onDone }: { a: Account; onClose: () => void; onDone: (msg: string) => void }) {
+function Detail({ a, onClose, onDone, onGone }: { a: Account; onClose: () => void; onDone: (msg: string) => void; onGone: (msg: string) => void }) {
   const { t } = useLanguage();
   const iqd = t("ifIqd");
   const [d, setD] = useState<{ pays: Instalment[]; log: PayLog[]; photos: string[] } | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
-  const [dlg, setDlg] = useState<"rec" | "cancel" | "phone" | null>(null);
+  const [dlg, setDlg] = useState<"rec" | "cancel" | "phone" | "gone" | null>(null);
   useEffect(() => { void accountDetail(a.id).then((x) => { setD(x); void photoUrls(x.photos).then(setUrls).catch(() => {}); }).catch(() => setD({ pays: [], log: [], photos: [] })); }, [a.id]);
   const next = d?.pays.find((p) => !p.paid_on) ?? null;
   const last = d ? [...d.pays].reverse().find((p) => p.paid_on) ?? null : null;
@@ -201,14 +228,14 @@ function Detail({ a, onClose, onDone }: { a: Account; onClose: () => void; onDon
           <div className="grid grid-cols-3 gap-1.5">{d!.photos.filter((p) => urls[p]).map((p) => <a key={p} href={urls[p]} target="_blank" rel="noopener noreferrer" className="block aspect-[4/3] overflow-hidden rounded-[11px] bg-paper-3"><img src={urls[p]} alt="" loading="lazy" className="h-full w-full object-cover" /></a>)}</div>
         </>)}
       </div>
-      {(next || last) && (
-        <div className="flex flex-none flex-wrap gap-2 border-t border-line bg-paper px-4 py-3" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+      <div className="flex flex-none flex-wrap gap-2 border-t border-line bg-paper px-4 py-3" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
           {next && <button onClick={() => setDlg("rec")} className="inline-flex flex-1 items-center justify-center gap-2 rounded-ctl bg-ok px-4 py-2.5 text-sm font-semibold text-white"><Icon name="cash" className="h-4 w-4" />{t("pyRecord")} · <bdi dir="ltr">{money(next.amount, iqd)}</bdi></button>}
-          {last && <button onClick={() => setDlg("cancel")} className="inline-flex items-center justify-center gap-2 rounded-ctl border-[1.5px] border-[#e9a39b] bg-paper px-4 py-2.5 text-sm font-semibold text-bad"><Icon name="undo" className="h-4 w-4" />{t("pyCancelP")}</button>}
-        </div>
-      )}
+          {last && <button onClick={() => setDlg("cancel")} className="inline-flex items-center justify-center gap-2 rounded-ctl border-[1.5px] border-line bg-paper px-4 py-2.5 text-sm font-semibold"><Icon name="undo" className="h-4 w-4" />{t("pyCancelP")}</button>}
+        <button onClick={() => setDlg("gone")} className="inline-flex w-full items-center justify-center gap-2 rounded-ctl border-[1.5px] border-[#e9a39b] bg-paper px-4 py-2.5 text-sm font-semibold text-bad"><Icon name="trash" className="h-4 w-4" />{t("pyDel")}</button>
+      </div>
       {dlg === "rec" && next && <RecordDialog a={a} p={next} onClose={() => setDlg(null)} onDone={(m) => { setDlg(null); onDone(m); }} />}
       {dlg === "cancel" && last && <CancelDialog a={a} p={last} onClose={() => setDlg(null)} onDone={(m) => { setDlg(null); onDone(m); }} />}
+      {dlg === "gone" && <RemoveDialog a={a} onClose={() => setDlg(null)} onDone={onGone} />}
       {dlg === "phone" && <PhoneDialog a={a} onClose={() => setDlg(null)} onDone={(m) => { setDlg(null); onDone(m); }} />}
     </div>
   );
