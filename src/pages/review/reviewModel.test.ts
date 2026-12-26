@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReviewRow } from "@/data/review";
-import { afterAction, checkList, neighbour, shownRows, stateOf, tabCounts, type Filters } from "./reviewModel";
+import { afterAction, checkList, mustRetake, neighbour, shownRows, stateOf, tabCounts, type Filters } from "./reviewModel";
 
 const row = (o: Partial<ReviewRow>): ReviewRow => ({
   id: "x", task_id: "INS-0001", team: "Team 01", technician: "Karrar", customer_name: "Zainab Abbas", customer_account: "330100000001", customer_id: null,
@@ -64,5 +64,19 @@ describe("seals sheet", () => {
     expect(s[0]).toEqual(["ت", "الاسم", "رقم الحساب", "رقم المقياس", "رقم المقياس الجديد", "رقم الختم العلوي", "رقم الختم السفلي"]);
     expect(s[1]).toEqual([1, "A", "330100000001", null, "11", null, null]);
     expect(s[2]).toEqual([2, "B", "330100000001", "9", "22", "301", "302"]);
+  });
+});
+
+describe("photos to take again", () => {
+  it("adds a needed photo the office deleted, on app records only", () => {
+    expect(mustRetake(row({ retake_photos: ["new"], photo_coupon: null }))).toEqual(["new"]);
+    const app = { source: "app", work_task: "w" } as Partial<ReviewRow>;
+    expect(mustRetake(row({ ...app, retake_photos: ["new", "coupon"], photo_coupon: null }))).toEqual(["new", "coupon"]);
+    expect(mustRetake(row({ ...app, photo_seal_top: null }))).toEqual(["seal_top"]);
+  });
+  it("asks for the old meter photo only when there was an old meter", () => {
+    const app = { source: "app", work_task: "w" } as Partial<ReviewRow>;
+    expect(mustRetake(row(app))).toEqual([]);
+    expect(mustRetake(row({ ...app, old_serial: "123" }))).toEqual(["old"]);
   });
 });

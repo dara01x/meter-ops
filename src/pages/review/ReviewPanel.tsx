@@ -8,6 +8,7 @@ import { installationHistory, photoUrls, recordPlace, reviewInstallation, REASON
 import { checkList, photoPaths, stateOf } from "./reviewModel";
 import { EncPill, EqNum, StatePill } from "./ReviewBits";
 import { DeleteRecord, EditRecord, MakeEncroachment } from "./OfficeTools";
+import { PhotoEdit } from "./PhotoEdit";
 
 const MiniMap = lazy(() => import("./MiniMap"));
 const toolBtn = "inline-flex items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-60";
@@ -51,17 +52,24 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, teams, on
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [tool, setTool] = useState<"edit" | "enc" | "del" | null>(null);
+  const [editPhoto, setEditPhoto] = useState<PhotoKey | null>(null);
 
-  const photos = useMemo(() => photoPaths(row).filter((p) => p.path), [row]);
+  const all = useMemo(() => photoPaths(row), [row]);
+  const photos = useMemo(() => all.filter((p) => p.path), [all]);
   const checks = useMemo(() => checkList(row), [row]);
   const warns = row.checks.length;
   const st = stateOf(row);
   const install = useMemo(() => ({ lat: row.latitude, lng: row.longitude }), [row.latitude, row.longitude]);
   const dist = place?.customer ? metresBetween(install, place.customer) : null;
 
-  useEffect(() => { void photoUrls(photos.map((p) => p.path!)).then(setUrls).catch(() => {}); }, [photos]);
+  useEffect(() => { void photoUrls(photos.map((p) => p.path!)).then((u) => setUrls((x) => ({ ...x, ...u }))).catch(() => {}); }, [photos]);
   useEffect(() => { void recordPlace(row).then(setPlace).catch(() => setPlace({ customer: null, transformer: null })); }, [row]);
+  useEffect(() => { setHist(null); }, [row]); // edited: the history has a new line
   useEffect(() => { if (tab === "history" && !hist) void installationHistory(row.id).then(setHist).catch(() => setHist([])); }, [tab, hist, row.id]);
+  useEffect(() => {
+    const old = (hist ?? []).flatMap((h) => Object.entries(h.changes ?? {}).filter(([k]) => k.startsWith("photo_")).flatMap(([, v]) => v)).filter((x): x is string => typeof x === "string");
+    if (old.length) void photoUrls(old).then((u) => setUrls((x) => ({ ...x, ...u }))).catch(() => {});
+  }, [hist]);
 
   const act = async (accept: boolean) => {
     if (busy) return;
@@ -77,7 +85,7 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, teams, on
   // Keyboard: A accept, R return, arrows browse, Esc closes the picture, then the form, then the panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (tool) return; // the open tool panel has the keyboard
+      if (tool || editPhoto) return; // the open tool panel has the keyboard
       const el = e.target as HTMLElement | null;
       if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) { if (e.key === "Escape") el.blur(); return; }
       const rtl = document.documentElement.dir === "rtl";
@@ -112,20 +120,29 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, teams, on
   const tile = (p: { key: PhotoKey; path: string | null }, i: number) => {
     const on = retake.includes(p.key), asked = row.status === "returned" && row.retake_photos?.includes(p.key);
     return (
-      <button key={p.key} type="button" onClick={() => (returning ? setRetake((r) => (on ? r.filter((x) => x !== p.key) : [...r, p.key])) : setZoom(i))}
+      <div key={p.key} className="relative">
+      <button type="button" onClick={() => (returning ? setRetake((r) => (on ? r.filter((x) => x !== p.key) : [...r, p.key])) : setZoom(i))}
         aria-pressed={returning ? on : undefined} aria-label={t(PH_LABEL[p.key])}
-        className={`relative aspect-[4/3] overflow-hidden rounded-[11px] bg-navy-700 text-start ${on ? "ring-[3px] ring-bad" : asked ? "ring-[3px] ring-[#e8a79f]" : ""}`}>
+        className={`relative block aspect-[4/3] w-full overflow-hidden rounded-[11px] bg-navy-700 text-start ${on ? "ring-[3px] ring-bad" : asked ? "ring-[3px] ring-[#e8a79f]" : ""}`}>
         {urls[p.path!] ? <img src={urls[p.path!]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <span className="absolute inset-0 animate-pulse bg-navy-600" />}
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-1.5 pb-1 pt-4 text-[10.5px] font-semibold text-white">{t(PH_LABEL[p.key])}</span>
         {(on || asked) && <span className="absolute start-1.5 top-1.5 rounded-md bg-bad px-1.5 text-[9.5px] font-bold text-white">{t("rvRetake")}</span>}
       </button>
+      {canAct && !returning && <button type="button" onClick={() => setEditPhoto(p.key)} aria-label={`${t("rvPhEdit")}: ${t(PH_LABEL[p.key])}`} title={t("rvPhEdit")}
+        className="absolute end-1 top-1 grid h-8 w-8 place-items-center rounded-full bg-paper text-navy shadow-card"><Icon name="pencil" className="h-3.5 w-3.5" /></button>}
+      </div>
     );
   };
+  // A missing photo: the reviewer can add it.
+  const addTile = (k: PhotoKey) => (
+    <button key={k} type="button" onClick={() => setEditPhoto(k)} className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-0.5 rounded-[11px] border-2 border-dashed border-line text-center text-[10.5px] font-semibold text-navy-600">
+      <Icon name="plus" className="h-5 w-5" />{t("rvPhAdd")}<span className="font-normal text-muted">{t(PH_LABEL[k])}</span></button>
+  );
 
   const photosView = (
     <>
       {returning && <p className="mb-2 text-[12.5px] font-semibold text-muted">{t("rvRetPhotos")}</p>}
-      <div className="grid grid-cols-3 gap-1.5">{photos.map(tile)}</div>
+      <div className="grid grid-cols-3 gap-1.5">{photos.map(tile)}{canAct && all.filter((p) => !p.path).map((p) => addTile(p.key))}</div>
     </>
   );
   const mapView = (
@@ -166,7 +183,12 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, teams, on
     </>
   );
 
-  const fieldName = (k: string) => (k.startsWith("photo_") ? t("rvFldPhoto") : FIELD_KEY[k] ? t(FIELD_KEY[k]) : `${t("rvFldOther")} ${k}`);
+  const thumb = (path: unknown, l: StringKey) => (
+    <span className="block"><span className="text-[11px] text-muted">{t(l)}</span>
+      {typeof path === "string" ? <a href={urls[path]} target="_blank" rel="noopener noreferrer" className="mt-0.5 block aspect-[4/3] overflow-hidden rounded-[9px] bg-paper-3">{urls[path] && <img src={urls[path]} alt={t(l)} loading="lazy" className="h-full w-full object-cover" />}</a>
+        : <span className="mt-0.5 grid aspect-[4/3] place-items-center rounded-[9px] border border-dashed border-line text-[11px] text-muted">{t("rvPhNone")}</span>}</span>
+  );
+  const fieldName = (k: string) => (k.startsWith("photo_") ? `${t("rvFldPhoto")}: ${t(PH_LABEL[k.slice(6) as PhotoKey] ?? "rvFldOther")}` : FIELD_KEY[k] ? t(FIELD_KEY[k]) : `${t("rvFldOther")} ${k}`);
   const historyView = !hist ? <p className="text-sm text-muted">{t("loading")}</p> : (
     <ol className="relative m-0 list-none ps-[18px]">
       <span className="absolute inset-y-1.5 start-[5px] w-0.5 bg-line" />
@@ -179,7 +201,8 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, teams, on
           {h.photos && h.photos.length > 0 && <small className="block text-[12px] text-muted">{t("rvHPhotos").replace("{p}", h.photos.map((p) => t(PH_LABEL[p])).join(lang === "ar" ? "، " : ", "))}</small>}
           {h.note && <small className="block text-[12px]">{h.note}</small>}
           {h.changes && Object.entries(h.changes).map(([k, [a, b]]) => (
-            <small key={k} className="block text-[11.5px] text-muted">{fieldName(k)}{!k.startsWith("photo_") && <>: <bdi>{String(a ?? "—")}</bdi> → <bdi>{String(b ?? "—")}</bdi></>}</small>
+            <small key={k} className="block text-[11.5px] text-muted">{fieldName(k)}{!k.startsWith("photo_") && <>: <bdi>{String(a ?? "—")}</bdi> → <bdi>{String(b ?? "—")}</bdi></>}
+              {k.startsWith("photo_") && <span className="mt-1 grid max-w-[260px] grid-cols-2 gap-2">{thumb(a, "rvPhBefore")}{thumb(b, "rvPhAfter")}</span>}</small>
           ))}
         </li>
       ))}
@@ -264,6 +287,9 @@ export function ReviewPanel({ row, position, hasPrev, hasNext, canAct, teams, on
       {tool === "edit" && <EditRecord row={row} teams={teams} onClose={() => setTool(null)} onSaved={(m) => { setTool(null); onChanged(m); }} />}
       {tool === "enc" && <MakeEncroachment row={row} onClose={() => setTool(null)} onSaved={(m) => { setTool(null); onChanged(m); }} />}
       {tool === "del" && <DeleteRecord row={row} onClose={() => setTool(null)} onDeleted={(m) => { setTool(null); onDeleted(row, m); }} />}
+
+      {editPhoto && <PhotoEdit key={editPhoto} recordId={row.id} photo={editPhoto} label={PH_LABEL[editPhoto]} path={all.find((p) => p.key === editPhoto)!.path} url={urls[all.find((p) => p.key === editPhoto)!.path ?? ""]}
+        onClose={() => setEditPhoto(null)} onSaved={(m) => { setEditPhoto(null); onChanged(m); }} />}
 
       {zoom !== null && photos[zoom] && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label={t(PH_LABEL[photos[zoom].key])} onClick={() => setZoom(null)}>

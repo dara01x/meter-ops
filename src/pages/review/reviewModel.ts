@@ -64,6 +64,12 @@ export function checkList(r: Pick<ReviewRow, "checks" | "source">): { kind: Flag
 }
 
 /** The photos a record has, in the order the reviewer sees them (the old meter only when there is one). */
+/** The photos the supervisor must take when fixing a returned record: the ones asked for, and on an app record any needed one
+ *  that is missing (the office may have deleted it; the database refuses the fix without it). */
+export function mustRetake(r: ReviewRow): ReturnType<typeof photoPaths>[number]["key"][] {
+  const gone = r.work_task ? photoPaths(r).filter((p) => !p.path && (p.key !== "old" || !!r.old_serial)).map((p) => p.key) : [];
+  return [...new Set([...(r.retake_photos ?? []), ...gone])];
+}
 export function photoPaths(r: ReviewRow): { key: "old" | "new" | "final" | "seal_bottom" | "seal_top" | "coupon"; path: string | null }[] {
   return [
     { key: "old", path: r.photo_old }, { key: "new", path: r.photo_new }, { key: "final", path: r.photo_final },

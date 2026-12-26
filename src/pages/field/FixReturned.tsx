@@ -6,7 +6,7 @@ import { digits, PHOTOS, readingOf, sealOk, SendFailed, type PhotoKey } from "@/
 import { photoUrls, resendInstallation, type FixFields, type Reason, type ReviewRow } from "@/data/review";
 import { flush, queueFix } from "@/data/outbox";
 import { shrinkPhoto } from "@/lib/photo";
-import { photoPaths } from "@/pages/review/reviewModel";
+import { mustRetake, photoPaths } from "@/pages/review/reviewModel";
 
 // A record the office returned (phase 20): the reason and note at the top, the photos to take again, the fields to fix,
 // then "Send again". Without internet it waits in the outbox like everything else. Nothing is replaced: new photos get new
@@ -24,7 +24,7 @@ export function FixReturned({ row, userId, onClose, onSent }: { row: ReviewRow; 
   const [d, setD] = useState({ newSerial: row.new_serial, newReading: row.new_reading == null ? "" : String(row.new_reading), oldSerial: row.old_serial ?? "", oldReading: row.old_reading == null ? "" : String(row.old_reading), technician: row.technician ?? "", notes: row.notes ?? "", sealTop: row.seal_top_no ?? "", sealBottom: row.seal_bottom_no ?? "" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const asked = row.retake_photos ?? [];
+  const asked = useMemo(() => mustRetake(row), [row]);
   const photos = useMemo(() => photoPaths(row).filter((p) => p.path), [row]);
   const up = (p: Partial<typeof d>) => { setErr(null); setD((x) => ({ ...x, ...p })); };
 

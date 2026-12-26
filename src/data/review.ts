@@ -159,6 +159,22 @@ export async function deletePreview(ids: string[]): Promise<DeletePreview[]> {
   if (error) throw new Error(error.message);
   return (data ?? []) as DeletePreview[];
 }
+/** Every record has these two photos: they can be replaced, not deleted. */
+export const MUST_HAVE: PhotoKey[] = ["new", "final"];
+/** Replace, add (from = null) or delete (blob = null) one photo. "stale" = someone changed it meanwhile. The old file stays for the history. */
+export async function changePhoto(id: string, photo: PhotoKey, from: string | null, blob: Blob | null, userId: string): Promise<"ok" | "stale" | "failed"> {
+  const files = supabase.storage.from("installation-photos");
+  const path = blob ? `${userId}/${crypto.randomUUID()}/${photo}.jpg` : null;
+  try {
+    if (blob && path) { const { error } = await files.upload(path, blob, { contentType: "image/jpeg", upsert: false }); if (error) return "failed"; }
+    const { error } = await supabase.rpc("change_installation_photo", { p_id: id, p_photo: photo, p_from: from, p_path: path });
+    if (!error) return "ok";
+    // Refused: take the uploaded file back (the storage rule removes only photos no record uses).
+    if (path) await files.remove([path]).catch(() => {});
+    return /changed meanwhile/.test(error.message ?? "") ? "stale" : "failed";
+  } catch { return "failed"; }
+}
+
 /** Erase a record forever (the database keeps one log line), then its photo files. */
 export async function deleteInstallation(id: string, reason: string): Promise<DeleteError | null> {
   const { data, error } = await supabase.rpc("delete_installation", { p_id: id, p_reason: reason });
