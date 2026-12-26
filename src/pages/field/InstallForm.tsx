@@ -11,6 +11,8 @@ import {
   type MeterType, type NearCustomer, type PhotoKey, type Precheck, type SendInput, type TaskTransformer,
 } from "@/data/install";
 import { areaFind, areaNear, areaTransformers, flush, listOutbox, queueMeter, removeItem, type OutItem } from "@/data/outbox";
+import type { PaidPlace } from "@/data/payments";
+import { PlaceChoice } from "@/components/PlaceChoice";
 import { ScanDialog } from "./ScanDialog";
 
 // The installation form (phase 14): customer → meter → photos → notes, one send. What is typed is kept on the
@@ -22,12 +24,12 @@ type Draft = {
   clientId: string; technician: string; customer: NearCustomer | null; account: string; custName: string; manual: boolean;
   trId: number | null; meterType: MeterType | ""; oldSerial: string; oldReading: string; newSerial: string; scanned: boolean; notes: string;
   // Phase 31: typed seal numbers, and the encroachment customer (no account; pays for the meter, the first payment now).
-  sealTop: string; sealBottom: string; enc: boolean; phone: string; plan: 0 | 1 | 2 | 3; got: boolean; receipt: string;
+  sealTop: string; sealBottom: string; enc: boolean; phone: string; plan: 0 | 1 | 2 | 3; place: PaidPlace | ""; got: boolean; receipt: string;
 };
 const PHOTO_LABEL: Record<PhotoKey, StringKey> = { old: "ifPhOld", new: "ifPhNew", final: "ifPhFinal", seal_top: "ifPhSealTop", seal_bottom: "ifPhSealBottom", coupon: "ifPhCoupon" };
 const fresh = (technician: string): Draft => ({
   clientId: crypto.randomUUID(), technician, customer: null, account: "", custName: "", manual: false, trId: null, meterType: "", oldSerial: "", oldReading: "", newSerial: "", scanned: false, notes: "",
-  sealTop: "", sealBottom: "", enc: false, phone: "", plan: 0, got: false, receipt: "",
+  sealTop: "", sealBottom: "", enc: false, phone: "", plan: 0, place: "", got: false, receipt: "",
 });
 /** Today in Iraq (YYYY-MM-DD) and a date k months later (the last day of a short month if needed), as the database counts them. */
 const iraqToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Baghdad" });
@@ -47,7 +49,7 @@ function draftOf(it: OutItem): Draft {
     clientId: crypto.randomUUID(), // a new record number: the refused one never got in, and its photos stay where they are
     technician: m.technician, customer, account: m.account, custName: m.customerName, manual: !customer, trId: m.transformerId,
     meterType: m.meterType, oldSerial: m.oldSerial, oldReading: m.oldReading == null ? "" : String(m.oldReading), newSerial: m.newSerial, scanned: m.scanned, notes: m.notes,
-    sealTop: m.sealTop ?? "", sealBottom: m.sealBottom ?? "", enc: !!m.enc, phone: m.enc?.phone ?? "", plan: m.enc?.plan ?? 0, got: !!m.enc, receipt: m.enc?.receipt ?? "",
+    sealTop: m.sealTop ?? "", sealBottom: m.sealBottom ?? "", enc: !!m.enc, phone: m.enc?.phone ?? "", plan: m.enc?.plan ?? 0, place: m.enc?.place ?? "", got: !!m.enc, receipt: m.enc?.receipt ?? "",
   };
 }
 
@@ -123,7 +125,7 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
   // An encroachment customer needs a name (the account may be empty); any other customer a chosen house or an account.
   const encName = (d.custName.trim() || d.customer?.name || "").trim();
   const hasCustomer = d.enc ? !!encName : !!d.customer || !!digits(d.account);
-  const fieldsLeft = [!d.technician.trim(), !hasCustomer, !d.meterType, !digits(d.newSerial), !sealOk(d.sealTop), !sealOk(d.sealBottom), d.enc && !d.plan, d.enc && !d.got].filter(Boolean).length;
+  const fieldsLeft = [!d.technician.trim(), !hasCustomer, !d.meterType, !digits(d.newSerial), !sealOk(d.sealTop), !sealOk(d.sealBottom), d.enc && !d.plan, d.enc && !d.place, d.enc && !d.got].filter(Boolean).length;
   const ready = fieldsLeft === 0 && photosLeft.length === 0 && !!fix;
   const leftText = [fieldsLeft ? t("ifLeftFields").replace("{n}", String(fieldsLeft)) : "", photosLeft.length ? t("ifLeftPhotos").replace("{n}", String(photosLeft.length)) : "", fix ? "" : t("ifLeftLoc")].filter(Boolean).join(" · ");
 
@@ -142,6 +144,7 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
       if (!encName) return fail(t("ifReqName"));
       if (cleanPhone(d.phone) && !phoneOk(cleanPhone(d.phone))) return fail(t("ifNeedPhone"));
       if (!d.plan) return fail(t("ifNeedPlan"));
+      if (!d.place) return fail(t("pyNeedPlace"));
       if (!d.got) return fail(t("ifNeedGot"));
     } else if (!hasCustomer) return fail(t("ifReqAccount"));
     if (!d.meterType) return fail(t("ifReqType"));
@@ -176,7 +179,7 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
         clientId: d.clientId, userId, taskId: task.id, transformerId: trId!, technician: d.technician, customerId: d.customer?.id ?? null, account,
         customerName: d.enc ? encName : d.custName, meterType: d.meterType as MeterType, oldSerial: digits(d.oldSerial), oldReading: reading, newSerial, scanned: d.scanned,
         notes: d.notes, fix: f, photos: blobs, sealTop: digits(d.sealTop), sealBottom: digits(d.sealBottom),
-        enc: d.enc && d.plan ? { phone: d.phone, plan: d.plan, receipt: d.receipt } : null,
+        enc: d.enc && d.plan && d.place ? { phone: d.phone, plan: d.plan, place: d.place, receipt: d.receipt } : null,
       };
       const keep = async () => { await queueMeter({ userId, taskId: task.id, taskCode: task.code, taskArea: task.area }, input, d.custName || d.customer?.name || account, fixItem?.id); void flush(userId); return ""; };
       let code = "", queued = false;
@@ -276,7 +279,7 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
       {sec(1, t("ifS1"), hasCustomer, <>
         <div className="mb-2.5 flex items-center justify-between gap-3 rounded-ctl border border-line px-3 py-2.5">
           <span className="min-w-0"><b className="block text-[13.5px]">{t("ifEncT")}</b><small className="text-[11.5px] text-muted">{t("ifEncS")}</small></span>
-          <button type="button" role="switch" aria-checked={d.enc} aria-label={t("ifEncT")} onClick={() => up(d.enc ? { enc: false, plan: 0, got: false } : { enc: true })}
+          <button type="button" role="switch" aria-checked={d.enc} aria-label={t("ifEncT")} onClick={() => up(d.enc ? { enc: false, plan: 0, place: "", got: false } : { enc: true })}
             className={`relative h-[26px] w-[46px] flex-none rounded-full transition-soft ${d.enc ? "bg-[#2c8650]" : "bg-line"}`}>
             <span className={`absolute top-[3px] h-5 w-5 rounded-full bg-white shadow transition-all ${d.enc ? "[inset-inline-start:23px]" : "[inset-inline-start:3px]"}`} />
           </button>
@@ -337,6 +340,7 @@ export function InstallForm({ task, userId, fixItem, onClose, onSent }: { task: 
                 ))}
               </div>
             )}
+            <PlaceChoice label={t("ifPlaceQ")} value={d.place} onChange={(place) => up({ place })} />
             <label className="flex items-center gap-2.5 text-[13px]">
               <input type="checkbox" checked={d.got} onChange={(e) => up({ got: e.target.checked })} className="h-[18px] w-[18px] accent-navy" />
               <span>{t("ifGotIt")}{d.plan ? <>: <bdi dir="ltr">{money(plans[d.plan])}</bdi></> : null} <span className="text-bad">*</span></span>

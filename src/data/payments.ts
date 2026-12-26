@@ -6,14 +6,16 @@ import type { Cell } from "@/lib/xlsx";
 // The database works out what is paid, left and late (view encroachment_accounts) and checks every action:
 // only the payments officer and the admin read and record payments (migration 20261211130000 and later).
 
+/** Where a payment was paid; null = not paid, or recorded before the choice existed (2026-12-26). */
+export type PaidPlace = "home" | "company";
 export type PayStatus = "paid" | "owe" | "late";
 export type Account = {
   id: string; task_id: string; customer_name: string; customer_phone: string | null; new_serial: string; team: string; technician: string | null;
   payment_plan: 1 | 2 | 3; submitted_at: string; installed_on: string; paid: number; left_to_pay: number; next_due: string | null; next_n: number | null;
   days_overdue: number; pay_status: PayStatus;
 };
-export type Instalment = { id: string; n: number; of_n: number; amount: number; due_date: string; paid_on: string | null; receipt_no: string | null; note: string | null };
-export type PayLog = { id: number; payment_id: string; action: "paid" | "cancelled"; amount: number; note: string | null; at: string; by: string | null };
+export type Instalment = { id: string; n: number; of_n: number; amount: number; due_date: string; paid_on: string | null; receipt_no: string | null; note: string | null; paid_place: PaidPlace | null };
+export type PayLog = { id: number; payment_id: string; action: "paid" | "cancelled"; amount: number; note: string | null; at: string; by: string | null; place: PaidPlace | null };
 
 /** Every encroachment customer with what is paid and left, newest first. */
 export async function listAccounts(): Promise<Account[]> {
@@ -23,21 +25,21 @@ export async function listAccounts(): Promise<Account[]> {
 /** One customer's instalments, the history of payments and cancellations, and the record's photo paths. */
 export async function accountDetail(id: string): Promise<{ pays: Instalment[]; log: PayLog[]; photos: string[] }> {
   const [ps, inst] = await Promise.all([
-    supabase.from("encroachment_payments").select("id, n, of_n, amount, due_date, paid_on, receipt_no, note").eq("installation_id", id).order("n"),
+    supabase.from("encroachment_payments").select("id, n, of_n, amount, due_date, paid_on, receipt_no, note, paid_place").eq("installation_id", id).order("n"),
     supabase.from("installations").select("photo_new, photo_final, photo_old, photo_seal_top, photo_seal_bottom, photo_coupon").eq("id", id).maybeSingle(),
   ]);
   if (ps.error) throw ps.error;
   const pays = (ps.data ?? []) as Instalment[];
-  const lg = pays.length ? await supabase.from("encroachment_payment_log").select("id, payment_id, action, amount, note, at, by_user").in("payment_id", pays.map((p) => p.id)).order("at", { ascending: false }) : { data: [] };
+  const lg = pays.length ? await supabase.from("encroachment_payment_log").select("id, payment_id, action, amount, note, at, by_user, paid_place").in("payment_id", pays.map((p) => p.id)).order("at", { ascending: false }) : { data: [] };
   const names = await personNames((lg.data ?? []).map((l) => (l.by_user as string | null) ?? ""));
-  const log = (lg.data ?? []).map((l) => ({ id: l.id as number, payment_id: l.payment_id as string, action: l.action as PayLog["action"], amount: l.amount as number, note: l.note as string | null, at: l.at as string, by: l.by_user ? names[l.by_user as string] ?? null : null }));
+  const log = (lg.data ?? []).map((l) => ({ id: l.id as number, payment_id: l.payment_id as string, action: l.action as PayLog["action"], amount: l.amount as number, note: l.note as string | null, at: l.at as string, place: (l.paid_place ?? null) as PaidPlace | null, by: l.by_user ? names[l.by_user as string] ?? null : null }));
   const photos = Object.values((inst.data ?? {}) as Record<string, string | null>).filter((x): x is string => !!x);
   return { pays, log, photos };
 }
 
-/** Record the next instalment as received (the amount is fixed by the plan). */
-export async function recordPayment(paymentId: string, paidOn: string, receipt: string | null, note: string | null): Promise<boolean> {
-  const { error } = await supabase.rpc("record_encroachment_payment", { p_payment: paymentId, p_paid_on: paidOn, p_receipt: receipt, p_note: note });
+/** Record the next instalment as received, and where it was paid (the amount is fixed by the plan). */
+export async function recordPayment(paymentId: string, paidOn: string, receipt: string | null, note: string | null, place: PaidPlace): Promise<boolean> {
+  const { error } = await supabase.rpc("record_encroachment_payment", { p_payment: paymentId, p_paid_on: paidOn, p_receipt: receipt, p_note: note, p_place: place });
   return !error;
 }
 /** Cancel the last received instalment, with a reason (kept in the history). */

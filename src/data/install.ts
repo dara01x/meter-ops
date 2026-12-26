@@ -1,3 +1,4 @@
+import type { PaidPlace } from "./payments";
 import { supabase } from "./supabase";
 import type { Fix } from "./work";
 
@@ -40,8 +41,8 @@ export async function listPlans(): Promise<Record<number, number>> {
   if (error) throw error;
   return Object.fromEntries((data ?? []).map((p) => [p.instalments as number, Number(p.amount_each)]));
 }
-/** An encroachment customer (no account; pays for the meter): phone may be empty, plan 1-3, the first payment taken now. */
-export type EncInput = { phone: string; plan: 1 | 2 | 3; receipt: string };
+/** An encroachment customer (no account; pays for the meter): phone may be empty, plan 1-3, the first payment made now, at home or at the company. */
+export type EncInput = { phone: string; plan: 1 | 2 | 3; receipt: string; place?: PaidPlace }; // no place: kept on the phone before the choice existed
 
 /** A reading like "34897" or "123.5" (Arabic digits and a comma allowed); null if empty, NaN if not a number. */
 export function readingOf(s: string): number | null {
@@ -130,7 +131,7 @@ export async function sendInstallation(i: SendInput): Promise<string> {
     captured_at: i.capturedAt ?? null, phone_sent_at: i.capturedAt ? new Date().toISOString() : null,
     seal_top_no: digits(i.sealTop ?? "") || null, seal_bottom_no: digits(i.sealBottom ?? "") || null,
     // The database makes the payment schedule from these and records instalment 1 as received (same as the mini form).
-    ...(i.enc ? { is_encroachment: true, customer_phone: cleanPhone(i.enc.phone) || null, payment_plan: i.enc.plan, first_receipt_no: digits(i.enc.receipt) || null } : {}),
+    ...(i.enc ? { is_encroachment: true, customer_phone: cleanPhone(i.enc.phone) || null, payment_plan: i.enc.plan, first_receipt_no: digits(i.enc.receipt) || null, first_paid_place: i.enc.place ?? null } : {}),
   };
   const { error } = await supabase.from("installations").insert(row);
   if (error) {
