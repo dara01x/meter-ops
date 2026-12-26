@@ -9,9 +9,9 @@ import type { StringKey } from "@/i18n/strings";
 import { countText } from "@/i18n/plural";
 import { dayLabel, iraqDay } from "@/lib/dates";
 import { personNames } from "@/data/lists";
-import { listNetworkOptions, listSupervisors, listTasks, type Option, type Supervisor, type Task, type TaskStatus } from "@/data/tasks";
+import { isCounted, listNetworkOptions, listSupervisors, listTasks, sumProgress, taskProgress, type Option, type Progress, type Supervisor, type Task, type TaskStatus } from "@/data/tasks";
 import { Toast } from "@/pages/users/Toast";
-import { PriorityDot, PriorityPill, STATUS_COLOR, StatusPill } from "./TaskBits";
+import { Count, CountBar, PriorityDot, PriorityPill, STATUS_COLOR, StatusPill } from "./TaskBits";
 import { listSessions, workedMinutes, type WorkSession } from "@/data/work";
 import { clockOf, durText } from "@/pages/field/WorkTimes";
 import { TaskPanel } from "./TaskPanel";
@@ -49,12 +49,14 @@ export function TasksPage() {
   const today = iraqDay(0), tomorrow = iraqDay(1);
   const [from, to] = view !== "list" ? [day, day] : range === "today" ? [today, today] : range === "tomorrow" ? [tomorrow, tomorrow] : [today, iraqDay(6)];
   const [sessions, setSessions] = useState<WorkSession[]>([]);
+  const [progress, setProgress] = useState<Map<string, Progress> | null>(null); // null = not read: only the targets are shown
   const load = useCallback(async () => {
     try {
       const list = await listTasks(from, to);
       setTasks(list); setFailed(false);
       const started = list.filter((x) => x.status === "in_progress" || x.status === "done").map((x) => x.id);
-      setSessions(await listSessions(started).catch(() => []));
+      const [ss, pr] = await Promise.all([listSessions(started).catch(() => []), taskProgress(list.filter(isCounted).map((x) => x.id)).catch(() => null)]);
+      setSessions(ss); setProgress(pr);
     } catch { setFailed(true); }
   }, [from, to]);
   // The board follows the field work: refresh every minute while the page is shown.
@@ -106,6 +108,15 @@ export function TasksPage() {
   const dayText = (d: string) => `${d === today ? t("tkToday") + " · " : d === tomorrow ? t("tkTomorrow") + " · " : ""}${dayLabel(lang, d)}`;
   const afterChange = (m: string) => { setOpen(null); setAssigning(null); setToast(m); void load(); };
 
+  const counted = (x: Task) => !!progress && isCounted(x);
+  const installed = (x: Task) => progress?.get(x.id)?.installed ?? 0;
+  /** "35 / 40 meters" for tasks already given out, else the wanted meters only. */
+  const total = (xs: Task[]) => {
+    if (!progress || !xs.some(isCounted)) return countText(lang, xs.reduce((a, x) => a + x.target, 0), "meters");
+    const s = sumProgress(xs, progress);
+    return <><Count n={s.installed} of={s.target} /> {t("tkMeters")}</>;
+  };
+
   /* ---------- pieces ---------- */
   const Card = ({ x }: { x: Task }) => (
     <div role="button" tabIndex={0} onClick={() => setOpen({ task: x })} onKeyDown={(e) => e.key === "Enter" && setOpen({ task: x })} aria-label={x.code}
@@ -119,7 +130,7 @@ export function TasksPage() {
           <>
             <Avatar text={supName(x.supervisor_id)} size={24} />
             <span className="min-w-0 flex-1 truncate text-[12.5px]">{supName(x.supervisor_id)}</span>
-            <span className="whitespace-nowrap text-[12.5px] text-muted"><b className="text-[13.5px] text-ink">{x.target}</b> {t("tkMeters")}</span>
+            {!counted(x) && <span className="whitespace-nowrap text-[12.5px] text-muted"><b className="text-[13.5px] text-ink">{x.target}</b> {t("tkMeters")}</span>}
           </>
         ) : (
           <>
@@ -130,6 +141,12 @@ export function TasksPage() {
           </>
         )}
       </span>
+      {counted(x) && (
+        <span className="mt-2.5 block">
+          <span className="mb-1.5 flex items-baseline justify-between text-[12.5px] text-muted">{t("tkInstalled")}<Count n={installed(x)} of={x.target} className="text-[14.5px]" /></span>
+          <CountBar n={installed(x)} of={x.target} />
+        </span>
+      )}
     </div>
   );
 
@@ -166,13 +183,12 @@ export function TasksPage() {
     <div className="grid grid-cols-4 items-start gap-3.5">
       {BOARD.map((s) => {
         const col = shown.filter((x) => x.status === s);
-        const meters = col.reduce((a, x) => a + x.target, 0);
         return (
           <section key={s} className="overflow-hidden rounded-tile border border-line bg-paper" style={{ borderTop: `3px solid ${STATUS_COLOR[s]}` }}>
             <div className="flex items-center gap-2 border-b border-line px-3.5 py-3">
               <b className="whitespace-nowrap text-sm">{t(s === "waiting" ? "stShortWaiting" : ST_KEY[s])}</b>
               <span className="rounded-full px-2 text-xs font-bold" style={{ color: STATUS_COLOR[s], background: `${STATUS_COLOR[s]}1f` }}>{col.length}</span>
-              <span className="ms-auto whitespace-nowrap text-xs text-muted">{countText(lang, meters, "meters")}</span>
+              <span className="ms-auto whitespace-nowrap text-xs text-muted">{total(col)}</span>
             </div>
             <div className="flex min-h-[240px] flex-col gap-2.5 bg-[#f7f9fb] p-2.5">
               {col.length ? col.map((x) => <Card key={x.id} x={x} />) : <div className="rounded-ctl border-[1.5px] border-dashed border-line p-4 text-center text-[12.5px] text-muted">{t("boardEmpty")}</div>}
@@ -234,11 +250,10 @@ export function TasksPage() {
     if (!days.length) return <p className="rounded-card border border-line bg-paper p-6 text-center text-sm text-muted">{q ? t("noResults") : t("tkNone")}</p>;
     return days.map((d) => {
       const xs = shown.filter((x) => x.task_date === d);
-      const m = xs.filter((x) => x.status !== "cancelled").reduce((a, x) => a + x.target, 0);
       return (
         <section key={d} className="mb-5">
           <div className="mb-2 flex items-baseline justify-between px-1 text-[13px] font-bold text-muted">
-            <span>{dayText(d)}</span><span className="font-medium"><span className="hidden md:inline">{countText(lang, xs.length, "tasks")} · </span>{countText(lang, m, "meters")}</span>
+            <span>{dayText(d)}</span><span className="font-medium"><span className="hidden md:inline">{countText(lang, xs.length, "tasks")} · </span>{total(xs.filter((x) => x.status !== "cancelled"))}</span>
           </div>
           <div className="overflow-hidden rounded-[18px] border border-line bg-paper shadow-card">
             {xs.map((x) => (
@@ -250,7 +265,8 @@ export function TasksPage() {
                   <small className="truncate text-[12.5px] text-muted"><bdi>{name(x.feeder_id)}</bdi> · <bdi>{x.transformer_ids.map(name).join(", ")}</bdi>{x.supervisor_id && <> · {supName(x.supervisor_id)}</>}</small>
                   <span className="flex flex-wrap gap-1.5"><PriorityPill p={x.priority} /><StatusPill s={x.status} /></span>
                 </span>
-                <span className="flex-none text-center"><b className="block text-lg leading-tight">{x.target}</b><span className="text-[11px] text-muted">{t("tkMeters")}</span></span>
+                {counted(x) ? <span className="w-[76px] flex-none text-center"><Count n={installed(x)} of={x.target} className="mb-1 block text-[16px]" /><CountBar n={installed(x)} of={x.target} className="h-1.5" /></span>
+                  : <span className="w-[76px] flex-none text-center"><b className="block text-lg leading-tight">{x.target}</b><span className="text-[11px] text-muted">{t("tkMeters")}</span></span>}
               </button>
             ))}
           </div>
@@ -336,7 +352,7 @@ export function TasksPage() {
       {open && (
         <TaskPanel key={open.task?.id ?? "new"} task={open.task} startEditing={!open.task} canEdit={canEdit}
           feeders={opts.feeders} transformers={opts.transformers} names={opts.all}
-          supervisorName={open.task ? supName(open.task.supervisor_id) : ""} sessions={open.task ? sessionsOf(open.task.id) : []} teamName={open.task ? name(open.task.team_id) : ""}
+          supervisorName={open.task ? supName(open.task.supervisor_id) : ""} sessions={open.task ? sessionsOf(open.task.id) : []} progress={open.task && counted(open.task) ? progress!.get(open.task.id) ?? { installed: 0, last: null } : undefined} teamName={open.task ? name(open.task.team_id) : ""}
           onAssign={open.task ? () => { const tk = open.task!; setOpen(null); setAssigning(tk); } : undefined}
           supervisors={sups}
           onClose={() => setOpen(null)} onDone={afterChange} />

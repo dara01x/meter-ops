@@ -25,3 +25,11 @@ export function PriorityDot({ p }: { p: Priority }) {
   const { t } = useLanguage();
   return <span className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold ${PR_DOT[p][1]}`}><i className={`h-[7px] w-[7px] rounded-full ${PR_DOT[p][2]}`} />{t(PR_DOT[p][0])}</span>;
 }
+
+/** "1 / 20": meters installed of the meters wanted; green when all are in. */
+export function Count({ n, of, className = "" }: { n: number; of: number; className?: string }) {
+  return <span dir="ltr" className={`whitespace-nowrap tabular-nums text-muted ${className}`}><b className={n >= of ? "text-ok" : "text-ink"}>{n}</b> / {of}</span>;
+}
+export function CountBar({ n, of, className = "h-2" }: { n: number; of: number; className?: string }) {
+  return <span className={`block overflow-hidden rounded-full bg-paper-3 ${className}`} aria-hidden="true"><i className={`block h-full rounded-full ${n >= of ? "bg-ok" : "bg-gold"}`} style={{ width: `${Math.min(100, (n / of) * 100)}%` }} /></span>;
+}

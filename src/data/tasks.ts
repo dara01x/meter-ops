@@ -93,3 +93,22 @@ export async function assignTask(id: string, supervisorId: string | null): Promi
   const { error } = await supabase.from("tasks").update({ supervisor_id: supervisorId }).eq("id", id);
   if (error) throw error;
 }
+
+/** Meters sent for a task from the full app (the same number the supervisor sees on the task), and when the last one was sent. */
+export type Progress = { installed: number; last: string | null };
+/** The count per task id; a task with no meters yet is not in the map. For the people who read all tasks. */
+export async function taskProgress(ids: string[]): Promise<Map<string, Progress>> {
+  const out = new Map<string, Progress>();
+  for (let i = 0; i < ids.length; i += 500) {
+    const { data, error } = await supabase.rpc("task_progress", { p_tasks: ids.slice(i, i + 500) });
+    if (error) throw error;
+    for (const r of (data ?? []) as { task_id: string; installed: number; last_at: string | null }[]) out.set(r.task_id, { installed: r.installed, last: r.last_at });
+  }
+  return out;
+}
+/** A task that was given to someone: it shows "1 / 20". A waiting or cancelled one shows only its target. */
+export const isCounted = (x: Pick<Task, "status">) => x.status === "assigned" || x.status === "in_progress" || x.status === "done";
+/** Installed and wanted meters of several tasks together. */
+export function sumProgress(xs: Pick<Task, "id" | "target">[], p: Map<string, Progress>): { installed: number; target: number } {
+  return xs.reduce((a, x) => ({ installed: a.installed + (p.get(x.id)?.installed ?? 0), target: a.target + x.target }), { installed: 0, target: 0 });
+}

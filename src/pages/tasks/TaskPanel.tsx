@@ -3,17 +3,17 @@ import { Icon } from "@/components/ui/Icon";
 import { Avatar } from "@/components/layout/Avatar";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
-import { dayLabel, iraqDay } from "@/lib/dates";
+import { dayLabel, fmtDateTime, iraqDay } from "@/lib/dates";
 import { personNames } from "@/data/lists";
-import { assignTask, cancelTask, listTasks, saveTask, taskHistory, taskIdByCode, type Option, type Priority, type Supervisor, type Task, type TaskEvent } from "@/data/tasks";
-import { PriorityPill, StatusPill } from "./TaskBits";
+import { assignTask, cancelTask, listTasks, saveTask, taskHistory, taskIdByCode, type Option, type Priority, type Progress, type Supervisor, type Task, type TaskEvent } from "@/data/tasks";
+import { Count, CountBar, PriorityPill, StatusPill } from "./TaskBits";
 import type { WorkSession } from "@/data/work";
 import { WorkTimes } from "@/pages/field/WorkTimes";
 
 type Props = {
   task: Task | null; startEditing: boolean; canEdit: boolean;
   feeders: Option[]; transformers: Option[]; names: Map<number, string>;
-  supervisorName?: string; teamName?: string; onAssign?: () => void; sessions?: WorkSession[];
+  supervisorName?: string; teamName?: string; onAssign?: () => void; sessions?: WorkSession[]; progress?: Progress;
   /** New task only: the supervisors to give it to (client edit 2026-12-21). */
   supervisors?: Supervisor[];
   onClose: () => void; onDone: (msg: string) => void;
@@ -25,7 +25,7 @@ const PR_ON: Record<Priority, string> = { normal: "border-navy bg-navy text-whit
 const toDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
 // One panel for a task: new, details, edit. Computer: a side panel. Phone: a full screen with the button pinned at the foot.
-export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, supervisorName, teamName, onAssign, sessions = [], supervisors = [], onClose, onDone }: Props) {
+export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, names, supervisorName, teamName, onAssign, sessions = [], progress, supervisors = [], onClose, onDone }: Props) {
   const { lang, t } = useLanguage();
   const [editing, setEditing] = useState(startEditing || !task);
   const [day, setDay] = useState(task?.task_date ?? iraqDay(1));
@@ -244,6 +244,13 @@ export function TaskPanel({ task, startEditing, canEdit, feeders, transformers, 
             </>
           ) : task && (
             <>
+              {progress && (
+                <div className={card}>
+                  <div className="mb-2 flex items-baseline justify-between gap-2"><b className="text-[13px] text-muted">{t("ifProgress")}</b><Count n={progress.installed} of={task.target} className="text-[22px]" /></div>
+                  <CountBar n={progress.installed} of={task.target} className="h-2.5" />
+                  {progress.last && <p className="mb-0 mt-2 text-[12.5px] text-muted">{t("tkLastSent")} <bdi dir="ltr">{fmtDateTime(progress.last)}</bdi></p>}
+                </div>
+              )}
               <div className={card}>
                 <div className="grid grid-cols-2 gap-2">
                   {[
