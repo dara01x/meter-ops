@@ -37,9 +37,9 @@ export async function accountDetail(id: string): Promise<{ pays: Instalment[]; l
   return { pays, log, photos };
 }
 
-/** Record the next instalment as received, and where it was paid (the amount is fixed by the plan). */
-export async function recordPayment(paymentId: string, paidOn: string, receipt: string | null, note: string | null, place: PaidPlace): Promise<boolean> {
-  const { error } = await supabase.rpc("record_encroachment_payment", { p_payment: paymentId, p_paid_on: paidOn, p_receipt: receipt, p_note: note, p_place: place });
+/** Record the next instalment as received (the amount is fixed by the plan). Only the first one has a place: the later ones are always paid at the company. */
+export async function recordPayment(paymentId: string, paidOn: string, receipt: string | null, note: string | null, place: PaidPlace | null): Promise<boolean> {
+  const { error } = await supabase.rpc("record_encroachment_payment", { p_payment: paymentId, p_paid_on: paidOn, p_receipt: receipt, p_note: note, ...(place ? { p_place: place } : {}) });
   return !error;
 }
 /** Cancel the last received instalment, with a reason (kept in the history). */

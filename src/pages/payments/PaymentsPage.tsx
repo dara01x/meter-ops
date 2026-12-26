@@ -215,7 +215,7 @@ function Detail({ a, onClose, onDone, onGone }: { a: Account; onClose: () => voi
             <div key={p.id} className={`mb-1.5 flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-[12.5px] ${p.paid_on ? "border-[#cfe8d8] bg-[#f3faf5]" : late ? "border-[#f0c4b8] bg-[#fbe9e7]" : "border-line bg-paper"}`}>
               <span className={`grid h-6 w-6 flex-none place-items-center rounded-full text-[11px] font-bold ${p.paid_on ? "bg-ok text-white" : "bg-navy text-white"}`}>{p.paid_on ? <Icon name="check" className="h-3 w-3" /> : p.n}</span>
               <span className="min-w-0 flex-1"><b className="block font-semibold">{t("pyInstN").replace("{i}", String(p.n)).replace("{n}", String(p.of_n))}</b>
-                <small className="text-[11.5px] text-muted">{p.paid_on ? <>{t("pyPaidOn")} <bdi dir="ltr">{dmy(p.paid_on)}</bdi>{p.receipt_no ? <> · #<bdi>{p.receipt_no}</bdi></> : null}{p.paid_place && <> · <b className="font-semibold text-ink">{placeText(p.paid_place)}</b></>}</> : <>{t("pyDue")} <bdi dir="ltr">{dmy(p.due_date)}</bdi></>}
+                <small className="text-[11.5px] text-muted">{p.paid_on ? <>{t("pyPaidOn")} <bdi dir="ltr">{dmy(p.paid_on)}</bdi>{p.receipt_no ? <> · #<bdi>{p.receipt_no}</bdi></> : null}{p.n === 1 && p.paid_place && <> · <b className="font-semibold text-ink">{placeText(p.paid_place)}</b></>}</> : <>{t("pyDue")} <bdi dir="ltr">{dmy(p.due_date)}</bdi></>}
                   {late && <b className="text-bad"> · {t("pyLateD").replace("{n}", String(a.days_overdue))}</b>}</small></span>
               <span className="whitespace-nowrap font-semibold" dir="ltr">{money(p.amount, iqd)}</span>
             </div>
@@ -223,7 +223,7 @@ function Detail({ a, onClose, onDone, onGone }: { a: Account; onClose: () => voi
         })}
         {d && d.log.length > 0 && (<>
           <div className="mb-1.5 mt-4 text-xs font-bold text-muted">{t("pyHistory")}</div>
-          {d.log.map((l) => <p key={l.id} className="m-0 mb-1 text-[12px] text-muted"><bdi>{fmtDateTime(l.at)}</bdi> · {t(l.action === "paid" ? "pyLogPaid" : "pyLogCancelled")} {instOf(l.payment_id) ? `(${instOf(l.payment_id)!.n})` : ""} <bdi dir="ltr">{money(l.amount, iqd)}</bdi>{l.place ? <> · {placeText(l.place)}</> : null}{l.note ? <> · {logNote(l.note)}</> : null}{l.by ? <> · {l.by}</> : null}</p>)}
+          {d.log.map((l) => <p key={l.id} className="m-0 mb-1 text-[12px] text-muted"><bdi>{fmtDateTime(l.at)}</bdi> · {t(l.action === "paid" ? "pyLogPaid" : "pyLogCancelled")} {instOf(l.payment_id) ? `(${instOf(l.payment_id)!.n})` : ""} <bdi dir="ltr">{money(l.amount, iqd)}</bdi>{l.place && instOf(l.payment_id)?.n === 1 ? <> · {placeText(l.place)}</> : null}{l.note ? <> · {logNote(l.note)}</> : null}{l.by ? <> · {l.by}</> : null}</p>)}
         </>)}
         {Object.keys(urls).length > 0 && (<>
           <div className="mb-1.5 mt-4 text-xs font-bold text-muted">{t("pyPhotos")}</div>
@@ -252,9 +252,9 @@ function RecordDialog({ a, p, onClose, onDone }: { a: Account; p: Instalment; on
   const [msg, setMsg] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const save = async () => {
     if (!on || on < a.installed_on || on > today) return setMsg(t("rvBadPaid"));
-    if (!place) return setMsg(t("pyNeedPlace"));
+    if (p.n === 1 && !place) return setMsg(t("pyNeedPlace"));
     setBusy(true);
-    const ok = await recordPayment(p.id, on, digits(rc) || null, note.trim() || null, place);
+    const ok = await recordPayment(p.id, on, digits(rc) || null, note.trim() || null, p.n === 1 && place ? place : null);
     setBusy(false);
     if (!ok) return setMsg(t("pyFailed"));
     onDone(t("saved"));
@@ -264,7 +264,7 @@ function RecordDialog({ a, p, onClose, onDone }: { a: Account; p: Instalment; on
       foot={<><button disabled={busy} onClick={() => void save()} className={primaryBtn}>{t("pyRecord")}</button><button onClick={onClose} className={ghostBtn}>{t("cancel")}</button></>}>
       <p className="m-0 text-[13px] text-muted"><bdi>{a.customer_name}</bdi> · <bdi>{a.task_id}</bdi></p>
       <div><FieldBox label={t("pyAmount")}><input className={`${inputCls} bg-paper-2 font-semibold`} value={`${p.amount.toLocaleString("en-US")} ${t("ifIqd")}`} dir="ltr" readOnly /></FieldBox><p className="m-0 mt-1 text-[11.5px] text-muted">{t("pyFixedAmt")}</p></div>
-      <PlaceChoice label={t("pyPlaceQ")} value={place} onChange={(v) => { setPlace(v); setMsg(null); }} />
+      {p.n === 1 && <PlaceChoice label={t("ifPlaceQ")} value={place} onChange={(v) => { setPlace(v); setMsg(null); }} />}
       <div className="grid grid-cols-2 gap-2.5">
         <FieldBox label={t("pyDateRecv")}><input className={inputCls} type="date" dir="ltr" value={on} min={a.installed_on} max={today} onChange={(e) => { setOn(e.target.value); setMsg(null); }} /></FieldBox>
         <FieldBox label={`${t("ifRcpt")} (${t("ifOptional")})`}><input className={inputCls} inputMode="numeric" dir="ltr" value={rc} onChange={(e) => setRc(e.target.value)} autoComplete="off" /></FieldBox>
