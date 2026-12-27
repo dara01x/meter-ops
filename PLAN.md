@@ -190,7 +190,7 @@ in its artifact and in the build log, not here.*
 ## 8. Build log
 *(One line for every instruction followed, thing built, table created, screen added or structure changed. Newest first. This is how another agent sees the path.)*
 - 2026-12-26 · **Payments delete with a note** (client edit, Opus): design approved; migration tested rolled back, "Push to main" (live); screens in the full app and the mini form tested live (delete, empty note refused, Deleted tab, bring back across both apps), test data deleted. "Push both apps" (live).
-- 2026-12-27 · **From / To dates in the full app's Review and Records** (Omed, Opus): tested read-only with 4 demo roles; waits for the OK to push.
+- 2026-12-27 · **From / To dates in the full app's Review and Records** (Omed, Opus): tested read-only with 4 demo roles, "Push full app" (live).
 - 2026-12-27 · **Records filters in the full app** (Omed, Opus): the same four on Review and Records; tested read-only with 4 demo roles, pushed (live).
 - 2026-12-26 · **Records filters** (Omed picked 1, 4, 6, 11; mini form, Opus): supervisor, feeder (spellings joined), encroachment / normal, has a note; tested read-only against the database counts, "Push mini form" (live).
 - 2026-12-26 · **Sideways bar stays on screen** (Omed, mini form lists): tested read-only on 6 screen sizes, "Push mini form" (live).

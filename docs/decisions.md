@@ -1,6 +1,7 @@
 <!-- Moved out of CLAUDE.md on 2026-12-09 to keep it short. Read when working on this part; keep it true. -->
 
 ## Decisions log
+- 2026-12-27: From / To dates and Today in the full app's Review and Records, like the mini form (Omed: "the date filter is not there"). Picking days replaces the period (30 days, 7 days, all time) and the other way round, so the two never disagree.
 - 2026-12-27: Omed's four filters also in the full app (Review, and Records for the manager and viewer); the supervisor's My records stays simple.
 - 2026-12-26: Mini form Records list gets 4 more filters (Omed chose from 12): supervisor, feeder, encroachment / normal, has a note. Feeder spellings are joined in the filter only; no record is changed. Not in the full app (not asked).
 - 2026-12-26: Where a payment was paid (client: "like what we have right now just add the option of was it paid in home or in the company"; Dara: "Approved, build it", both apps). One required choice, home / company, on the first payment in the field form and in Record payment; shown on each payment and in its history. Dropped after the client's answer: "Not paid yet", who took the money, totals by place. The tick now says "The first payment was paid". Payments recorded before have no place; Omed's "turn into encroachment" does not ask it. Migration `20261226160000_payment_place`.

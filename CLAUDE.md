@@ -70,11 +70,11 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - **Photo change for Omed (2026-12-26, both apps):** live in both apps. Replace, add or delete a photo; the history shows before and after. In the full app only the reviewer has it (the admin has no Review page there); in the mini form reviewer and admin.
 - **Installed count on tasks (2026-12-26, full app):** "1 / 20" and a bar on the board, the list and the open task; live.
 - **Where a payment was paid (2026-12-26, both apps):** home or company, required in the field form (first payment) and in Record payment, shown on each payment; live.
-- **Records filters (2026-12-26, mini form):** supervisor, feeder, encroachment / normal, has a note; live. **Full app (2026-12-27):** the same four on Review and Records; live. From / To dates and Today there too (as in the mini form): built, tested, **waits for Dara's OK**; goes live as commit `57e98f7` cherry-picked onto `main`, never the working branch's HEAD.
+- **Records filters (2026-12-26, mini form):** supervisor, feeder, encroachment / normal, has a note; live. **Full app (2026-12-27):** the same four on Review and Records; live. From / To dates and Today there too (as in the mini form); live.
 - **Next:** Dara asks the client the step questions; phase 31 done (all mini form features in the full app, live 2026-12-17). Dara gives the full app to the client first and collects their edits; the switch day is planned after that; then the handover week. 12 on hold. Still asked of the company: HEXING's import template, a real result file, a real communication report, the starting list of meters for stock.
 
 ## Instructions from Dara (word for word, newest first)
-- 2026-12-27 · Omed, via Dara (photo of the full app's Review page): "He is saying the date filter is not there" → From, To and Today added beside "Last 30 days" on Review and Records, like the mini form; tested read-only against the database counts; **waits for his OK to push.** Cut-off last column: "Do we need that fix" → no: only on screens under ~1300-1400 px with the side menu open; left as it is.
+- 2026-12-27 · Omed, via Dara (photo of the full app's Review page): "He is saying the date filter is not there" → From, To and Today added beside "Last 30 days" on Review and Records, like the mini form; tested read-only against the database counts; "Push full app" (live). Cut-off last column: "Do we need that fix" → no: only on screens under ~1300-1400 px with the side menu open; left as it is.
 - 2026-12-27 · "omed wants those filter to be added to the large app as well" → the same four filters on the full app's Review page (and the manager's and viewer's Records, the same list; not on the supervisor's My records): built, tested read-only with 4 demo roles against the database counts; "Yes" (push; live).
 - 2026-12-26 · "also omed wants filters for that list, how many filters can we do make it an artifact and i will send to him so he can choose" → 12 new numbered filters on top of today's 5 (search, status, team, meter type, date), mini form Records list: https://claude.ai/artifact/1xk1D2fxE9sVs3e3FP1eGD. Omed picked "1,4,6,11" → supervisor, feeder, encroachment or normal, has a note: built, tested read-only against the database counts (computer, phone, English); "Push mini form" (live).
 - 2026-12-26 · Omed, via Dara (photo of the mini form's Records list): "omed complained that whens scroling app on this list the vertical scroll bar disappears" → it is the sideways bar: it sat under the last of 424 rows. Now it stays at the bottom of the screen (Records and Payments lists, mini form), and the list keeps its place when a record is opened. Tested read-only on 6 screen sizes; "Push mini form" (live).
@@ -144,10 +144,10 @@ Smart Meter Operations System for **Nawafith Alemaar** (electricity distribution
 - 2026-12-01 · Phases are small slices, each approved by an artifact before building.
 
 ## Latest decisions (full log in `docs/decisions.md`)
+- 2026-12-27: Review and Records (full app) have From / To dates and Today beside the period list; one date filter, never both at once.
 - 2026-12-27: Omed's four filters also in the full app (Review; Records for the manager and viewer); the supervisor's My records stays simple.
 - 2026-12-26: Mini form Records list: 4 more filters chosen by Omed; feeder spellings joined in the filter only, no data changed.
 - 2026-12-26: Each encroachment payment says where it was paid (home / company), required in both apps; old payments have no place; no totals by place.
-- 2026-12-26: Tasks show meters installed of the target; counts only (`task_progress`), the planner still reads no meter records; no automatic end.
 
 ## Keep these notes alive
 At the end of every step: update *Where we are now*; add Dara's new instructions word for word; add a line to `docs/decisions.md` (and the latest here, keep 4); update the part's file in `docs/system/`; tick `PLAN.md` and its build log; add mistakes and lessons to `MEMORY.md`; Dara's corrections to `REFINING-AND-IMPROVING.md`. Keep this file under ~100 lines.
