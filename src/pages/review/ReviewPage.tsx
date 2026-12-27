@@ -6,17 +6,20 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import type { StringKey } from "@/i18n/strings";
 import { fmtDateTime } from "@/lib/dates";
 import { listReview, recordsSheet, sealsSheet, type ReviewRow } from "@/data/review";
+import { personNames } from "@/data/lists";
 import { makeXlsx, saveFile } from "@/lib/xlsx";
 import { iraqDay } from "@/lib/dates";
 import { Toast } from "@/pages/users/Toast";
 import { ReviewPanel, flagText } from "./ReviewPanel";
 import { EncPill, EqNum, StatePill } from "./ReviewBits";
-import { afterAction, neighbour, shownRows, stateOf, tabCounts, type Filters, type Range, type Tab } from "./reviewModel";
+import { afterAction, buttonCounts, feederGroups, neighbour, shownRows, stateOf, tabCounts, type Filters, type Range, type Tab } from "./reviewModel";
 
 const TABS: [Tab, StringKey][] = [["pending", "rvTabPending"], ["returned", "rvTabReturned"], ["approved", "rvTabApproved"], ["all", "rvTabAll"]];
 const RANGES: [Range, StringKey][] = [["7d", "rvRange7"], ["30d", "rvRange30"], ["all", "rvRangeAll"]];
 const TYPES: [string, StringKey][] = [["single_phase", "ifSingle"], ["three_phase", "ifThree"], ["ct", "ifCt"]];
 const TYPE_SHORT: Record<string, StringKey> = { single_phase: "ifSingle", three_phase: "ifThree", ct: "ifCt" };
+
+const START: Filters = { tab: "pending", team: "", type: "", range: "30d", warnOnly: false, q: "", by: "", feeder: "", kind: "", note: false };
 
 const useWide = () => {
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 768px)").matches);
@@ -39,13 +42,18 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
   const wide = useWide();
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [f, setF] = useSavedState<Filters>(readOnly ? "records" : "review", { tab: readOnly ? "all" : "pending", team: "", type: "", range: "30d", warnOnly: false, q: "" });
+  const [saved, setF] = useSavedState<Filters>(readOnly ? "records" : "review", { ...START, tab: readOnly ? "all" : "pending" });
+  const [names, setNames] = useState<Record<string, string>>({});
   const [sel, setSel] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    try { setRows(await listReview()); setFailed(false); } catch { setFailed(true); }
-  }, []);
+    try {
+      const x = await listReview();
+      if (role !== "supervisor") setNames(await personNames(x.map((r) => r.submitted_by)));
+      setRows(x); setFailed(false);
+    } catch { setFailed(true); }
+  }, [role]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     const id = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000);
@@ -53,7 +61,13 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
   }, [load]);
 
   const teams = useMemo(() => [...new Set((rows ?? []).map((r) => r.team))].sort(), [rows]);
+  const supers = useMemo(() => [...new Set((rows ?? []).map((r) => r.submitted_by))].filter((id) => names[id]).map((id) => ({ id, name: names[id] })).sort((a, b) => a.name.localeCompare(b.name, "ar")), [rows, names]);
+  const feeders = useMemo(() => feederGroups(rows ?? []).options, [rows]);
+  // A kept supervisor or feeder that is no longer in the records counts as "all".
+  const f = useMemo<Filters>(() => ({ ...saved, by: supers.some((s) => s.id === saved.by) ? saved.by : "", feeder: feeders.some((x) => x.key === saved.feeder) ? saved.feeder : "" }), [saved, supers, feeders]);
   const counts = useMemo(() => tabCounts(rows ?? [], f), [rows, f]);
+  const onButtons = useMemo(() => buttonCounts(rows ?? [], f), [rows, f]);
+  const filtered = (Object.keys(START) as (keyof Filters)[]).some((k) => k !== "tab" && f[k] !== START[k]);
   const list = useMemo(() => shownRows(rows ?? [], f), [rows, f]);
   // The open record: the chosen one if it is still in the list, else (on a computer) the first.
   const openId = sel && list.some((r) => r.id === sel) ? sel : wide ? list[0]?.id ?? null : null;
@@ -82,7 +96,10 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
     ? <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#fbf1de] px-2 py-0.5 text-[11.5px] font-semibold text-[#8a5f13]" title={r.checks.map((c) => flagText(t, c)).join(" · ")}><Icon name="alert" className="h-3 w-3" />{r.checks.length === 1 ? t("rvWarn1") : t("rvWarnN").replace("{n}", String(r.checks.length))}</span>
     : <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#e5f3ea] px-2 py-0.5 text-[11.5px] font-semibold text-ok"><Icon name="check" className="h-3 w-3" />{t("rvOk")}</span>;
 
-  const select = "h-10 rounded-ctl border border-line bg-paper px-3 text-[13.5px] outline-none";
+  const select = "h-10 max-w-[200px] rounded-ctl border border-line bg-paper px-3 text-[13.5px] outline-none";
+  const toggle = (label: StringKey, n: number, on: boolean, flip: () => void) => (
+    <button type="button" aria-pressed={on} onClick={flip} className={`flex h-10 items-center gap-1.5 rounded-ctl border px-3 text-[13px] ${on ? "border-navy bg-navy font-semibold text-white" : "border-line bg-paper text-ink"}`}>{t(label)}<b className={`font-semibold ${on ? "" : "text-muted"}`}>{n}</b></button>
+  );
   const head = (
     <>
       <div className="mb-3 flex flex-wrap gap-1.5" role="tablist">
@@ -97,12 +114,22 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
         <select value={f.range} onChange={(e) => up("range", e.target.value as Range)} aria-label={t("rvRange30")} className={select}>{RANGES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
         {role !== "supervisor" && <select value={f.team} onChange={(e) => up("team", e.target.value)} aria-label={t("allTeams")} className={select} dir="auto"><option value="">{t("allTeams")}</option>{teams.map((x) => <option key={x} value={x}>{x}</option>)}</select>}
         <select value={f.type} onChange={(e) => up("type", e.target.value)} aria-label={t("rvAllTypes")} className={select}><option value="">{t("rvAllTypes")}</option>{TYPES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
+        {role !== "supervisor" && (
+          <>
+            <select value={f.by} onChange={(e) => up("by", e.target.value)} aria-label={t("rvAllSup")} className={select} dir="auto"><option value="">{t("rvAllSup")}</option>{supers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+            <select value={f.feeder} onChange={(e) => up("feeder", e.target.value)} aria-label={t("allFeeders")} className={select} dir="auto"><option value="">{t("allFeeders")}</option>{feeders.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select>
+            {toggle("mtEncroach", onButtons.enc, f.kind === "enc", () => up("kind", f.kind === "enc" ? "" : "enc"))}
+            {toggle("rvNormal", onButtons.normal, f.kind === "normal", () => up("kind", f.kind === "normal" ? "" : "normal"))}
+            {toggle("rvHasNote", onButtons.note, f.note, () => up("note", !f.note))}
+          </>
+        )}
         <button type="button" aria-pressed={f.warnOnly} onClick={() => up("warnOnly", !f.warnOnly)}
           className={`flex h-10 items-center gap-1.5 rounded-ctl border px-3 text-[13px] ${f.warnOnly ? "border-[#e2c58f] bg-[#fbf1de] font-semibold text-[#8a5f13]" : "border-line bg-paper text-muted"}`}><Icon name="alert" className="h-4 w-4" />{t("rvWarnOnly")}</button>
         <div className="flex h-10 min-w-[200px] flex-1 items-center gap-2 rounded-ctl border border-line bg-paper focus-within:border-navy-600 md:max-w-[340px]">
           <span className="ms-3 text-muted"><Icon name="search" className="h-4 w-4" /></span>
           <input value={f.q} onChange={(e) => up("q", e.target.value)} placeholder={t("rvSearch")} aria-label={t("rvSearch")} className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" />
         </div>
+        {filtered && <button type="button" onClick={() => { setF((x) => ({ ...START, tab: x.tab })); setSel(null); }} className="flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[13px] font-semibold"><Icon name="x" className="h-4 w-4" />{t("rvClear")}</button>}
         {(canAct || readOnly) && (
           <span className="flex gap-2 md:ms-auto">
             <button type="button" disabled={!list.length || exporting} onClick={() => void excel()} className="flex h-10 items-center gap-1.5 rounded-ctl border border-line bg-paper px-3 text-[13px] font-semibold disabled:opacity-50"><Icon name="download" className="h-4 w-4" />{t("rvExcel")}</button>
@@ -113,7 +140,7 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
     </>
   );
 
-  const empty = <p className="rounded-card border border-line bg-paper p-6 text-center text-sm text-muted">{f.tab === "pending" && !f.q && !f.warnOnly && !f.team && !f.type ? t("rvEmptyPending") : t("rvEmpty")}</p>;
+  const empty = <p className="rounded-card border border-line bg-paper p-6 text-center text-sm text-muted">{f.tab === "pending" && !filtered ? t("rvEmptyPending") : t("rvEmpty")}</p>;
 
   const table = (
     <div className="hidden overflow-hidden rounded-tile border border-line bg-paper md:block">
