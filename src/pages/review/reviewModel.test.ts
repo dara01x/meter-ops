@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReviewRow } from "@/data/review";
-import { afterAction, checkList, mustRetake, neighbour, shownRows, stateOf, tabCounts, type Filters } from "./reviewModel";
+import { afterAction, buttonCounts, checkList, feederGroups, mustRetake, neighbour, shownRows, stateOf, tabCounts, type Filters } from "./reviewModel";
 
 const row = (o: Partial<ReviewRow>): ReviewRow => ({
   id: "x", task_id: "INS-0001", team: "Team 01", technician: "Karrar", customer_name: "Zainab Abbas", customer_account: "330100000001", customer_id: null,
@@ -10,7 +10,7 @@ const row = (o: Partial<ReviewRow>): ReviewRow => ({
   source: "mini", new_serial_scanned: false, is_encroachment: false, checks: [], return_reasons: null, retake_photos: null, resent_at: null, work_task: null,
   seal_top_no: null, seal_bottom_no: null, seal_from_photo: false, customer_phone: null, ...o,
 });
-const F: Filters = { tab: "pending", team: "", type: "", range: "all", warnOnly: false, q: "" };
+const F: Filters = { tab: "pending", team: "", type: "", range: "all", warnOnly: false, q: "", by: "", feeder: "", kind: "", note: false };
 const NOW = Date.parse("2026-12-11T12:00:00Z");
 
 describe("review list", () => {
@@ -51,6 +51,39 @@ describe("review list", () => {
     expect(c.find((x) => x.kind === "late")?.flag?.min).toBe(120);
     expect(c.filter((x) => x.flag)).toHaveLength(1);
     expect(checkList({ source: "mini", checks: [] })).toHaveLength(6);
+  });
+});
+
+describe("Omed's four filters", () => {
+  const rows = [
+    row({ id: "a", submitted_by: "u1", feeder: "01 - الشهيد", is_encroachment: true, notes: "خطر" }),
+    row({ id: "b", submitted_by: "u1", feeder: "شهيد١", notes: "  " }),
+    row({ id: "c", submitted_by: "u2", feeder: "الشهيد", notes: "نصب جديد", status: "approved" }),
+    row({ id: "d", submitted_by: "u2", feeder: "یوسف", is_encroachment: true }),
+  ];
+  const all: Filters = { ...F, tab: "all" };
+  const ids = (f: Partial<Filters>) => shownRows(rows, { ...all, ...f }, NOW).map((r) => r.id).sort().join("");
+  it("supervisor, feeder, kind and note, alone and together", () => {
+    expect(ids({ by: "u1" })).toBe("ab");
+    expect(ids({ feeder: feederGroups(rows).keyOf.get("شهيد١")! })).toBe("abc");
+    expect(ids({ kind: "enc" })).toBe("ad");
+    expect(ids({ kind: "normal" })).toBe("bc");
+    expect(ids({ note: true })).toBe("ac");
+    expect(ids({ note: true, kind: "normal", by: "u2" })).toBe("c");
+  });
+  it("the button numbers follow the tab and the other filters, not their own", () => {
+    expect(buttonCounts(rows, all, NOW)).toEqual({ enc: 2, normal: 2, note: 2 });
+    expect(buttonCounts(rows, { ...all, kind: "enc" }, NOW)).toEqual({ enc: 2, normal: 2, note: 1 });
+    expect(buttonCounts(rows, { ...F, by: "u2" }, NOW)).toEqual({ enc: 1, normal: 0, note: 0 });
+  });
+  it("shows one feeder once, in its most used spelling, and never joins two real feeders", () => {
+    const g = (...x: string[]) => feederGroups(x.map((feeder) => ({ feeder })));
+    expect(g("الشهيد - 01", "01 - الشهيد", "01 - الشهيد", "الشهيد ٠١", "شهید۱", "شهيد", "").options.map((o) => o.label)).toEqual(["01 - الشهيد"]);
+    expect(g("04 - حي العمال 1", "05 - حي العمال 2", "06 - حي العمال 3", "حي العمال 2").options).toHaveLength(3);
+    const x = g("04 - حي العمال 1", "05 - حي العمال 2", "حي العمال ٢", "حي العمال");
+    expect(x.keyOf.get("حي العمال ٢")).toBe(x.keyOf.get("05 - حي العمال 2"));
+    expect(x.options).toHaveLength(3); // the bare name fits both, so it stays alone
+    expect(g("10 - المعسكر", "10 - جبينات", "12 - سعد 1", "23 - سعد 2").options).toHaveLength(4);
   });
 });
 

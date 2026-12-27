@@ -4,7 +4,8 @@ import type { Flag, FlagKind, ReviewRow } from "@/data/review";
 
 export type Tab = "pending" | "returned" | "approved" | "all";
 export type Range = "7d" | "30d" | "all";
-export type Filters = { tab: Tab; team: string; type: string; range: Range; warnOnly: boolean; q: string };
+/** by = the supervisor who sent it, feeder = a key from feederGroups, kind = encroachment or normal, note = only with a note (Omed, 2026-12-26/27). */
+export type Filters = { tab: Tab; team: string; type: string; range: Range; warnOnly: boolean; q: string; by: string; feeder: string; kind: "" | "enc" | "normal"; note: boolean };
 /** The state shown for a record: a returned record that was fixed and sent again is "again" while it waits. */
 export type RowState = "pending" | "again" | "returned" | "approved";
 
@@ -13,17 +14,47 @@ export const stateOf = (r: ReviewRow): RowState => (r.status === "pending" && r.
 export const fold = (s: string) => s.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
 export const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
+/** The feeder is typed by hand on mini form records, so one feeder has many spellings (01 - الشهيد, الشهيد ٠١, شهيد١). Its name without ال, and its numbers. */
+function feederParts(v: string): { name: string; nums: number[] } {
+  const x = fold(latin(v).replace(/[\u0640\u064B-\u0652]/g, "").replace(/ی/g, "ي").replace(/ک/g, "ك"));
+  const nums = [...new Set((x.match(/\d+/g) ?? []).map(Number))].sort((a, b) => a - b);
+  return { name: x.replace(/[^\p{L}]+/gu, " ").trim().split(" ").map((w) => w.replace(/^ال(?=..)/, "")).join(" "), nums };
+}
+/** The feeders in these records, each once with its most used spelling, and every spelling's group. A spelling with fewer numbers
+ *  (شهيد, or حي العمال 1 for 04 - حي العمال 1) joins the one feeder of that name that has them all; when two fit, it stays alone. */
+export function feederGroups(rows: Pick<ReviewRow, "feeder">[]): { options: { key: string; label: string }[]; keyOf: Map<string, string> } {
+  const used = new Map<string, number>(), byName = new Map<string, number[][]>(), keyOf = new Map<string, string>(), best = new Map<string, string>();
+  for (const r of rows) if (r.feeder?.trim()) used.set(r.feeder, (used.get(r.feeder) ?? 0) + 1);
+  const spellings = [...used].sort((a, b) => b[1] - a[1]).map(([text]) => ({ text, ...feederParts(text) }));
+  for (const s of spellings) byName.set(s.name, [...(byName.get(s.name) ?? []), s.nums]);
+  const inside = (a: number[], b: number[]) => a.every((n) => b.includes(n));
+  for (const s of spellings) {
+    const all = byName.get(s.name)!, full = all.filter((n) => !all.some((m) => m.length > n.length && inside(n, m)));
+    const fits = new Set(full.filter((n) => inside(s.nums, n)).map((n) => n.join("+")));
+    const key = `${s.name}|${fits.size === 1 ? [...fits][0] : s.nums.join("+")}`;
+    keyOf.set(s.text, key);
+    if (!best.has(key)) best.set(key, s.text.trim());
+  }
+  return { options: [...best].map(([key, label]) => ({ key, label })).sort((a, b) => a.label.localeCompare(b.label, "ar")), keyOf };
+}
+export const hasNote = (r: Pick<ReviewRow, "notes">) => !!r.notes?.trim();
+
 const inTab = (r: ReviewRow, tab: Tab) => tab === "all" || (tab === "pending" ? r.status === "pending" : r.status === tab);
 
 /** Filters by everything except the tab (so the tab counts follow the other filters). */
 function withoutTab(rows: ReviewRow[], f: Filters, now = Date.now()): ReviewRow[] {
   const since = f.range === "all" ? 0 : now - (f.range === "7d" ? 7 : 30) * 86_400_000;
   const words = fold(latin(f.q)).split(" ").filter(Boolean);
+  const feeders = f.feeder ? feederGroups(rows).keyOf : null;
   return rows.filter((r) => {
     if (f.team && r.team !== f.team) return false;
     if (f.type && r.meter_type !== f.type) return false;
     if (since && Date.parse(r.submitted_at) < since) return false;
     if (f.warnOnly && !r.checks.length) return false;
+    if (f.by && r.submitted_by !== f.by) return false;
+    if (feeders && feeders.get(r.feeder) !== f.feeder) return false;
+    if (f.kind && (f.kind === "enc") !== r.is_encroachment) return false;
+    if (f.note && !hasNote(r)) return false;
     if (words.length) {
       const hay = fold(latin([r.customer_name, r.customer_account, r.new_serial, r.old_serial, r.task_id, r.technician, r.transformer, r.area].filter(Boolean).join(" ")));
       if (!words.every((w) => hay.includes(w))) return false;
@@ -35,6 +66,13 @@ function withoutTab(rows: ReviewRow[], f: Filters, now = Date.now()): ReviewRow[
 export function tabCounts(rows: ReviewRow[], f: Filters, now = Date.now()): Record<Tab, number> {
   const x = withoutTab(rows, f, now);
   return { pending: x.filter((r) => r.status === "pending").length, returned: x.filter((r) => r.status === "returned").length, approved: x.filter((r) => r.status === "approved").length, all: x.length };
+}
+
+/** The numbers on the three buttons: what each would show in this tab, with the other filters as they are. */
+export function buttonCounts(rows: ReviewRow[], f: Filters, now = Date.now()): { enc: number; normal: number; note: number } {
+  const kinds = withoutTab(rows, { ...f, kind: "" }, now).filter((r) => inTab(r, f.tab));
+  const enc = kinds.filter((r) => r.is_encroachment).length;
+  return { enc, normal: kinds.length - enc, note: withoutTab(rows, { ...f, note: true }, now).filter((r) => inTab(r, f.tab)).length };
 }
 
 /** The rows of the chosen tab: waiting ones oldest first (they are waiting longest), the rest newest first. */
