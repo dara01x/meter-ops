@@ -10,7 +10,7 @@ const row = (o: Partial<ReviewRow>): ReviewRow => ({
   source: "mini", new_serial_scanned: false, is_encroachment: false, checks: [], return_reasons: null, retake_photos: null, resent_at: null, work_task: null,
   seal_top_no: null, seal_bottom_no: null, seal_from_photo: false, customer_phone: null, ...o,
 });
-const F: Filters = { tab: "pending", team: "", type: "", range: "all", warnOnly: false, q: "", by: "", feeder: "", kind: "", note: false };
+const F: Filters = { tab: "pending", team: "", type: "", range: "all", warnOnly: false, q: "", by: "", feeder: "", kind: "", note: false, from: "", to: "" };
 const NOW = Date.parse("2026-12-11T12:00:00Z");
 
 describe("review list", () => {
@@ -84,6 +84,21 @@ describe("Omed's four filters", () => {
     expect(x.keyOf.get("حي العمال ٢")).toBe(x.keyOf.get("05 - حي العمال 2"));
     expect(x.options).toHaveLength(3); // the bare name fits both, so it stays alone
     expect(g("10 - المعسكر", "10 - جبينات", "12 - سعد 1", "23 - سعد 2").options).toHaveLength(4);
+  });
+});
+
+describe("chosen dates", () => {
+  // Iraq is 3 hours ahead: 21:30 UTC on the 9th is already the 10th there.
+  const rows = [row({ id: "a", submitted_at: "2026-12-09T20:59:00Z" }), row({ id: "b", submitted_at: "2026-12-09T21:30:00Z" }), row({ id: "c", submitted_at: "2026-12-10T20:59:59Z" }), row({ id: "d", submitted_at: "2026-10-01T10:00:00Z" })];
+  const ids = (f: Partial<Filters>) => shownRows(rows, { ...F, tab: "all", range: "dates", ...f }, NOW).map((r) => r.id).sort().join("");
+  it("whole Iraq days, both ends included, one end may be empty", () => {
+    expect(ids({ from: "2026-12-10", to: "2026-12-10" })).toBe("bc");
+    expect(ids({ to: "2026-12-09" })).toBe("ad");
+    expect(ids({ from: "2026-12-09" })).toBe("abc");
+    expect(ids({ from: "2026-12-11", to: "2026-12-10" })).toBe("");
+  });
+  it("the days count only when dates are chosen", () => {
+    expect(ids({ range: "all", from: "2026-12-10", to: "2026-12-10" })).toBe("abcd");
   });
 });
 

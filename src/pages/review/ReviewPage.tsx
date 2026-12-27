@@ -19,7 +19,7 @@ const RANGES: [Range, StringKey][] = [["7d", "rvRange7"], ["30d", "rvRange30"], 
 const TYPES: [string, StringKey][] = [["single_phase", "ifSingle"], ["three_phase", "ifThree"], ["ct", "ifCt"]];
 const TYPE_SHORT: Record<string, StringKey> = { single_phase: "ifSingle", three_phase: "ifThree", ct: "ifCt" };
 
-const START: Filters = { tab: "pending", team: "", type: "", range: "30d", warnOnly: false, q: "", by: "", feeder: "", kind: "", note: false };
+const START: Filters = { tab: "pending", team: "", type: "", range: "30d", warnOnly: false, q: "", by: "", feeder: "", kind: "", note: false, from: "", to: "" };
 
 const useWide = () => {
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 768px)").matches);
@@ -75,6 +75,10 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
   const at = open ? list.indexOf(open) : -1;
   const up = <K extends keyof Filters>(k: K, v: Filters[K]) => { setF((x) => ({ ...x, [k]: v })); setSel(null); };
 
+  // One date filter with two ways in: picking days turns the period to "Chosen dates", picking a period clears the days.
+  const setDates = (from: string, to: string) => { setF((x) => ({ ...x, from, to, range: from || to ? "dates" : START.range })); setSel(null); };
+  const setRange = (range: Range) => { setF((x) => ({ ...x, range, from: "", to: "" })); setSel(null); };
+
   const done = (r: ReviewRow, kind: "approved" | "returned") => {
     // The record leaves this tab (unless it is "all"): open the next one, or the one before when it was the last.
     setSel(f.tab === "all" ? r.id : afterAction(list, r.id));
@@ -111,7 +115,14 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
         ))}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <select value={f.range} onChange={(e) => up("range", e.target.value as Range)} aria-label={t("rvRange30")} className={select}>{RANGES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
+        <select value={f.range} onChange={(e) => setRange(e.target.value as Range)} aria-label={t("rvRange30")} className={select}>{RANGES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}{f.range === "dates" && <option value="dates">{t("rvRangeDates")}</option>}</select>
+        {role !== "supervisor" && (
+          <span className="flex flex-wrap items-center gap-2" role="group">
+            <label className="flex items-center gap-1.5 text-[13px] text-muted">{t("dbFrom")}<input type="date" dir="ltr" value={f.from} onChange={(e) => setDates(e.target.value, f.to)} className={`${select} text-ink`} /></label>
+            <label className="flex items-center gap-1.5 text-[13px] text-muted">{t("dbTo")}<input type="date" dir="ltr" value={f.to} onChange={(e) => setDates(f.from, e.target.value)} className={`${select} text-ink`} /></label>
+            <button type="button" onClick={() => setDates(iraqDay(), iraqDay())} className="h-10 rounded-ctl border border-line bg-paper px-3 text-[13px]">{t("dbP_today")}</button>
+          </span>
+        )}
         {role !== "supervisor" && <select value={f.team} onChange={(e) => up("team", e.target.value)} aria-label={t("allTeams")} className={select} dir="auto"><option value="">{t("allTeams")}</option>{teams.map((x) => <option key={x} value={x}>{x}</option>)}</select>}
         <select value={f.type} onChange={(e) => up("type", e.target.value)} aria-label={t("rvAllTypes")} className={select}><option value="">{t("rvAllTypes")}</option>{TYPES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
         {role !== "supervisor" && (
