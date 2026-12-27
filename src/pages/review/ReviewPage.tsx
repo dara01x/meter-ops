@@ -118,9 +118,11 @@ export function ReviewPage({ readOnly = false }: { readOnly?: boolean }) {
           <>
             <select value={f.by} onChange={(e) => up("by", e.target.value)} aria-label={t("rvAllSup")} className={select} dir="auto"><option value="">{t("rvAllSup")}</option>{supers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
             <select value={f.feeder} onChange={(e) => up("feeder", e.target.value)} aria-label={t("allFeeders")} className={select} dir="auto"><option value="">{t("allFeeders")}</option>{feeders.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select>
-            {toggle("mtEncroach", onButtons.enc, f.kind === "enc", () => up("kind", f.kind === "enc" ? "" : "enc"))}
-            {toggle("rvNormal", onButtons.normal, f.kind === "normal", () => up("kind", f.kind === "normal" ? "" : "normal"))}
-            {toggle("rvHasNote", onButtons.note, f.note, () => up("note", !f.note))}
+            <span className="flex flex-wrap gap-2" role="group">
+              {toggle("mtEncroach", onButtons.enc, f.kind === "enc", () => up("kind", f.kind === "enc" ? "" : "enc"))}
+              {toggle("rvNormal", onButtons.normal, f.kind === "normal", () => up("kind", f.kind === "normal" ? "" : "normal"))}
+              {toggle("rvHasNote", onButtons.note, f.note, () => up("note", !f.note))}
+            </span>
           </>
         )}
         <button type="button" aria-pressed={f.warnOnly} onClick={() => up("warnOnly", !f.warnOnly)}
