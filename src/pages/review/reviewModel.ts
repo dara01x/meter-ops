@@ -3,9 +3,10 @@ import type { Flag, FlagKind, ReviewRow } from "@/data/review";
 // Pure helpers for the office review: tabs, filters, counts, the checks list. No database, no screen.
 
 export type Tab = "pending" | "returned" | "approved" | "all";
-export type Range = "7d" | "30d" | "all";
+/** "dates" = the From and To days the user picked (Iraq days, both included; one may be empty). */
+export type Range = "7d" | "30d" | "all" | "dates";
 /** by = the supervisor who sent it, feeder = a key from feederGroups, kind = encroachment or normal, note = only with a note (Omed, 2026-12-26/27). */
-export type Filters = { tab: Tab; team: string; type: string; range: Range; warnOnly: boolean; q: string; by: string; feeder: string; kind: "" | "enc" | "normal"; note: boolean };
+export type Filters = { tab: Tab; team: string; type: string; range: Range; warnOnly: boolean; q: string; by: string; feeder: string; kind: "" | "enc" | "normal"; note: boolean; from: string; to: string };
 /** The state shown for a record: a returned record that was fixed and sent again is "again" while it waits. */
 export type RowState = "pending" | "again" | "returned" | "approved";
 
@@ -43,13 +44,16 @@ const inTab = (r: ReviewRow, tab: Tab) => tab === "all" || (tab === "pending" ? 
 
 /** Filters by everything except the tab (so the tab counts follow the other filters). */
 function withoutTab(rows: ReviewRow[], f: Filters, now = Date.now()): ReviewRow[] {
-  const since = f.range === "all" ? 0 : now - (f.range === "7d" ? 7 : 30) * 86_400_000;
+  const picked = f.range === "dates", day = (d: string) => Date.parse(`${d}T00:00:00+03:00`);
+  const since = picked ? (f.from ? day(f.from) : 0) : f.range === "all" ? 0 : now - (f.range === "7d" ? 7 : 30) * 86_400_000;
+  const before = picked && f.to ? day(f.to) + 86_400_000 : Infinity;
   const words = fold(latin(f.q)).split(" ").filter(Boolean);
   const feeders = f.feeder ? feederGroups(rows).keyOf : null;
   return rows.filter((r) => {
     if (f.team && r.team !== f.team) return false;
     if (f.type && r.meter_type !== f.type) return false;
-    if (since && Date.parse(r.submitted_at) < since) return false;
+    const sent = Date.parse(r.submitted_at);
+    if ((since && sent < since) || sent >= before) return false;
     if (f.warnOnly && !r.checks.length) return false;
     if (f.by && r.submitted_by !== f.by) return false;
     if (feeders && feeders.get(r.feeder) !== f.feeder) return false;
